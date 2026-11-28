@@ -312,12 +312,15 @@ impl NavRailState {
     }
 
     /// Renders the complete navigation rail onto `canvas` using custom primitives only.
-    pub fn render(&self, canvas: &mut Canvas, height: i32, theme: &ThemeTokens, reduced_motion: bool) {
+    pub fn render(
+        &self,
+        canvas: &mut Canvas,
+        height: i32,
+        theme: &ThemeTokens,
+        reduced_motion: bool,
+    ) {
         let rail_w = self.current_width_px(reduced_motion);
-        canvas.fill_rect(
-            Rect::new(0, 0, rail_w, height),
-            theme.rail_sunken,
-        );
+        canvas.fill_rect(Rect::new(0, 0, rail_w, height), theme.rail_sunken);
         canvas.fill_rect(Rect::new(rail_w - 1, 0, 1, height), theme.border);
 
         // Product mark tile + title

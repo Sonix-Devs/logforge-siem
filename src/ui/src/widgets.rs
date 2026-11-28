@@ -313,13 +313,9 @@ impl DataTableState {
                 let cell = row.get(*orig_idx).map(String::as_str).unwrap_or("");
                 if let Some(max_num) = col.numeric_max {
                     if let Ok(val) = cell.parse::<f64>() {
-                        let bar_w =
-                            (((val / max_num.max(1.0)).clamp(0.0, 1.0)) * (col.width_px - 8) as f64)
-                                as i32;
-                        canvas.fill_rect(
-                            Rect::new(rx, ry + row_h - 4, bar_w, 3),
-                            theme.brand,
-                        );
+                        let bar_w = (((val / max_num.max(1.0)).clamp(0.0, 1.0))
+                            * (col.width_px - 8) as f64) as i32;
+                        canvas.fill_rect(Rect::new(rx, ry + row_h - 4, bar_w, 3), theme.brand);
                     }
                 }
                 canvas.draw_text_clipped(

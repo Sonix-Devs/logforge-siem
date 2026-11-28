@@ -927,7 +927,8 @@ mod tests {
         ];
 
         for (kind, line) in samples {
-            let parsed = parse_and_normalize(kind, line, &ctx).expect(kind.as_str());
+            let parsed = parse_and_normalize(kind, line, &ctx)
+                .unwrap_or_else(|e| panic!("{}: {e}", kind.as_str()));
             assert!(!parsed.message.is_empty());
             let guess = detect_format(&[line]);
             assert_eq!(guess.parser, kind);

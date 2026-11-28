@@ -8,7 +8,9 @@ use crossterm::{
     cursor::{Hide, MoveTo, Show},
     event::{self, Event as TermEvent, KeyCode, KeyModifiers},
     execute, queue,
-    style::{Attribute, Color, Print, ResetColor, SetAttribute, SetBackgroundColor, SetForegroundColor},
+    style::{
+        Attribute, Color, Print, ResetColor, SetAttribute, SetBackgroundColor, SetForegroundColor,
+    },
     terminal::{
         disable_raw_mode, enable_raw_mode, Clear, ClearType, EnterAlternateScreen,
         LeaveAlternateScreen,
@@ -246,7 +248,11 @@ impl TuiApp {
 
         for row_idx in 0..height.saturating_sub(3) {
             let rail_cell = if let Some(item) = NAV_ITEMS.get(row_idx) {
-                let marker = if row_idx == self.selected_nav { ">" } else { " " };
+                let marker = if row_idx == self.selected_nav {
+                    ">"
+                } else {
+                    " "
+                };
                 let badge = match item.id {
                     "alerts" if open_alerts > 0 => format!(" ({open_alerts})"),
                     "notifications" if unread_notifs > 0 => format!(" ({unread_notifs})"),
@@ -302,7 +308,10 @@ impl TuiApp {
             },
             "search" => {
                 out.push(format!("Query (/ to edit): {}", self.search_query));
-                match self.service.search(&self.search_query, None, None, None, 40, 0) {
+                match self
+                    .service
+                    .search(&self.search_query, None, None, None, 40, 0)
+                {
                     Ok(resp) => {
                         out.push(format!("Matches: {}", resp.total_matches));
                         for (idx, ev) in resp.events.iter().enumerate() {
@@ -345,7 +354,10 @@ impl TuiApp {
             }
             "schema" => {
                 for p in ParserKind::ALL {
-                    out.push(format!("Parser: {:<16} -> normalized 12-column schema", p.as_str()));
+                    out.push(format!(
+                        "Parser: {:<16} -> normalized 12-column schema",
+                        p.as_str()
+                    ));
                 }
                 for m in self.service.list_field_mappings(None).unwrap_or_default() {
                     out.push(format!(
@@ -371,7 +383,13 @@ impl TuiApp {
                 }
             }
             "alerts" => {
-                for (i, a) in self.service.list_alerts(None).unwrap_or_default().iter().enumerate() {
+                for (i, a) in self
+                    .service
+                    .list_alerts(None)
+                    .unwrap_or_default()
+                    .iter()
+                    .enumerate()
+                {
                     let cur = if i == self.selected_row { "*" } else { " " };
                     out.push(format!(
                         "{cur} #{:<4} {} {:<14} {:<28} key={} (x{})",
@@ -454,8 +472,16 @@ impl TuiApp {
             }
             "settings" => {
                 if let Ok(cfg) = self.service.get_config() {
-                    out.push(format!("Theme: {} | ColorMode: {:?}", cfg.theme.as_str(), self.color_mode));
-                    out.push(format!("Queue Capacity: {} | Policy: {}", cfg.queue_capacity, cfg.drop_policy.as_str()));
+                    out.push(format!(
+                        "Theme: {} | ColorMode: {:?}",
+                        cfg.theme.as_str(),
+                        self.color_mode
+                    ));
+                    out.push(format!(
+                        "Queue Capacity: {} | Policy: {}",
+                        cfg.queue_capacity,
+                        cfg.drop_policy.as_str()
+                    ));
                     out.push(format!(
                         "Network Listeners (all off by default): TCP={} UDP={} HTTP={}",
                         cfg.tcp_syslog_enabled, cfg.udp_syslog_enabled, cfg.http_jsonl_enabled
@@ -493,7 +519,8 @@ pub fn run_tui(service: LogforgeService, monochrome: bool) -> Result<()> {
             let (cols, rows) = crossterm::terminal::size().unwrap_or((100, 30));
             let lines = app.render_lines(cols, rows);
 
-            queue!(out, MoveTo(0, 0), Clear(ClearType::All)).map_err(|e| LogforgeError::io("tty", &e))?;
+            queue!(out, MoveTo(0, 0), Clear(ClearType::All))
+                .map_err(|e| LogforgeError::io("tty", &e))?;
             apply_theme_colors(&mut out, app.color_mode, &theme);
 
             for (idx, line) in lines.iter().enumerate() {
@@ -509,7 +536,9 @@ pub fn run_tui(service: LogforgeService, monochrome: bool) -> Result<()> {
             out.flush().map_err(|e| LogforgeError::io("tty", &e))?;
 
             if event::poll(Duration::from_millis(120)).map_err(|e| LogforgeError::io("tty", &e))? {
-                if let TermEvent::Key(key) = event::read().map_err(|e| LogforgeError::io("tty", &e))? {
+                if let TermEvent::Key(key) =
+                    event::read().map_err(|e| LogforgeError::io("tty", &e))?
+                {
                     app.handle_key(key.code, key.modifiers);
                 }
             }

@@ -19,7 +19,6 @@ LogForge-SIEM uses free and open-source Rust crates from crates.io under permiss
 | `softbuffer` | MIT OR Apache-2.0 | Framebuffer surface presentation |
 | `png` | MIT OR Apache-2.0 | Runtime PNG decoding and chart PNG export |
 | `csv` | Unlicense OR MIT | CSV import and export |
-| `toml` | MIT OR Apache-2.0 | Configuration serialization |
 | `ipnet` | MIT OR Apache-2.0 | IPv4 and IPv6 CIDR parsing and containment |
 | `rand` / `rand_chacha` | MIT OR Apache-2.0 | Seeded deterministic demo generator and fuzz corpus |
 | `font8x8` | MIT | Crisp bitmap glyph bitmaps for software canvas |

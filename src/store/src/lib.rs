@@ -1346,9 +1346,10 @@ impl SqliteStore {
     // -------------------------------------------------------------------------
 
     pub fn upsert_rule(&self, rule: &DetectionRule, now: DateTime<Utc>) -> Result<DetectionRule> {
-        let logic_json = serde_json::to_string(&rule.logic).map_err(|e| LogforgeError::Serialization {
-            context: e.to_string(),
-        })?;
+        let logic_json =
+            serde_json::to_string(&rule.logic).map_err(|e| LogforgeError::Serialization {
+                context: e.to_string(),
+            })?;
         let tags_json = serde_json::to_string(&rule.tags).unwrap_or_else(|_| "[]".to_string());
         let attack_json =
             serde_json::to_string(&rule.attack_techniques).unwrap_or_else(|_| "[]".to_string());
@@ -1485,13 +1486,22 @@ impl SqliteStore {
         let rows = stmt
             .query_map(params![rule_id], |r| {
                 let ts: String = r.get(1)?;
-                Ok((r.get::<_, u32>(0)?, parse_ts_utc(&ts), r.get::<_, String>(2)?))
+                Ok((
+                    r.get::<_, u32>(0)?,
+                    parse_ts_utc(&ts),
+                    r.get::<_, String>(2)?,
+                ))
             })
             .map_err(map_sql_err)?;
         collect_rows(rows)
     }
 
-    pub fn save_rule_state(&self, rule_id: i64, state_json: &str, now: DateTime<Utc>) -> Result<()> {
+    pub fn save_rule_state(
+        &self,
+        rule_id: i64,
+        state_json: &str,
+        now: DateTime<Utc>,
+    ) -> Result<()> {
         self.conn
             .execute(
                 "INSERT INTO rule_state (rule_id, state_json, updated_at)
@@ -1837,11 +1847,7 @@ impl SqliteStore {
                 params![alert_id],
             )
             .map_err(map_sql_err)?;
-        self.append_case_state_change(
-            case_id,
-            &format!("Alert #{alert_id} linked to case"),
-            now,
-        )
+        self.append_case_state_change(case_id, &format!("Alert #{alert_id} linked to case"), now)
     }
 
     pub fn update_case_status(
@@ -1931,12 +1937,7 @@ impl SqliteStore {
         })
     }
 
-    pub fn add_case_task(
-        &self,
-        case_id: i64,
-        title: &str,
-        now: DateTime<Utc>,
-    ) -> Result<CaseTask> {
+    pub fn add_case_task(&self, case_id: i64, title: &str, now: DateTime<Utc>) -> Result<CaseTask> {
         let _ = self.get_case(case_id)?;
         self.conn
             .execute(
@@ -1978,7 +1979,18 @@ impl SqliteStore {
     }
 
     pub fn get_case(&self, id: i64) -> Result<CaseRecord> {
-        let (title, sev_str, st_str, owner, tags_json, ev_json, hist_json, is_demo, created_str, updated_str): (
+        let (
+            title,
+            sev_str,
+            st_str,
+            owner,
+            tags_json,
+            ev_json,
+            hist_json,
+            is_demo,
+            created_str,
+            updated_str,
+        ): (
             String,
             String,
             String,
@@ -2021,7 +2033,9 @@ impl SqliteStore {
         let alert_ids = {
             let mut stmt = self
                 .conn
-                .prepare("SELECT alert_id FROM case_alerts WHERE case_id = ?1 ORDER BY alert_id ASC")
+                .prepare(
+                    "SELECT alert_id FROM case_alerts WHERE case_id = ?1 ORDER BY alert_id ASC",
+                )
                 .map_err(map_sql_err)?;
             let rows = stmt
                 .query_map(params![id], |r| r.get::<_, i64>(0))
@@ -2086,7 +2100,8 @@ impl SqliteStore {
         };
 
         let mut timeline = Vec::new();
-        let hist_items: Vec<serde_json::Value> = serde_json::from_str(&hist_json).unwrap_or_default();
+        let hist_items: Vec<serde_json::Value> =
+            serde_json::from_str(&hist_json).unwrap_or_default();
         for item in hist_items {
             if let (Some(ts), Some(sum)) = (
                 item.get("timestamp").and_then(|v| v.as_str()),
@@ -2301,7 +2316,9 @@ impl SqliteStore {
     pub fn list_watchlists(&self) -> Result<Vec<WatchlistEntry>> {
         let mut stmt = self
             .conn
-            .prepare("SELECT id, list_kind, indicator, note, created_at FROM watchlists ORDER BY id ASC")
+            .prepare(
+                "SELECT id, list_kind, indicator, note, created_at FROM watchlists ORDER BY id ASC",
+            )
             .map_err(map_sql_err)?;
         let rows = stmt
             .query_map([], |r| {
@@ -2578,9 +2595,11 @@ impl SqliteStore {
             .map_err(map_sql_err)?;
         let dash_id: i64 = self
             .conn
-            .query_row("SELECT id FROM dashboards WHERE name = ?1", params![name], |r| {
-                r.get(0)
-            })
+            .query_row(
+                "SELECT id FROM dashboards WHERE name = ?1",
+                params![name],
+                |r| r.get(0),
+            )
             .map_err(map_sql_err)?;
         self.conn
             .execute(
@@ -3357,12 +3376,24 @@ mod tests {
     fn audit_hash_chain_detects_edits_deletions_and_reordering() {
         let store = SqliteStore::open_in_memory().unwrap();
         let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 10, 0, 0).unwrap();
-        store.append_audit(t0, "cli", "source.add", "added syslog").unwrap();
         store
-            .append_audit(t0 + Duration::seconds(5), "cli", "rule.add", "added ssh rule")
+            .append_audit(t0, "cli", "source.add", "added syslog")
             .unwrap();
         store
-            .append_audit(t0 + Duration::seconds(10), "cli", "demo.load", "loaded demo")
+            .append_audit(
+                t0 + Duration::seconds(5),
+                "cli",
+                "rule.add",
+                "added ssh rule",
+            )
+            .unwrap();
+        store
+            .append_audit(
+                t0 + Duration::seconds(10),
+                "cli",
+                "demo.load",
+                "loaded demo",
+            )
             .unwrap();
         assert_eq!(store.verify_audit_chain().unwrap(), 3);
 

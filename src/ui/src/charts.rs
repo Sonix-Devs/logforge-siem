@@ -53,7 +53,13 @@ fn draw_chart_frame(
 ) -> Rect {
     canvas.fill_rounded_rect(bounds, theme.radius_px, theme.surface);
     canvas.stroke_rounded_rect(bounds, theme.radius_px, theme.border);
-    canvas.draw_text(bounds.x + 16, bounds.y + 14, title, theme.text_on_surface, 1);
+    canvas.draw_text(
+        bounds.x + 16,
+        bounds.y + 14,
+        title,
+        theme.text_on_surface,
+        1,
+    );
     canvas.draw_text(
         bounds.x + 16,
         bounds.y + 28,
@@ -117,7 +123,8 @@ pub fn render_line_chart(
         let mut prev: Option<(i32, i32)> = None;
         for (i, &v) in s.values.iter().enumerate() {
             let px = plot.x + ((i as f64 / n as f64) * plot.w as f64).round() as i32;
-            let py = plot.y + plot.h - ((v / max_val).clamp(0.0, 1.0) * plot.h as f64).round() as i32;
+            let py =
+                plot.y + plot.h - ((v / max_val).clamp(0.0, 1.0) * plot.h as f64).round() as i32;
             if let Some((ox, oy)) = prev {
                 canvas.draw_line(ox, oy, px, py, col);
             }

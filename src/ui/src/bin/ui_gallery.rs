@@ -165,7 +165,12 @@ fn main() {
         if let Some(path) = args.get(pos + 1) {
             let bytes = canvas.encode_png().expect("encode gallery png");
             std::fs::write(path, bytes).expect("write gallery png");
-            println!("ui-gallery: wrote {} ({}x{})", path, canvas.width(), canvas.height());
+            println!(
+                "ui-gallery: wrote {} ({}x{})",
+                path,
+                canvas.width(),
+                canvas.height()
+            );
             return;
         }
     }

@@ -55,8 +55,10 @@ impl Canvas {
     pub fn resize(&mut self, width: u32, height: u32, clear: Rgba) {
         self.width = width.max(1);
         self.height = height.max(1);
-        self.pixels
-            .resize(self.width as usize * self.height as usize, clear.to_u32_0rgb());
+        self.pixels.resize(
+            self.width as usize * self.height as usize,
+            clear.to_u32_0rgb(),
+        );
         self.clear(clear);
     }
 
@@ -84,7 +86,8 @@ impl Canvas {
         let val = color.to_u32_0rgb();
         let stride = self.width as usize;
         for y in y0..y1 {
-            let row = &mut self.pixels[y as usize * stride + x0 as usize..y as usize * stride + x1 as usize];
+            let row = &mut self.pixels
+                [y as usize * stride + x0 as usize..y as usize * stride + x1 as usize];
             row.fill(val);
         }
     }
@@ -139,11 +142,7 @@ impl Canvas {
             self.set_pixel(rect.x + inset, rect.y + dy, color);
             self.set_pixel(rect.x + rect.w - 1 - inset, rect.y + dy, color);
             self.set_pixel(rect.x + inset, rect.y + rect.h - 1 - dy, color);
-            self.set_pixel(
-                rect.x + rect.w - 1 - inset,
-                rect.y + rect.h - 1 - dy,
-                color,
-            );
+            self.set_pixel(rect.x + rect.w - 1 - inset, rect.y + rect.h - 1 - dy, color);
         }
     }
 

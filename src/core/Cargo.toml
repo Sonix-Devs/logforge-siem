@@ -9,9 +9,7 @@ repository.workspace = true
 [dependencies]
 chrono.workspace = true
 chrono-tz.workspace = true
-ipnet.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
-toml.workspace = true
 dirs.workspace = true
