@@ -78,7 +78,10 @@ pub enum PaletteName {
     GraphiteCyan,
     PlumBrass,
     TealCoral,
-    Custom { brand_hex: String, highlight_hex: String },
+    Custom {
+        brand_hex: String,
+        highlight_hex: String,
+    },
 }
 
 /// Validated runtime settings persisted in the `settings` table and exportable as one file.

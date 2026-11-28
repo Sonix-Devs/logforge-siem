@@ -188,10 +188,18 @@ pub enum SourceCmd {
         group: String,
     },
     List,
-    Show { id: i64 },
-    Enable { id: i64 },
-    Disable { id: i64 },
-    Remove { id: i64 },
+    Show {
+        id: i64,
+    },
+    Enable {
+        id: i64,
+    },
+    Disable {
+        id: i64,
+    },
+    Remove {
+        id: i64,
+    },
     Test {
         file: PathBuf,
         #[arg(long)]
@@ -234,9 +242,15 @@ pub enum QueryCmd {
         #[arg(long, default_value_t = 100)]
         limit: usize,
     },
-    Delete { name: String },
-    Export { file: PathBuf },
-    Import { file: PathBuf },
+    Delete {
+        name: String,
+    },
+    Export {
+        file: PathBuf,
+    },
+    Import {
+        file: PathBuf,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -250,7 +264,9 @@ pub enum SchemaCmd {
 #[derive(Debug, Subcommand)]
 pub enum SchemaParserCmd {
     List,
-    Show { name: String },
+    Show {
+        name: String,
+    },
     Test {
         line: String,
         #[arg(long)]
@@ -289,16 +305,24 @@ pub enum RuleCmd {
         #[arg(long, default_value_t = 5000)]
         limit: usize,
     },
-    Enable { id: i64 },
-    Disable { id: i64 },
+    Enable {
+        id: i64,
+    },
+    Disable {
+        id: i64,
+    },
     List,
-    Export { file: PathBuf },
+    Export {
+        file: PathBuf,
+    },
     Import {
         file: PathBuf,
         #[arg(long)]
         dry_run: bool,
     },
-    History { id: i64 },
+    History {
+        id: i64,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -307,8 +331,12 @@ pub enum AlertCmd {
         #[arg(long)]
         status: Option<String>,
     },
-    Show { id: i64 },
-    Ack { ids: Vec<i64> },
+    Show {
+        id: i64,
+    },
+    Ack {
+        ids: Vec<i64>,
+    },
     Close {
         ids: Vec<i64>,
         #[arg(long, default_value = "resolved")]
@@ -341,7 +369,9 @@ pub enum CaseCmd {
         owner: Option<String>,
     },
     List,
-    Show { id: i64 },
+    Show {
+        id: i64,
+    },
     Note {
         id: i64,
         #[arg(long)]
@@ -366,7 +396,9 @@ pub enum CaseCmd {
 #[derive(Debug, Subcommand)]
 pub enum DashboardCmd {
     List,
-    Show { name: String },
+    Show {
+        name: String,
+    },
     Export {
         name: String,
         #[arg(long)]
@@ -454,8 +486,12 @@ pub fn execute_cli(cli: Cli, out: &mut impl Write) -> Result<()> {
             });
             match cli.format {
                 OutputFormat::Json => {
-                    writeln!(out, "{}", serde_json::to_string_pretty(&info).unwrap_or_default())
-                        .map_err(|e| LogforgeError::io("stdout", &e))?;
+                    writeln!(
+                        out,
+                        "{}",
+                        serde_json::to_string_pretty(&info).unwrap_or_default()
+                    )
+                    .map_err(|e| LogforgeError::io("stdout", &e))?;
                 }
                 OutputFormat::Csv => {
                     writeln!(
@@ -488,15 +524,14 @@ pub fn execute_cli(cli: Cli, out: &mut impl Write) -> Result<()> {
         Commands::Manpage => {
             let cmd = Cli::command();
             let man = clap_mangen::Man::new(cmd);
-            man.render(out).map_err(|e| LogforgeError::io("stdout", &e))?;
+            man.render(out)
+                .map_err(|e| LogforgeError::io("stdout", &e))?;
             return Ok(());
         }
         _ => {}
     }
 
-    let db_path = cli
-        .db
-        .unwrap_or_else(|| AppConfig::default().database_path);
+    let db_path = cli.db.unwrap_or_else(|| AppConfig::default().database_path);
     let service = LogforgeService::open(&db_path)?;
     let fmt = cli.format;
 
@@ -679,7 +714,11 @@ fn handle_source_cmd(
                 LogforgeError::validation("kind", "unknown source kind", "Use file_batch, file_tail, directory_watch, tcp_syslog, udp_syslog, or http_jsonl.")
             })?;
             let pk = ParserKind::parse(&parser).ok_or_else(|| {
-                LogforgeError::validation("parser", "unknown parser", "Use rfc3164, rfc5424, json_lines, cef, leef, web_combined, or key_value.")
+                LogforgeError::validation(
+                    "parser",
+                    "unknown parser",
+                    "Use rfc3164, rfc5424, json_lines, cef, leef, web_combined, or key_value.",
+                )
             })?;
             let src = service.add_source(
                 "cli",
@@ -693,7 +732,12 @@ fn handle_source_cmd(
                 &[],
                 &group,
             )?;
-            print_item(out, fmt, &src, &format!("Added source #{} '{}'", src.id, src.name))
+            print_item(
+                out,
+                fmt,
+                &src,
+                &format!("Added source #{} '{}'", src.id, src.name),
+            )
         }
         SourceCmd::List => {
             let list = service.list_sources()?;
@@ -755,11 +799,16 @@ fn handle_source_cmd(
             writeln!(out, "Removed source #{id}").map_err(|e| LogforgeError::io("stdout", &e))
         }
         SourceCmd::Test { file, parser } => {
-            let content = std::fs::read_to_string(&file).map_err(|e| LogforgeError::io(&file, &e))?;
+            let content =
+                std::fs::read_to_string(&file).map_err(|e| LogforgeError::io(&file, &e))?;
             let sample: Vec<&str> = content.lines().take(20).collect();
             let pk = match parser {
                 Some(p) => Some(ParserKind::parse(&p).ok_or_else(|| {
-                    LogforgeError::validation("parser", "unknown parser", "Check `schema parser list`.")
+                    LogforgeError::validation(
+                        "parser",
+                        "unknown parser",
+                        "Check `schema parser list`.",
+                    )
                 })?),
                 None => None,
             };
@@ -796,7 +845,11 @@ fn handle_ingest_cmd(
         } => {
             let pk = match parser {
                 Some(p) => Some(ParserKind::parse(&p).ok_or_else(|| {
-                    LogforgeError::validation("parser", "unknown parser", "Check `schema parser list`.")
+                    LogforgeError::validation(
+                        "parser",
+                        "unknown parser",
+                        "Check `schema parser list`.",
+                    )
                 })?),
                 None => None,
             };
@@ -818,7 +871,11 @@ fn handle_ingest_cmd(
         IngestCmd::Dir { path, glob, parser } => {
             let pk = match parser {
                 Some(p) => Some(ParserKind::parse(&p).ok_or_else(|| {
-                    LogforgeError::validation("parser", "unknown parser", "Check `schema parser list`.")
+                    LogforgeError::validation(
+                        "parser",
+                        "unknown parser",
+                        "Check `schema parser list`.",
+                    )
                 })?),
                 None => None,
             };
@@ -890,11 +947,10 @@ fn handle_query_cmd(
         }
         QueryCmd::Export { file } => {
             let list = service.list_saved_queries()?;
-            let json = serde_json::to_string_pretty(&list).map_err(|e| {
-                LogforgeError::Serialization {
+            let json =
+                serde_json::to_string_pretty(&list).map_err(|e| LogforgeError::Serialization {
                     context: e.to_string(),
-                }
-            })?;
+                })?;
             std::fs::write(&file, json).map_err(|e| LogforgeError::io(&file, &e))?;
             writeln!(out, "Exported {} queries to {}", list.len(), file.display())
                 .map_err(|e| LogforgeError::io("stdout", &e))
@@ -936,13 +992,21 @@ fn handle_schema_cmd(
                     out,
                     fmt,
                     &mappings,
-                    &format!("Parser '{}' ({} custom mappings)", pk.as_str(), mappings.len()),
+                    &format!(
+                        "Parser '{}' ({} custom mappings)",
+                        pk.as_str(),
+                        mappings.len()
+                    ),
                 )
             }
             SchemaParserCmd::Test { line, parser } => {
                 let pk = match parser {
                     Some(p) => Some(ParserKind::parse(&p).ok_or_else(|| {
-                        LogforgeError::validation("parser", "unknown parser", "Check `schema parser list`.")
+                        LogforgeError::validation(
+                            "parser",
+                            "unknown parser",
+                            "Check `schema parser list`.",
+                        )
                     })?),
                     None => None,
                 };
@@ -988,7 +1052,11 @@ fn handle_rule_cmd(
             description,
         } => {
             let sev = Severity::parse(&severity).ok_or_else(|| {
-                LogforgeError::validation("severity", "unknown severity", "Use critical, high, medium, low, or informational.")
+                LogforgeError::validation(
+                    "severity",
+                    "unknown severity",
+                    "Use critical, high, medium, low, or informational.",
+                )
             })?;
             let rule = DetectionRule {
                 id: 0,
@@ -1011,7 +1079,12 @@ fn handle_rule_cmd(
                 updated_at: service.now(),
             };
             let saved = service.upsert_rule("cli", &rule)?;
-            print_item(out, fmt, &saved, &format!("Saved rule #{} '{}'", saved.id, saved.name))
+            print_item(
+                out,
+                fmt,
+                &saved,
+                &format!("Saved rule #{} '{}'", saved.id, saved.name),
+            )
         }
         RuleCmd::Edit {
             id,
@@ -1022,7 +1095,11 @@ fn handle_rule_cmd(
             let mut rule = service.get_rule(id)?;
             if let Some(sev_str) = severity {
                 rule.severity = Severity::parse(&sev_str).ok_or_else(|| {
-                    LogforgeError::validation("severity", "unknown severity", "Use critical..informational.")
+                    LogforgeError::validation(
+                        "severity",
+                        "unknown severity",
+                        "Use critical..informational.",
+                    )
                 })?;
             }
             if let RuleKind::Threshold {
@@ -1102,14 +1179,18 @@ fn handle_rule_cmd(
         }
         RuleCmd::Export { file } => {
             let pack = service.export_rule_pack()?;
-            let json = serde_json::to_string_pretty(&pack).map_err(|e| {
-                LogforgeError::Serialization {
+            let json =
+                serde_json::to_string_pretty(&pack).map_err(|e| LogforgeError::Serialization {
                     context: e.to_string(),
-                }
-            })?;
+                })?;
             std::fs::write(&file, json).map_err(|e| LogforgeError::io(&file, &e))?;
-            writeln!(out, "Exported {} rules to {}", pack.rules.len(), file.display())
-                .map_err(|e| LogforgeError::io("stdout", &e))
+            writeln!(
+                out,
+                "Exported {} rules to {}",
+                pack.rules.len(),
+                file.display()
+            )
+            .map_err(|e| LogforgeError::io("stdout", &e))
         }
         RuleCmd::Import { file, dry_run } => {
             let raw = std::fs::read_to_string(&file).map_err(|e| LogforgeError::io(&file, &e))?;
@@ -1156,7 +1237,11 @@ fn handle_alert_cmd(
         AlertCmd::List { status } => {
             let st = match status {
                 Some(s) => Some(AlertStatus::parse(&s).ok_or_else(|| {
-                    LogforgeError::validation("status", "unknown alert status", "Use new, acknowledged, linked_to_case, or closed.")
+                    LogforgeError::validation(
+                        "status",
+                        "unknown alert status",
+                        "Use new, acknowledged, linked_to_case, or closed.",
+                    )
                 })?),
                 None => None,
             };
@@ -1217,7 +1302,12 @@ fn handle_alert_cmd(
         }
         AlertCmd::Note { id, text } => {
             let note = service.add_alert_note("cli", id, &text)?;
-            print_item(out, fmt, &note, &format!("Added note #{} to alert #{id}", note.id))
+            print_item(
+                out,
+                fmt,
+                &note,
+                &format!("Added note #{} to alert #{id}", note.id),
+            )
         }
         AlertCmd::LinkCase { alert_id, case_id } => {
             service.link_alert_to_case("cli", case_id, alert_id)?;
@@ -1240,10 +1330,19 @@ fn handle_case_cmd(
             owner,
         } => {
             let sev = Severity::parse(&severity).ok_or_else(|| {
-                LogforgeError::validation("severity", "unknown severity", "Use critical..informational.")
+                LogforgeError::validation(
+                    "severity",
+                    "unknown severity",
+                    "Use critical..informational.",
+                )
             })?;
             let c = service.create_case("cli", &title, sev, owner.as_deref(), &[])?;
-            print_item(out, fmt, &c, &format!("Created case #{} '{}'", c.id, c.title))
+            print_item(
+                out,
+                fmt,
+                &c,
+                &format!("Created case #{} '{}'", c.id, c.title),
+            )
         }
         CaseCmd::List => {
             let cases = service.list_cases()?;
@@ -1417,13 +1516,11 @@ fn handle_storage_cmd(
         }
         StorageCmd::Vacuum => {
             service.storage_vacuum("cli")?;
-            writeln!(out, "SQLite VACUUM completed")
-                .map_err(|e| LogforgeError::io("stdout", &e))
+            writeln!(out, "SQLite VACUUM completed").map_err(|e| LogforgeError::io("stdout", &e))
         }
         StorageCmd::Check => {
             let status = service.storage_integrity_check()?;
-            writeln!(out, "Integrity check: {status}")
-                .map_err(|e| LogforgeError::io("stdout", &e))
+            writeln!(out, "Integrity check: {status}").map_err(|e| LogforgeError::io("stdout", &e))
         }
     }
 }
@@ -1455,7 +1552,10 @@ fn handle_notifier_cmd(
                 out,
                 fmt,
                 &st,
-                &format!("Installed user autostart at {}", st.autostart_path.display()),
+                &format!(
+                    "Installed user autostart at {}",
+                    st.autostart_path.display()
+                ),
             )
         }
         NotifierCmd::Uninstall => {
@@ -1544,12 +1644,20 @@ fn handle_config_cmd(
                 "drop_policy" => cfg.drop_policy = DropPolicy::parse(&value)?,
                 "queue_capacity" => {
                     cfg.queue_capacity = value.parse().map_err(|_| {
-                        LogforgeError::validation("queue_capacity", "must be an integer", "Provide 1..=1000000.")
+                        LogforgeError::validation(
+                            "queue_capacity",
+                            "must be an integer",
+                            "Provide 1..=1000000.",
+                        )
                     })?;
                 }
                 "text_scale_percent" => {
                     cfg.text_scale_percent = value.parse().map_err(|_| {
-                        LogforgeError::validation("text_scale_percent", "must be 100..=200", "Provide 100..=200.")
+                        LogforgeError::validation(
+                            "text_scale_percent",
+                            "must be 100..=200",
+                            "Provide 100..=200.",
+                        )
                     })?;
                 }
                 "default_timezone" => cfg.default_timezone = value,
@@ -1623,18 +1731,16 @@ fn write_json<T: Serialize>(out: &mut impl Write, value: &T) -> Result<()> {
     writeln!(out, "{s}").map_err(|e| LogforgeError::io("stdout", &e))
 }
 
-fn write_single_row_csv(
-    out: &mut impl Write,
-    headers: &[&str],
-    values: &[String],
-) -> Result<()> {
+fn write_single_row_csv(out: &mut impl Write, headers: &[&str], values: &[String]) -> Result<()> {
     let mut wtr = WriterBuilder::new().from_writer(Vec::new());
-    wtr.write_record(headers).map_err(|e| LogforgeError::Serialization {
-        context: e.to_string(),
-    })?;
-    wtr.write_record(values).map_err(|e| LogforgeError::Serialization {
-        context: e.to_string(),
-    })?;
+    wtr.write_record(headers)
+        .map_err(|e| LogforgeError::Serialization {
+            context: e.to_string(),
+        })?;
+    wtr.write_record(values)
+        .map_err(|e| LogforgeError::Serialization {
+            context: e.to_string(),
+        })?;
     let bytes = wtr.into_inner().map_err(|e| LogforgeError::Serialization {
         context: e.to_string(),
     })?;
@@ -1648,13 +1754,15 @@ fn write_csv_matrix<const N: usize>(
     rows: &[[String; N]],
 ) -> Result<()> {
     let mut wtr = WriterBuilder::new().from_writer(Vec::new());
-    wtr.write_record(headers).map_err(|e| LogforgeError::Serialization {
-        context: e.to_string(),
-    })?;
-    for r in rows {
-        wtr.write_record(r).map_err(|e| LogforgeError::Serialization {
+    wtr.write_record(headers)
+        .map_err(|e| LogforgeError::Serialization {
             context: e.to_string(),
         })?;
+    for r in rows {
+        wtr.write_record(r)
+            .map_err(|e| LogforgeError::Serialization {
+                context: e.to_string(),
+            })?;
     }
     let bytes = wtr.into_inner().map_err(|e| LogforgeError::Serialization {
         context: e.to_string(),

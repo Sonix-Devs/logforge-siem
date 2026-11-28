@@ -1,9 +1,7 @@
 //! Detection engine, persisted correlation state machines, rule packs, dry-run rule tester, and ATT&CK coverage.
 
 use chrono::{DateTime, Utc};
-use logforge_core::{
-    DetectionRule, LogforgeError, NormalizedEvent, Result, RuleKind, Severity,
-};
+use logforge_core::{DetectionRule, LogforgeError, NormalizedEvent, Result, RuleKind, Severity};
 use logforge_query::{event_field_str, matches_event, parse_query, Expr};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -201,7 +199,10 @@ fn resolve_key(event: &NormalizedEvent, key_field: Option<&str>) -> String {
     }
 }
 
-fn evaluate_single(comp: &mut CompiledDetection, event: &NormalizedEvent) -> Option<FiredDetection> {
+fn evaluate_single(
+    comp: &mut CompiledDetection,
+    event: &NormalizedEvent,
+) -> Option<FiredDetection> {
     let ev_epoch = event.event_ts.timestamp();
     match &comp.rule.logic {
         RuleKind::Threshold {
@@ -462,7 +463,10 @@ fn evaluate_single(comp: &mut CompiledDetection, event: &NormalizedEvent) -> Opt
 }
 
 /// Runs a side-effect-free dry run of `rule` over an ordered slice of events and returns all hypothetical firings.
-pub fn dry_run_rule(rule: &DetectionRule, events: &[NormalizedEvent]) -> Result<Vec<FiredDetection>> {
+pub fn dry_run_rule(
+    rule: &DetectionRule,
+    events: &[NormalizedEvent],
+) -> Result<Vec<FiredDetection>> {
     let mut probe = rule.clone();
     probe.enabled = true;
     let mut engine = CorrelationEngine::new();
@@ -735,7 +739,13 @@ mod tests {
     use super::*;
     use chrono::{Duration, TimeZone};
 
-    fn sample_event(id: i64, ts: DateTime<Utc>, src_ip: &str, action: &str, outcome: &str) -> NormalizedEvent {
+    fn sample_event(
+        id: i64,
+        ts: DateTime<Utc>,
+        src_ip: &str,
+        action: &str,
+        outcome: &str,
+    ) -> NormalizedEvent {
         NormalizedEvent {
             id,
             source_id: 1,

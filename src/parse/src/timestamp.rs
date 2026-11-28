@@ -134,9 +134,7 @@ fn try_parse_syslog_no_year(
 
     let anchor_local = anchor_utc.with_timezone(&tz);
     let mut year = anchor_local.year();
-    if month == 12 && anchor_local.month() == 1 {
-        year -= 1;
-    } else if month > anchor_local.month() + 1 {
+    if (month == 12 && anchor_local.month() == 1) || month > anchor_local.month() + 1 {
         year -= 1;
     }
 

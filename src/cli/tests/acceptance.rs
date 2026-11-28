@@ -35,13 +35,25 @@ fn ac01_ingest_100k_synthetic_file_twice_deduplicates_all() {
     }
 
     let first = svc
-        .ingest_file("test", tmp.path(), Some("synth-100k"), Some(ParserKind::KeyValue), false)
+        .ingest_file(
+            "test",
+            tmp.path(),
+            Some("synth-100k"),
+            Some(ParserKind::KeyValue),
+            false,
+        )
         .unwrap();
     assert_eq!(first.inserted_events, 100_000);
     assert_eq!(first.duplicate_events, 0);
 
     let second = svc
-        .ingest_file("test", tmp.path(), Some("synth-100k"), Some(ParserKind::KeyValue), false)
+        .ingest_file(
+            "test",
+            tmp.path(),
+            Some("synth-100k"),
+            Some(ParserKind::KeyValue),
+            false,
+        )
         .unwrap();
     assert_eq!(second.inserted_events, 0);
     assert_eq!(second.duplicate_events, 100_000);
@@ -57,13 +69,27 @@ fn ac02_malformed_line_stored_with_reason_without_stopping_ingestion() {
     let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
 
     let mut tmp = tempfile::NamedTempFile::new().unwrap();
-    writeln!(tmp, "{{\"ts\":\"2026-06-01T12:00:00Z\",\"host\":\"h1\",\"message\":\"valid 1\"}}").unwrap();
+    writeln!(
+        tmp,
+        "{{\"ts\":\"2026-06-01T12:00:00Z\",\"host\":\"h1\",\"message\":\"valid 1\"}}"
+    )
+    .unwrap();
     writeln!(tmp, "{{corrupted json line <<<").unwrap();
-    writeln!(tmp, "{{\"ts\":\"2026-06-01T12:00:01Z\",\"host\":\"h1\",\"message\":\"valid 2\"}}").unwrap();
+    writeln!(
+        tmp,
+        "{{\"ts\":\"2026-06-01T12:00:01Z\",\"host\":\"h1\",\"message\":\"valid 2\"}}"
+    )
+    .unwrap();
     tmp.flush().unwrap();
 
     let sum = svc
-        .ingest_file("test", tmp.path(), Some("mixed-json"), Some(ParserKind::JsonLines), false)
+        .ingest_file(
+            "test",
+            tmp.path(),
+            Some("mixed-json"),
+            Some(ParserKind::JsonLines),
+            false,
+        )
         .unwrap();
     assert_eq!(sum.inserted_events, 2);
     assert_eq!(sum.malformed_events, 1);
@@ -80,13 +106,31 @@ fn ac03_three_timezone_formats_normalize_to_single_utc_instant() {
     let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
 
     let mut tmp = tempfile::NamedTempFile::new().unwrap();
-    writeln!(tmp, "{{\"ts\":\"2026-06-01T12:00:00Z\",\"host\":\"a\",\"message\":\"zulu\"}}").unwrap();
-    writeln!(tmp, "{{\"ts\":\"2026-06-01T15:00:00+03:00\",\"host\":\"b\",\"message\":\"offset\"}}").unwrap();
-    writeln!(tmp, "{{\"ts\":\"2026-06-01 08:00:00 America/New_York\",\"host\":\"c\",\"message\":\"iana\"}}").unwrap();
+    writeln!(
+        tmp,
+        "{{\"ts\":\"2026-06-01T12:00:00Z\",\"host\":\"a\",\"message\":\"zulu\"}}"
+    )
+    .unwrap();
+    writeln!(
+        tmp,
+        "{{\"ts\":\"2026-06-01T15:00:00+03:00\",\"host\":\"b\",\"message\":\"offset\"}}"
+    )
+    .unwrap();
+    writeln!(
+        tmp,
+        "{{\"ts\":\"2026-06-01 08:00:00 America/New_York\",\"host\":\"c\",\"message\":\"iana\"}}"
+    )
+    .unwrap();
     tmp.flush().unwrap();
 
-    svc.ingest_file("test", tmp.path(), Some("tz-test"), Some(ParserKind::JsonLines), false)
-        .unwrap();
+    svc.ingest_file(
+        "test",
+        tmp.path(),
+        Some("tz-test"),
+        Some(ParserKind::JsonLines),
+        false,
+    )
+    .unwrap();
 
     let res = svc.search("*", None, None, None, 10, 0).unwrap();
     assert_eq!(res.events.len(), 3);
@@ -111,10 +155,18 @@ fn ac04_redacted_secret_is_marked_and_absent_everywhere_in_database_and_exports(
     .unwrap();
     tmp.flush().unwrap();
 
-    svc.ingest_file("test", tmp.path(), Some("redact-src"), Some(ParserKind::JsonLines), false)
-        .unwrap();
+    svc.ingest_file(
+        "test",
+        tmp.path(),
+        Some("redact-src"),
+        Some(ParserKind::JsonLines),
+        false,
+    )
+    .unwrap();
 
-    let res = svc.search("redacted:true", None, None, None, 10, 0).unwrap();
+    let res = svc
+        .search("redacted:true", None, None, None, 10, 0)
+        .unwrap();
     assert_eq!(res.events.len(), 1);
     assert!(res.events[0].redacted);
     assert!(!res.events[0].redacted_fields.is_empty());
@@ -145,7 +197,13 @@ fn ac05_threshold_rule_fires_once_for_burst_and_again_after_window() {
     burst1.flush().unwrap();
 
     let s1 = svc
-        .ingest_file("test", burst1.path(), Some("ssh-b1"), Some(ParserKind::Rfc5424), false)
+        .ingest_file(
+            "test",
+            burst1.path(),
+            Some("ssh-b1"),
+            Some(ParserKind::Rfc5424),
+            false,
+        )
         .unwrap();
     assert_eq!(s1.alerts_raised, 1);
 
@@ -166,7 +224,13 @@ fn ac05_threshold_rule_fires_once_for_burst_and_again_after_window() {
     svc.close_alerts("test", &[open[0].id], "handled").unwrap();
 
     let s2 = svc
-        .ingest_file("test", burst2.path(), Some("ssh-b1"), Some(ParserKind::Rfc5424), false)
+        .ingest_file(
+            "test",
+            burst2.path(),
+            Some("ssh-b1"),
+            Some(ParserKind::Rfc5424),
+            false,
+        )
         .unwrap();
     assert_eq!(s2.alerts_raised, 1);
 }
@@ -191,8 +255,14 @@ fn ac06_sequence_rule_fires_only_in_order_within_window() {
     .unwrap();
     wrong_order.flush().unwrap();
 
-    svc.ingest_file("test", wrong_order.path(), Some("seq-src"), Some(ParserKind::Rfc5424), false)
-        .unwrap();
+    svc.ingest_file(
+        "test",
+        wrong_order.path(),
+        Some("seq-src"),
+        Some(ParserKind::Rfc5424),
+        false,
+    )
+    .unwrap();
     assert!(svc.list_alerts(None).unwrap().is_empty());
 
     // Now supply success after the failure within 10 minutes -> sequence completes and fires
@@ -204,8 +274,14 @@ fn ac06_sequence_rule_fires_only_in_order_within_window() {
     .unwrap();
     step2.flush().unwrap();
 
-    svc.ingest_file("test", step2.path(), Some("seq-src"), Some(ParserKind::Rfc5424), false)
-        .unwrap();
+    svc.ingest_file(
+        "test",
+        step2.path(),
+        Some("seq-src"),
+        Some(ParserKind::Rfc5424),
+        false,
+    )
+    .unwrap();
     let alerts = svc.list_alerts(None).unwrap();
     assert_eq!(alerts.len(), 1);
     assert_eq!(alerts[0].rule_name, "SSH Failure Followed by Success");
@@ -358,8 +434,14 @@ fn ac11_dry_run_retention_lists_exact_rows_deleted_by_real_run() {
     }
     tmp.flush().unwrap();
 
-    svc.ingest_file("test", tmp.path(), Some("ret-src"), Some(ParserKind::KeyValue), false)
-        .unwrap();
+    svc.ingest_file(
+        "test",
+        tmp.path(),
+        Some("ret-src"),
+        Some(ParserKind::KeyValue),
+        false,
+    )
+    .unwrap();
     svc.set_retention_policy(
         "test",
         &RetentionPolicy {

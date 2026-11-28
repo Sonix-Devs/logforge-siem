@@ -98,7 +98,10 @@ impl GuiApp {
 
     /// Handles drag-and-drop of a file onto the desktop window by ingesting it immediately through `service`.
     pub fn handle_dropped_file(&mut self, path: &Path) {
-        match self.service.ingest_file("gui-drop", path, None, None, false) {
+        match self
+            .service
+            .ingest_file("gui-drop", path, None, None, false)
+        {
             Ok(sum) => {
                 self.status_banner = format!(
                     "Ingested {}: {} inserted, {} duplicates, {} alerts",
@@ -275,7 +278,9 @@ impl GuiApp {
                 canvas,
                 area,
                 &ScreenLoadState::Empty {
-                    next_step: "Run `logforge demo load` or drag a log file onto this window to start.".to_string(),
+                    next_step:
+                        "Run `logforge demo load` or drag a log file onto this window to start."
+                            .to_string(),
                 },
                 &self.theme,
             );
@@ -306,7 +311,10 @@ impl GuiApp {
             Rect::new(area.x + (tile_w + 12) * 2, area.y, tile_w, 76),
             "Active Cases",
             &ov.open_cases.to_string(),
-            &format!("Malformed: {} | Drops: {}", ov.malformed_total, ov.dropped_total),
+            &format!(
+                "Malformed: {} | Drops: {}",
+                ov.malformed_total, ov.dropped_total
+            ),
             false,
             &self.theme,
         );
@@ -1038,9 +1046,9 @@ fn render_case_timeline_preview(case: &CaseRecord) -> String {
 /// tolerating missing files without failing builds or tests (Section 11).
 pub fn try_load_png_rgba(path: &Path) -> Option<(u32, u32, Vec<u8>)> {
     let file = std::fs::File::open(path).ok()?;
-    let decoder = png::Decoder::new(file);
+    let decoder = png::Decoder::new(std::io::BufReader::new(file));
     let mut reader = decoder.read_info().ok()?;
-    let mut buf = vec![0; reader.output_buffer_size()];
+    let mut buf = vec![0; reader.output_buffer_size()?];
     let info = reader.next_frame(&mut buf).ok()?;
     let bytes = &buf[..info.buffer_size()];
     let rgba = match info.color_type {

@@ -55,15 +55,13 @@ impl LocalEnricher {
         }
 
         let mut matched_cidr_tags = Vec::new();
-        for ip_opt in [&draft.src_ip, &draft.dst_ip] {
-            if let Some(ip_str) = ip_opt {
-                if let Ok(ip) = ip_str.parse::<IpAddr>() {
-                    for (net, tags) in &self.cidr_nets {
-                        if net.contains(&ip) {
-                            for t in tags {
-                                if !matched_cidr_tags.contains(t) {
-                                    matched_cidr_tags.push(t.clone());
-                                }
+        for ip_str in [&draft.src_ip, &draft.dst_ip].into_iter().flatten() {
+            if let Ok(ip) = ip_str.parse::<IpAddr>() {
+                for (net, tags) in &self.cidr_nets {
+                    if net.contains(&ip) {
+                        for t in tags {
+                            if !matched_cidr_tags.contains(t) {
+                                matched_cidr_tags.push(t.clone());
                             }
                         }
                     }

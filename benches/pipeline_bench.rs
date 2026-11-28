@@ -76,8 +76,14 @@ fn bench_parse_and_rule_eval(c: &mut Criterion) {
         .unwrap();
     }
     tmp.flush().unwrap();
-    svc.ingest_file("bench", tmp.path(), Some("bench-src"), Some(ParserKind::KeyValue), false)
-        .unwrap();
+    svc.ingest_file(
+        "bench",
+        tmp.path(),
+        Some("bench-src"),
+        Some(ParserKind::KeyValue),
+        false,
+    )
+    .unwrap();
 
     c.bench_function("search_indexed_and_fts5_10k", |b| {
         b.iter(|| {
