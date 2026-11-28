@@ -7,7 +7,9 @@ targets = [
 all-features = true
 
 [advisories]
-ignore = []
+ignore = [
+  { id = "RUSTSEC-2026-0555", reason = "chrono-tz provides offline IANA timezone tables with no vulnerability; unmaintained informational notice" },
+]
 
 [licenses]
 confidence-threshold = 0.8

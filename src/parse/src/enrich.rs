@@ -40,10 +40,15 @@ impl LocalEnricher {
 
     pub fn enrich(&self, draft: &mut ParsedEventDraft) {
         if let Some(host) = &draft.host {
-            if let Some(asset) = self.assets.iter().find(|a| a.host.eq_ignore_ascii_case(host)) {
-                draft
-                    .fields
-                    .insert("asset_owner".to_string(), Value::String(asset.owner.clone()));
+            if let Some(asset) = self
+                .assets
+                .iter()
+                .find(|a| a.host.eq_ignore_ascii_case(host))
+            {
+                draft.fields.insert(
+                    "asset_owner".to_string(),
+                    Value::String(asset.owner.clone()),
+                );
                 draft
                     .fields
                     .insert("asset_role".to_string(), Value::String(asset.role.clone()));

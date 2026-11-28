@@ -104,11 +104,7 @@ fn try_parse_epoch(s: &str) -> Option<DateTime<Utc>> {
     }
 }
 
-fn try_parse_syslog_no_year(
-    s: &str,
-    tz: Tz,
-    anchor_utc: DateTime<Utc>,
-) -> Option<DateTime<Utc>> {
+fn try_parse_syslog_no_year(s: &str, tz: Tz, anchor_utc: DateTime<Utc>) -> Option<DateTime<Utc>> {
     // Example: "Oct 11 22:14:15" or "Oct  2 04:05:06"
     let parts: Vec<&str> = s.split_whitespace().collect();
     if parts.len() != 3 {
@@ -185,13 +181,8 @@ mod tests {
     fn same_instant_in_three_timezone_formats_normalizes_to_one_utc_value() {
         let ref_now = Utc.with_ymd_and_hms(2026, 6, 1, 13, 0, 0).unwrap();
         let a = normalize_timestamp("2026-06-01T12:00:00Z", chrono_tz::UTC, None, ref_now).unwrap();
-        let b = normalize_timestamp(
-            "2026-06-01T15:00:00+03:00",
-            chrono_tz::UTC,
-            None,
-            ref_now,
-        )
-        .unwrap();
+        let b = normalize_timestamp("2026-06-01T15:00:00+03:00", chrono_tz::UTC, None, ref_now)
+            .unwrap();
         let c = normalize_timestamp(
             "2026-06-01 08:00:00 America/New_York",
             chrono_tz::UTC,
@@ -199,13 +190,8 @@ mod tests {
             ref_now,
         )
         .unwrap();
-        let d = normalize_timestamp(
-            "01/Jun/2026:14:00:00 +0200",
-            chrono_tz::UTC,
-            None,
-            ref_now,
-        )
-        .unwrap();
+        let d = normalize_timestamp("01/Jun/2026:14:00:00 +0200", chrono_tz::UTC, None, ref_now)
+            .unwrap();
 
         assert_eq!(a.utc, b.utc);
         assert_eq!(b.utc, c.utc);
@@ -218,13 +204,8 @@ mod tests {
         let mtime = Utc.with_ymd_and_hms(2026, 1, 1, 0, 5, 0).unwrap();
 
         // Missing year in December log read on Jan 1 rolls back to 2025
-        let dec = normalize_timestamp(
-            "Dec 31 23:58:00",
-            chrono_tz::UTC,
-            Some(mtime),
-            ref_now,
-        )
-        .unwrap();
+        let dec =
+            normalize_timestamp("Dec 31 23:58:00", chrono_tz::UTC, Some(mtime), ref_now).unwrap();
         assert_eq!(dec.utc.year(), 2025);
 
         // DST spring-forward gap in Europe/Athens (2026-03-29 03:30 does not exist; clocks jump 03:00 -> 04:00)
@@ -235,10 +216,7 @@ mod tests {
             ref_now,
         )
         .unwrap();
-        assert_eq!(
-            gap.utc,
-            Utc.with_ymd_and_hms(2026, 3, 29, 1, 0, 0).unwrap()
-        );
+        assert_eq!(gap.utc, Utc.with_ymd_and_hms(2026, 3, 29, 1, 0, 0).unwrap());
 
         // DST fall-back overlap in Europe/Athens (2026-10-25 03:30 occurs twice: EEST +03 then EET +02)
         let overlap = normalize_timestamp(
@@ -254,7 +232,8 @@ mod tests {
         );
 
         // Clock skew calculation
-        let skewed = normalize_timestamp("2026-01-02T01:10:00Z", chrono_tz::UTC, None, ref_now).unwrap();
+        let skewed =
+            normalize_timestamp("2026-01-02T01:10:00Z", chrono_tz::UTC, None, ref_now).unwrap();
         assert_eq!(skewed.clock_skew_seconds, 3600);
     }
 }

@@ -5,9 +5,7 @@ use crate::redact::Redactor;
 use crate::timestamp::normalize_timestamp;
 use chrono::{DateTime, Utc};
 use chrono_tz::Tz;
-use logforge_core::{
-    FieldMapping, LogforgeError, ParsedEventDraft, ParserKind, Result, Severity,
-};
+use logforge_core::{FieldMapping, LogforgeError, ParsedEventDraft, ParserKind, Result, Severity};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
@@ -83,11 +81,7 @@ pub fn parse_and_normalize(
 }
 
 /// Computes the deterministic SHA-256 deduplication hash from `source_id`, normalized fields, and time bucket.
-pub fn compute_dedup_hash(
-    source_id: i64,
-    draft: &ParsedEventDraft,
-    bucket_seconds: i64,
-) -> String {
+pub fn compute_dedup_hash(source_id: i64, draft: &ParsedEventDraft, bucket_seconds: i64) -> String {
     let bucket_span = bucket_seconds.max(1);
     let time_bucket = draft.event_ts.timestamp().div_euclid(bucket_span);
     let fields_json = serde_json::to_string(&draft.fields).unwrap_or_default();
@@ -434,9 +428,10 @@ fn parse_cef(line: &str, ctx: &ParseContext) -> Result<ParsedEventDraft> {
         .fields
         .insert("device_vendor".to_string(), Value::String(pipes[1].clone()));
     draft.process = Some(pipes[2].clone());
-    draft
-        .fields
-        .insert("device_version".to_string(), Value::String(pipes[3].clone()));
+    draft.fields.insert(
+        "device_version".to_string(),
+        Value::String(pipes[3].clone()),
+    );
     draft
         .fields
         .insert("signature_id".to_string(), Value::String(pipes[4].clone()));
@@ -468,10 +463,11 @@ fn parse_leef(line: &str, ctx: &ParseContext) -> Result<ParsedEventDraft> {
     let body = &line[leef_pos + 5..];
     let is_v2 = body.starts_with("2.0|");
     let expected_splits = if is_v2 { 6 } else { 5 };
-    let parts = split_unescaped_pipes(body, expected_splits).ok_or_else(|| LogforgeError::Parse {
-        parser: "leef".to_string(),
-        reason: "incomplete LEEF pipe header".to_string(),
-    })?;
+    let parts =
+        split_unescaped_pipes(body, expected_splits).ok_or_else(|| LogforgeError::Parse {
+            parser: "leef".to_string(),
+            reason: "incomplete LEEF pipe header".to_string(),
+        })?;
 
     let mut draft = empty_draft(line, ctx.reference_now);
     draft.process = Some(parts[2].clone());

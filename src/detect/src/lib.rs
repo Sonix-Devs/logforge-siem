@@ -257,9 +257,7 @@ fn evaluate_single(
             window_seconds,
             ..
         } => {
-            let Some(key) = event_field_str(event, group_key) else {
-                return None;
-            };
+            let key = event_field_str(event, group_key)?;
             let win = (*window_seconds).max(1);
 
             // Expire stale partial sequence if window elapsed

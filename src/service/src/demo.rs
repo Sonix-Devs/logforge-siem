@@ -65,7 +65,13 @@ pub fn generate_demo_batches(now: DateTime<Utc>, seed: u64) -> Vec<DemoSourceBat
 
     // 2. Nginx combined access log: normal traffic + scanner 404 burst + path traversal probe
     let mut web_lines = Vec::new();
-    let paths = ["/", "/health", "/static/app.css", "/login", "/api/v1/status"];
+    let paths = [
+        "/",
+        "/health",
+        "/static/app.css",
+        "/login",
+        "/api/v1/status",
+    ];
     for i in 0..90 {
         let dt = (base + Duration::seconds(i * 18)).format("%d/%b/%Y:%H:%M:%S +0000");
         let path = paths[rng.random_range(0..paths.len())];

@@ -233,9 +233,12 @@ impl LogforgeService {
         let now = self.now();
         let guard = self.lock()?;
         guard.store.remove_source(id)?;
-        guard
-            .store
-            .append_audit(now, actor, "source.remove", &format!("removed source #{id}"))?;
+        guard.store.append_audit(
+            now,
+            actor,
+            "source.remove",
+            &format!("removed source #{id}"),
+        )?;
         Ok(())
     }
 
@@ -244,7 +247,10 @@ impl LogforgeService {
         &self,
         parser: Option<ParserKind>,
         lines: &[&str],
-    ) -> Result<(FormatGuess, Vec<std::result::Result<ParsedEventDraft, String>>)> {
+    ) -> Result<(
+        FormatGuess,
+        Vec<std::result::Result<ParsedEventDraft, String>>,
+    )> {
         let now = self.now();
         let guess = detect_format(lines);
         let chosen = parser.unwrap_or(guess.parser);
@@ -252,9 +258,7 @@ impl LogforgeService {
         let ctx = build_parse_context(&guard, chrono_tz::UTC, None, now)?;
         let mut previews = Vec::with_capacity(lines.len());
         for line in lines {
-            previews.push(
-                parse_and_normalize(chosen, line, &ctx).map_err(|e| e.to_string()),
-            );
+            previews.push(parse_and_normalize(chosen, line, &ctx).map_err(|e| e.to_string()));
         }
         Ok((guess, previews))
     }
@@ -282,9 +286,12 @@ impl LogforgeService {
 
         let source = {
             let guard = self.lock()?;
-            let sname = source_name
-                .map(ToString::to_string)
-                .unwrap_or_else(|| format!("file:{}", path.file_name().and_then(|n| n.to_str()).unwrap_or("input")));
+            let sname = source_name.map(ToString::to_string).unwrap_or_else(|| {
+                format!(
+                    "file:{}",
+                    path.file_name().and_then(|n| n.to_str()).unwrap_or("input")
+                )
+            });
             if let Some(existing) = guard.store.get_source_by_name(&sname)? {
                 existing
             } else {
@@ -400,11 +407,13 @@ impl LogforgeService {
             for (src_id, count) in drops {
                 guard.store.record_source_drops(src_id, count, now)?;
                 total.dropped_events += count;
-                if count > 0 && !is_within_quiet_hours(
-                    now,
-                    guard.config.quiet_hours_start,
-                    guard.config.quiet_hours_end,
-                ) {
+                if count > 0
+                    && !is_within_quiet_hours(
+                        now,
+                        guard.config.quiet_hours_start,
+                        guard.config.quiet_hours_end,
+                    )
+                {
                     let (title, summary) = sanitize_notification_text(
                         "ingest_drop",
                         Severity::High,
@@ -784,7 +793,10 @@ impl LogforgeService {
             now,
             actor,
             "suppression.add",
-            &format!("suppressed key '{match_key}' until {}", expires_at.to_rfc3339()),
+            &format!(
+                "suppressed key '{match_key}' until {}",
+                expires_at.to_rfc3339()
+            ),
         )?;
         Ok(sup)
     }
@@ -930,7 +942,9 @@ impl LogforgeService {
     ) -> Result<()> {
         let now = self.now();
         let guard = self.lock()?;
-        guard.store.set_case_task_completed(task_id, completed, now)?;
+        guard
+            .store
+            .set_case_task_completed(task_id, completed, now)?;
         guard.store.append_audit(
             now,
             actor,
@@ -1011,7 +1025,10 @@ impl LogforgeService {
             let asset = Asset {
                 id: 0,
                 host: host.to_string(),
-                ip_or_cidr: row.get(1).filter(|s| !s.is_empty()).map(ToString::to_string),
+                ip_or_cidr: row
+                    .get(1)
+                    .filter(|s| !s.is_empty())
+                    .map(ToString::to_string),
                 owner: row.get(2).unwrap_or("").to_string(),
                 role: row.get(3).unwrap_or("").to_string(),
                 criticality: row
@@ -1020,7 +1037,13 @@ impl LogforgeService {
                     .unwrap_or(Severity::Medium),
                 tags: row
                     .get(5)
-                    .map(|t| t.split(';').map(str::trim).filter(|x| !x.is_empty()).map(ToString::to_string).collect())
+                    .map(|t| {
+                        t.split(';')
+                            .map(str::trim)
+                            .filter(|x| !x.is_empty())
+                            .map(ToString::to_string)
+                            .collect()
+                    })
                     .unwrap_or_default(),
             };
             guard.store.upsert_asset(&asset)?;
@@ -1172,7 +1195,10 @@ impl LogforgeService {
             now,
             actor,
             "notifier.install",
-            &format!("installed user notifier at '{}'", st.autostart_path.display()),
+            &format!(
+                "installed user notifier at '{}'",
+                st.autostart_path.display()
+            ),
         )?;
         Ok(st)
     }
@@ -1411,11 +1437,7 @@ impl LogforgeService {
         self.lock()?.store.contains_plaintext_anywhere(needle)
     }
 
-    pub fn export_events_view(
-        &self,
-        events: &[NormalizedEvent],
-        csv_mode: bool,
-    ) -> Result<String> {
+    pub fn export_events_view(&self, events: &[NormalizedEvent], csv_mode: bool) -> Result<String> {
         export_events(events, csv_mode)
     }
 

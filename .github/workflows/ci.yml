@@ -136,7 +136,19 @@ jobs:
         run: ./scripts/ci-run.sh cargo generate-lockfile
       - name: Check licenses, bans, advisories and sources
         shell: bash
-        run: ./scripts/ci-run.sh cargo deny --all-features check
+        run: |
+          if ! cargo deny --all-features check > /tmp/deny.log 2>&1; then
+            cat /tmp/deny.log
+            python3 - <<'PY'
+          with open("/tmp/deny.log", "r", encoding="utf-8", errors="replace") as fh:
+              txt = fh.read()
+          chunk = 3800
+          for i in range(0, min(len(txt), chunk * 6), chunk):
+              part = txt[i:i+chunk].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              print(f"::error title=cargo deny part {i // chunk + 1}::{part}")
+          PY
+            exit 1
+          fi
 
   docs:
     name: docs

@@ -383,7 +383,8 @@ impl SqliteStore {
             )
             .map_err(map_sql_err)?;
 
-        let row_hash = compute_audit_hash(next_id, &created_str, actor, action, summary, &prev_hash);
+        let row_hash =
+            compute_audit_hash(next_id, &created_str, actor, action, summary, &prev_hash);
 
         self.conn
             .execute(
@@ -432,7 +433,9 @@ impl SqliteStore {
             if id != expected_id {
                 return Err(LogforgeError::AuditBroken {
                     row_id: expected_id,
-                    reason: format!("missing or reordered audit row (expected id {expected_id}, found {id})"),
+                    reason: format!(
+                        "missing or reordered audit row (expected id {expected_id}, found {id})"
+                    ),
                 });
             }
             if prev_hash != expected_prev {
@@ -611,7 +614,12 @@ impl SqliteStore {
         Ok(())
     }
 
-    pub fn record_source_drops(&self, source_id: i64, dropped: u64, now: DateTime<Utc>) -> Result<()> {
+    pub fn record_source_drops(
+        &self,
+        source_id: i64,
+        dropped: u64,
+        now: DateTime<Utc>,
+    ) -> Result<()> {
         if dropped == 0 {
             return Ok(());
         }
@@ -784,8 +792,7 @@ impl SqliteStore {
             });
         }
 
-        let fields_json =
-            serde_json::to_string(&draft.fields).unwrap_or_else(|_| "{}".to_string());
+        let fields_json = serde_json::to_string(&draft.fields).unwrap_or_else(|_| "{}".to_string());
         let redacted_json =
             serde_json::to_string(&draft.redacted_fields).unwrap_or_else(|_| "[]".to_string());
         let approx_bytes =
@@ -912,7 +919,9 @@ impl SqliteStore {
             for (draft, dedup_hash) in items {
                 last_skew = draft.clock_skew_seconds;
                 if let Some((existing_id, prev_dups)) = find_dup
-                    .query_row(params![dedup_hash], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?)))
+                    .query_row(params![dedup_hash], |r| {
+                        Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?))
+                    })
                     .optional()
                     .map_err(map_sql_err)?
                 {
@@ -1119,7 +1128,9 @@ impl SqliteStore {
         let count_sql = format!("SELECT COUNT(*) FROM events e WHERE {full_where}");
         let total_matches: i64 = self
             .conn
-            .query_row(&count_sql, params_from_iter(sql_params.iter()), |r| r.get(0))
+            .query_row(&count_sql, params_from_iter(sql_params.iter()), |r| {
+                r.get(0)
+            })
             .map_err(map_sql_err)?;
 
         let hist_sql = format!(

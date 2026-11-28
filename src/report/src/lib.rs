@@ -2,9 +2,7 @@
 //! Every rendered field originates strictly from normalized database records (already redacted at ingest).
 
 use csv::WriterBuilder;
-use logforge_core::{
-    Alert, CaseRecord, Dashboard, LogforgeError, NormalizedEvent, Result,
-};
+use logforge_core::{Alert, CaseRecord, Dashboard, LogforgeError, NormalizedEvent, Result};
 
 /// Supported case report and table export formats.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -34,17 +32,23 @@ impl ExportFormat {
 /// Renders a complete case report containing every timeline entry and strictly database-backed attributes.
 pub fn render_case_report(case: &CaseRecord, format: ExportFormat) -> Result<String> {
     match format {
-        ExportFormat::Json => serde_json::to_string_pretty(case).map_err(|e| {
-            LogforgeError::Serialization {
+        ExportFormat::Json => {
+            serde_json::to_string_pretty(case).map_err(|e| LogforgeError::Serialization {
                 context: e.to_string(),
-            }
-        }),
+            })
+        }
         ExportFormat::Csv => {
             let mut wtr = WriterBuilder::new().from_writer(Vec::new());
-            wtr.write_record(["case_id", "timestamp", "entry_kind", "reference_id", "summary"])
-                .map_err(|e| LogforgeError::Serialization {
-                    context: e.to_string(),
-                })?;
+            wtr.write_record([
+                "case_id",
+                "timestamp",
+                "entry_kind",
+                "reference_id",
+                "summary",
+            ])
+            .map_err(|e| LogforgeError::Serialization {
+                context: e.to_string(),
+            })?;
             for entry in &case.timeline {
                 wtr.write_record([
                     case.id.to_string(),
@@ -67,7 +71,10 @@ pub fn render_case_report(case: &CaseRecord, format: ExportFormat) -> Result<Str
         ExportFormat::Markdown => {
             let mut out = String::new();
             let demo_badge = if case.is_demo { " [DEMO DATA]" } else { "" };
-            out.push_str(&format!("# Case #{}: {}{}\n\n", case.id, case.title, demo_badge));
+            out.push_str(&format!(
+                "# Case #{}: {}{}\n\n",
+                case.id, case.title, demo_badge
+            ));
             out.push_str(&format!("- Severity: {}\n", case.severity.label()));
             out.push_str(&format!("- Status: {}\n", case.status.as_str()));
             out.push_str(&format!(

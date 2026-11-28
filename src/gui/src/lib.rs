@@ -361,7 +361,12 @@ impl GuiApp {
             .collect();
         render_ring_chart(
             canvas,
-            Rect::new(area.x + chart_w + 16, area.y + 92, area.w - chart_w - 16, 220),
+            Rect::new(
+                area.x + chart_w + 16,
+                area.y + 92,
+                area.w - chart_w - 16,
+                220,
+            ),
             "Open Alerts by Severity",
             "Active queue",
             &ring_parts,
@@ -402,7 +407,14 @@ impl GuiApp {
         );
         let suggestions = logforge_query::suggest_completions(&self.search_input);
         if !suggestions.is_empty() {
-            let hint = format!("Suggestions: {}", suggestions.into_iter().take(5).collect::<Vec<_>>().join("  "));
+            let hint = format!(
+                "Suggestions: {}",
+                suggestions
+                    .into_iter()
+                    .take(5)
+                    .collect::<Vec<_>>()
+                    .join("  ")
+            );
             canvas.draw_text(area.x + 360, area.y, &hint, self.theme.text_on_base, 1);
         }
 
@@ -552,7 +564,10 @@ impl GuiApp {
                     format!("{}{}", s.name, if s.is_demo { " [DEMO]" } else { "" }),
                     s.kind.as_str().to_string(),
                     s.parser.as_str().to_string(),
-                    format!("lps={:.1} err={} drop={}", s.lines_per_sec, s.error_count, s.dropped_count),
+                    format!(
+                        "lps={:.1} err={} drop={}",
+                        s.lines_per_sec, s.error_count, s.dropped_count
+                    ),
                     s.location.clone(),
                 ]
             })
@@ -851,7 +866,11 @@ impl GuiApp {
         for (i, sec) in sections.iter().enumerate() {
             let y = area.y + 16 + i as i32 * 26;
             if i == self.settings_section {
-                canvas.fill_rounded_rect(Rect::new(area.x + 12, y - 4, 180, 22), 6, self.theme.brand);
+                canvas.fill_rounded_rect(
+                    Rect::new(area.x + 12, y - 4, 180, 22),
+                    6,
+                    self.theme.brand,
+                );
                 canvas.draw_text(area.x + 20, y, sec, self.theme.text_on_brand, 1);
             } else {
                 canvas.draw_text(area.x + 20, y, sec, self.theme.text_on_surface, 1);
@@ -860,17 +879,42 @@ impl GuiApp {
 
         let px = area.x + 216;
         let lines = [
-            format!("Theme: {} (default: light, env: LOGFORGE_THEME)", self.config.theme.as_str()),
-            format!("Text Scale: {}% (valid: 100..=200%)", self.config.text_scale_percent),
-            format!("Queue Capacity: {} (policy: {})", self.config.queue_capacity, self.config.drop_policy.as_str()),
+            format!(
+                "Theme: {} (default: light, env: LOGFORGE_THEME)",
+                self.config.theme.as_str()
+            ),
+            format!(
+                "Text Scale: {}% (valid: 100..=200%)",
+                self.config.text_scale_percent
+            ),
+            format!(
+                "Queue Capacity: {} (policy: {})",
+                self.config.queue_capacity,
+                self.config.drop_policy.as_str()
+            ),
             format!("Default Timezone: {}", self.config.default_timezone),
-            format!("TCP Syslog Loopback ({}) -> enabled={}", self.config.tcp_syslog_bind, self.config.tcp_syslog_enabled),
-            format!("UDP Syslog Loopback ({}) -> enabled={}", self.config.udp_syslog_bind, self.config.udp_syslog_enabled),
-            format!("HTTP JSONL Loopback ({}) -> enabled={}", self.config.http_jsonl_bind, self.config.http_jsonl_enabled),
+            format!(
+                "TCP Syslog Loopback ({}) -> enabled={}",
+                self.config.tcp_syslog_bind, self.config.tcp_syslog_enabled
+            ),
+            format!(
+                "UDP Syslog Loopback ({}) -> enabled={}",
+                self.config.udp_syslog_bind, self.config.udp_syslog_enabled
+            ),
+            format!(
+                "HTTP JSONL Loopback ({}) -> enabled={}",
+                self.config.http_jsonl_bind, self.config.http_jsonl_enabled
+            ),
             format!("Database File: {}", self.config.database_path.display()),
         ];
         for (i, l) in lines.iter().enumerate() {
-            canvas.draw_text(px, area.y + 20 + i as i32 * 24, l, self.theme.text_on_surface, 1);
+            canvas.draw_text(
+                px,
+                area.y + 20 + i as i32 * 24,
+                l,
+                self.theme.text_on_surface,
+                1,
+            );
         }
         draw_switch(
             canvas,
@@ -887,7 +931,13 @@ impl GuiApp {
         canvas.fill_rounded_rect(area, 8, self.theme.surface);
         canvas.stroke_rounded_rect(area, 8, self.theme.border);
 
-        let tabs = ["Overview", "Usage Guide", "Shortcuts", "Diagnostics", "Licenses"];
+        let tabs = [
+            "Overview",
+            "Usage Guide",
+            "Shortcuts",
+            "Diagnostics",
+            "Licenses",
+        ];
         for (idx, t) in tabs.iter().enumerate() {
             let bx = area.x + 16 + idx as i32 * 136;
             draw_button(
@@ -966,8 +1016,14 @@ impl GuiApp {
                         format!("Version: {}", doc.version),
                         format!("OS / Arch: {} / {}", doc.os, doc.arch),
                         format!("SQLite Integrity: {}", doc.integrity_status),
-                        format!("Audit Verified Rows: {} (healthy={})", doc.audit_verified_rows, doc.audit_healthy),
-                        format!("Enabled Sources: {} | Enabled Rules: {}", doc.enabled_sources, doc.enabled_rules),
+                        format!(
+                            "Audit Verified Rows: {} (healthy={})",
+                            doc.audit_verified_rows, doc.audit_healthy
+                        ),
+                        format!(
+                            "Enabled Sources: {} | Enabled Rules: {}",
+                            doc.enabled_sources, doc.enabled_rules
+                        ),
                     ];
                     for (i, d) in diag.iter().enumerate() {
                         canvas.draw_text(

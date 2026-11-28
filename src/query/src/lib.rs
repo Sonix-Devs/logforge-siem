@@ -531,9 +531,9 @@ fn validate_field_name(field: &str, pos: usize) -> Result<()> {
             | "source_id"
             | "redacted"
             | "demo"
-    ) || field
-        .strip_prefix("fields.")
-        .is_some_and(|sub| !sub.is_empty() && sub.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'));
+    ) || field.strip_prefix("fields.").is_some_and(|sub| {
+        !sub.is_empty() && sub.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+    });
 
     if !valid {
         return Err(LogforgeError::QuerySyntax {
@@ -608,11 +608,7 @@ pub fn parse_time_expr(
 ///
 /// Every user-supplied literal is pushed onto `params` and referenced only via `?`.
 /// Custom SQLite scalar `ip_in_cidr(column, ?)` evaluates IPv4/IPv6 CIDR predicates safely.
-pub fn compile_query(
-    query: &str,
-    now: DateTime<Utc>,
-    default_tz: Tz,
-) -> Result<CompiledQuery> {
+pub fn compile_query(query: &str, now: DateTime<Utc>, default_tz: Tz) -> Result<CompiledQuery> {
     let ast = parse_query(query)?;
     let mut params = Vec::new();
     let mut uses_fts = false;
@@ -722,11 +718,13 @@ fn compile_field_op(
     }
 
     if matches!(field, "src_port" | "dst_port" | "source_id") {
-        let num = value.parse::<i64>().map_err(|_| LogforgeError::QuerySyntax {
-            position: pos,
-            reason: format!("field '{field}' requires an integer, got '{value}'"),
-            fix: "Provide a numeric port or identifier.".to_string(),
-        })?;
+        let num = value
+            .parse::<i64>()
+            .map_err(|_| LogforgeError::QuerySyntax {
+                position: pos,
+                reason: format!("field '{field}' requires an integer, got '{value}'"),
+                fix: "Provide a numeric port or identifier.".to_string(),
+            })?;
         params.push(SqlParam::Int(num));
         let col = sql_column_for_field(field);
         return Ok(format!("{col} {sql_op} ?"));
@@ -764,7 +762,9 @@ fn compile_field_op(
         params.push(SqlParam::Text(format!("$.{json_key}")));
         if op == CompareOp::Eq && value.contains('*') {
             params.push(SqlParam::Text(wildcard_to_like(value)));
-            return Ok("CAST(json_extract(e.fields_json, ?) AS TEXT) LIKE ? ESCAPE '\\'".to_string());
+            return Ok(
+                "CAST(json_extract(e.fields_json, ?) AS TEXT) LIKE ? ESCAPE '\\'".to_string(),
+            );
         }
         params.push(SqlParam::Text(value.to_string()));
         return Ok(format!(
@@ -811,11 +811,13 @@ fn compile_field_range(
             reason: format!("invalid lower bound '{low}' for '{field}'"),
             fix: "Use integer bounds for numeric ranges.".to_string(),
         })?;
-        let hi = high.parse::<i64>().map_err(|_| LogforgeError::QuerySyntax {
-            position: pos,
-            reason: format!("invalid upper bound '{high}' for '{field}'"),
-            fix: "Use integer bounds for numeric ranges.".to_string(),
-        })?;
+        let hi = high
+            .parse::<i64>()
+            .map_err(|_| LogforgeError::QuerySyntax {
+                position: pos,
+                reason: format!("invalid upper bound '{high}' for '{field}'"),
+                fix: "Use integer bounds for numeric ranges.".to_string(),
+            })?;
         let col = sql_column_for_field(field);
         params.push(SqlParam::Int(lo));
         params.push(SqlParam::Int(hi));

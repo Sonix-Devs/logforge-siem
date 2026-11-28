@@ -43,4 +43,7 @@ criterion.workspace = true
 logforge-ingest.workspace = true
 logforge-store.workspace = true
 logforge-ui.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+rusqlite.workspace = true
 tempfile.workspace = true

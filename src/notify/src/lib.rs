@@ -36,21 +36,14 @@ pub fn sanitize_notification_text(
     record_label: &str,
     record_id: Option<i64>,
 ) -> (String, String) {
-    let id_suffix = record_id
-        .map(|id| format!(" #{id}"))
-        .unwrap_or_default();
+    let id_suffix = record_id.map(|id| format!(" #{id}")).unwrap_or_default();
     let title = format!("{} LogForge-SIEM: {}", severity.icon_glyph(), event_kind);
     let clean_label: String = record_label
         .chars()
         .filter(|c| !c.is_control())
         .take(96)
         .collect();
-    let summary = format!(
-        "[{}]{} {}",
-        severity.label(),
-        id_suffix,
-        clean_label.trim()
-    );
+    let summary = format!("[{}]{} {}", severity.label(), id_suffix, clean_label.trim());
     (title, summary)
 }
 
@@ -69,8 +62,7 @@ pub fn user_autostart_path() -> PathBuf {
     }
     #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     {
-        base.join("autostart")
-            .join("logforge-notifier.desktop")
+        base.join("autostart").join("logforge-notifier.desktop")
     }
 }
 
@@ -82,7 +74,11 @@ pub fn notifier_status_at(autostart_file: &Path) -> NotifierStatus {
 }
 
 /// Writes a per-user autostart entry launching `logforge notifier run`.
-pub fn install_notifier_at(autostart_file: &Path, binary_path: &Path, db_path: &Path) -> Result<NotifierStatus> {
+pub fn install_notifier_at(
+    autostart_file: &Path,
+    binary_path: &Path,
+    db_path: &Path,
+) -> Result<NotifierStatus> {
     if let Some(parent) = autostart_file.parent() {
         std::fs::create_dir_all(parent).map_err(|e| LogforgeError::io(parent, &e))?;
     }

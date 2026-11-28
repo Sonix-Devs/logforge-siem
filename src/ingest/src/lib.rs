@@ -38,10 +38,7 @@ pub struct IntakeReceiver {
 }
 
 /// Creates a bounded intake queue of fixed `capacity` and explicit `policy`.
-pub fn bounded_intake_queue(
-    capacity: usize,
-    policy: DropPolicy,
-) -> (IntakeSender, IntakeReceiver) {
+pub fn bounded_intake_queue(capacity: usize, policy: DropPolicy) -> (IntakeSender, IntakeReceiver) {
     let cap = capacity.max(1);
     let (tx, rx) = sync_channel(cap);
     let depth = Arc::new(AtomicUsize::new(0));
@@ -364,7 +361,9 @@ pub fn start_http_jsonl_loopback_listener(
                             }
                         }
                     }
-                    let _ = stream.write_all(b"HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                    let _ = stream.write_all(
+                        b"HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                    );
                 }
                 Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
                     thread::sleep(Duration::from_millis(25));

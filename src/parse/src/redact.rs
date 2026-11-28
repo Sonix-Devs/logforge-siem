@@ -142,7 +142,14 @@ impl Redactor {
         for key in keys {
             let key_is_secret = matches!(
                 key.to_ascii_lowercase().as_str(),
-                "password" | "passwd" | "pwd" | "secret" | "token" | "api_key" | "apikey" | "private_key"
+                "password"
+                    | "passwd"
+                    | "pwd"
+                    | "secret"
+                    | "token"
+                    | "api_key"
+                    | "apikey"
+                    | "private_key"
             );
             if key_is_secret {
                 draft
@@ -171,10 +178,7 @@ impl Redactor {
 
 /// Validates a 13..=19 digit candidate using the ISO/IEC 7812 Luhn check.
 pub fn passes_luhn(candidate: &str) -> bool {
-    let digits: Vec<u32> = candidate
-        .chars()
-        .filter_map(|c| c.to_digit(10))
-        .collect();
+    let digits: Vec<u32> = candidate.chars().filter_map(|c| c.to_digit(10)).collect();
     if !(13..=19).contains(&digits.len()) {
         return false;
     }
