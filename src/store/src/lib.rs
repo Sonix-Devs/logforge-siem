@@ -751,7 +751,7 @@ impl SqliteStore {
         is_demo: bool,
         ingested_at: DateTime<Utc>,
     ) -> Result<InsertEventOutcome> {
-        if let Some((existing_id, prev_dups)): Option<(i64, i64)> = self
+        let existing: Option<(i64, i64)> = self
             .conn
             .query_row(
                 "SELECT id, duplicate_count FROM events WHERE dedup_hash = ?1",
@@ -759,8 +759,8 @@ impl SqliteStore {
                 |r| Ok((r.get(0)?, r.get(1)?)),
             )
             .optional()
-            .map_err(map_sql_err)?
-        {
+            .map_err(map_sql_err)?;
+        if let Some((existing_id, prev_dups)) = existing {
             let next_dups = prev_dups + 1;
             self.conn
                 .execute(
@@ -962,7 +962,7 @@ impl SqliteStore {
 
             if !malformed.is_empty() {
                 let mut ins_mal = tx
-                    .prepare_cached(
+                    .prepare(
                         "INSERT INTO malformed_events (source_id, observed_at, reason, raw_line)
                          VALUES (?1, ?2, ?3, ?4)",
                     )

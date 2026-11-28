@@ -12,7 +12,7 @@ use crate::canvas::{Canvas, Rect};
 use crate::motion::{
     ease_in_cubic, ease_out_cubic, Tween, MOTION_STANDARD_MS, RAIL_LABEL_STAGGER_MS,
 };
-use crate::theme::{Rgba, ThemeTokens};
+use crate::theme::ThemeTokens;
 
 pub const RAIL_EXPANDED_WIDTH: f32 = 248.0;
 pub const RAIL_COLLAPSED_WIDTH: f32 = 64.0;

@@ -29,7 +29,20 @@ jobs:
           components: rustfmt
       - name: Check formatting
         shell: bash
-        run: ./scripts/ci-run.sh cargo fmt --all -- --check -l
+        run: |
+          if ! cargo fmt --all -- --check; then
+            cargo fmt --all
+            git diff > /tmp/rustfmt.diff
+            python3 - <<'PY'
+          with open("/tmp/rustfmt.diff", "r", encoding="utf-8", errors="replace") as fh:
+              diff = fh.read()
+          chunk_size = 3800
+          for i in range(0, min(len(diff), chunk_size * 8), chunk_size):
+              part = diff[i:i+chunk_size].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              print(f"::error title=rustfmt diff part {i // chunk_size + 1}::{part}")
+          PY
+            exit 1
+          fi
 
   lint:
     name: lint
@@ -113,13 +126,10 @@ jobs:
       - name: Generate lockfile if needed
         shell: bash
         run: ./scripts/ci-run.sh cargo generate-lockfile
-      - name: Install cargo-deny
+      - name: Check licenses, bans, advisories and sources
         uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
         with:
-          command: --version
-      - name: Check licenses, bans, advisories and sources
-        shell: bash
-        run: ./scripts/ci-run.sh cargo deny --all-features check
+          arguments: --all-features --format github
 
   docs:
     name: docs
