@@ -44,7 +44,10 @@ pub fn draw_stat_tile(
     };
     canvas.stroke_rounded_rect(rect, theme.radius_px, border);
     if highlight_accent {
-        canvas.fill_rect(Rect::new(rect.x + 1, rect.y + 8, 4, rect.h - 16), theme.highlight);
+        canvas.fill_rect(
+            Rect::new(rect.x + 1, rect.y + 8, 4, rect.h - 16),
+            theme.highlight,
+        );
     }
     canvas.draw_text(rect.x + 16, rect.y + 12, label, theme.text_on_surface, 1);
     canvas.draw_text(rect.x + 16, rect.y + 30, value, theme.text_on_surface, 2);
@@ -289,7 +292,10 @@ impl DataTableState {
             let ry = bounds.y + 28 + vis_i as i32 * row_h;
             let is_sel = row_idx == self.selected_row || self.multi_selected.contains(&row_idx);
             if is_sel {
-                canvas.fill_rect(Rect::new(bounds.x + 1, ry, bounds.w - 2, row_h), theme.rail_sunken);
+                canvas.fill_rect(
+                    Rect::new(bounds.x + 1, ry, bounds.w - 2, row_h),
+                    theme.rail_sunken,
+                );
                 canvas.fill_rect(Rect::new(bounds.x + 1, ry, 4, row_h), theme.brand);
             }
             canvas.fill_rect(
@@ -388,7 +394,13 @@ pub fn draw_screen_state_overlay(
                 Severity::Critical,
                 theme,
             );
-            canvas.draw_text(bounds.x + 24, bounds.y + 52, message, theme.text_on_surface, 1);
+            canvas.draw_text(
+                bounds.x + 24,
+                bounds.y + 52,
+                message,
+                theme.text_on_surface,
+                1,
+            );
             canvas.draw_text(
                 bounds.x + 24,
                 bounds.y + 72,

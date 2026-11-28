@@ -886,13 +886,13 @@ impl SqliteStore {
 
         {
             let mut find_dup = tx
-                .prepare_cached("SELECT id, duplicate_count FROM events WHERE dedup_hash = ?1")
+                .prepare("SELECT id, duplicate_count FROM events WHERE dedup_hash = ?1")
                 .map_err(map_sql_err)?;
             let mut inc_dup = tx
-                .prepare_cached("UPDATE events SET duplicate_count = ?1 WHERE id = ?2")
+                .prepare("UPDATE events SET duplicate_count = ?1 WHERE id = ?2")
                 .map_err(map_sql_err)?;
             let mut ins_ev = tx
-                .prepare_cached(
+                .prepare(
                     "INSERT INTO events (
                         source_id, event_ts, event_ts_epoch, ingested_at, original_ts,
                         host, user, src_ip, dst_ip, src_port, dst_port,
@@ -2168,10 +2168,10 @@ impl SqliteStore {
             .conn
             .prepare("SELECT id FROM cases ORDER BY updated_at DESC, id DESC")
             .map_err(map_sql_err)?;
-        let ids: Vec<i64> = collect_rows(
-            stmt.query_map([], |r| r.get::<_, i64>(0))
-                .map_err(map_sql_err)?,
-        )?;
+        let mapped = stmt
+            .query_map([], |r| r.get::<_, i64>(0))
+            .map_err(map_sql_err)?;
+        let ids: Vec<i64> = collect_rows(mapped)?;
         let mut out = Vec::with_capacity(ids.len());
         for id in ids {
             out.push(self.get_case(id)?);
@@ -2469,16 +2469,16 @@ impl SqliteStore {
                  GROUP BY s.id, s.name ORDER BY s.name ASC",
             )
             .map_err(map_sql_err)?;
-        let bytes_by_source = collect_rows(
-            stmt.query_map([], |r| {
+        let mapped = stmt
+            .query_map([], |r| {
                 Ok((
                     r.get::<_, String>(0)?,
                     r.get::<_, i64>(1)?.max(0) as u64,
                     r.get::<_, i64>(2)?.max(0) as u64,
                 ))
             })
-            .map_err(map_sql_err)?,
-        )?;
+            .map_err(map_sql_err)?;
+        let bytes_by_source = collect_rows(mapped)?;
 
         Ok(StorageBreakdown {
             database_bytes: (page_count.max(0) * page_size.max(0)) as u64,
@@ -2619,8 +2619,8 @@ impl SqliteStore {
                  FROM dashboard_panels WHERE dashboard_id = ?1 ORDER BY position ASC",
             )
             .map_err(map_sql_err)?;
-        let panels = collect_rows(
-            stmt.query_map(params![id], |r| {
+        let mapped = stmt
+            .query_map(params![id], |r| {
                 Ok(DashboardPanel {
                     id: r.get(0)?,
                     dashboard_id: r.get(1)?,
@@ -2632,8 +2632,8 @@ impl SqliteStore {
                     width_cols: r.get::<_, i64>(7)? as u8,
                 })
             })
-            .map_err(map_sql_err)?,
-        )?;
+            .map_err(map_sql_err)?;
+        let panels = collect_rows(mapped)?;
         Ok(Dashboard {
             id,
             name: dash_name,
@@ -2648,10 +2648,10 @@ impl SqliteStore {
             .conn
             .prepare("SELECT name FROM dashboards ORDER BY name ASC")
             .map_err(map_sql_err)?;
-        let names: Vec<String> = collect_rows(
-            stmt.query_map([], |r| r.get::<_, String>(0))
-                .map_err(map_sql_err)?,
-        )?;
+        let mapped = stmt
+            .query_map([], |r| r.get::<_, String>(0))
+            .map_err(map_sql_err)?;
+        let names: Vec<String> = collect_rows(mapped)?;
         let mut out = Vec::with_capacity(names.len());
         for n in names {
             out.push(self.get_dashboard_by_name(&n)?);
@@ -3002,15 +3002,15 @@ impl SqliteStore {
                      WHERE status != 'closed' GROUP BY severity ORDER BY COUNT(*) DESC",
                 )
                 .map_err(map_sql_err)?;
-            collect_rows(
-                stmt.query_map([], |r| {
+            let mapped = stmt
+                .query_map([], |r| {
                     Ok(FacetCount {
                         value: r.get(0)?,
                         count: r.get::<_, i64>(1)? as u64,
                     })
                 })
-                .map_err(map_sql_err)?,
-            )?
+                .map_err(map_sql_err)?;
+            collect_rows(mapped)?
         };
 
         let quiet_sources: Vec<String> = self

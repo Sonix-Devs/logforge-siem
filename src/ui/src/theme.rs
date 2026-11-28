@@ -179,12 +179,20 @@ impl ThemeTokens {
                 base.highlight = Rgba::rgb(0xE0, 0xA5, 0x26);
             }
             "crimson_amber" => {
-                base.name = if dark { "Crimson Dark" } else { "Crimson Light" };
+                base.name = if dark {
+                    "Crimson Dark"
+                } else {
+                    "Crimson Light"
+                };
                 base.brand = Rgba::rgb(0x8E, 0x1C, 0x2C);
                 base.highlight = Rgba::rgb(0xE0, 0xA5, 0x26);
             }
             "graphite_cyan" => {
-                base.name = if dark { "Graphite Dark" } else { "Graphite Light" };
+                base.name = if dark {
+                    "Graphite Dark"
+                } else {
+                    "Graphite Light"
+                };
                 base.brand = Rgba::rgb(0x28, 0x4B, 0x63);
                 base.highlight = Rgba::rgb(0x52, 0xB7, 0xCC);
             }

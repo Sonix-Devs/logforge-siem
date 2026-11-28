@@ -6,6 +6,6 @@ pub mod domain;
 pub mod error;
 
 pub use clock::{Clock, FixedClock, SystemClock};
-pub use config::{AppConfig, DropPolicy, ThemeChoice};
+pub use config::{validate_loopback_bind, AppConfig, DropPolicy, ThemeChoice};
 pub use domain::*;
 pub use error::{LogforgeError, Result};
