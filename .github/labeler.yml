@@ -1,0 +1,82 @@
+"area:ingest":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/ingest/**"
+
+"area:parsers":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/parse/**"
+          - "tests/fuzz/**"
+
+"area:detections":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/detect/**"
+          - "examples/rules/**"
+
+"area:search":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/query/**"
+          - "docs/QUERY_LANGUAGE.md"
+
+"area:alerts":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/service/**"
+          - "src/detect/**"
+
+"area:cases":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/report/**"
+          - "src/service/**"
+
+"area:storage":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/store/**"
+          - "docs/DATA_MODEL.md"
+
+"area:gui":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/gui/**"
+
+"area:tui":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/tui/**"
+
+"area:cli":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/cli/**"
+          - "scripts/completions.sh"
+
+"area:notifications":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/notify/**"
+
+"area:ui-system":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/ui/**"
+
+"docs":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "docs/**"
+          - "README.md"
+          - "CONTRIBUTING.md"
+          - "SECURITY.md"
+          - "CHANGELOG.md"
+
+"ci":
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/workflows/**"
+          - ".github/labeler.yml"
+          - ".github/dependabot.yml"
