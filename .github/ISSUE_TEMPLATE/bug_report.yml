@@ -1,0 +1,91 @@
+name: Bug report
+description: Something does not work as documented
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Remove secrets and personal data from logs and screenshots before you paste them.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Describe the problem and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. logforge demo load
+        2. open Search
+        3. run the query ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Ingest
+        - Parsers
+        - Search and query language
+        - Detections
+        - Alerts and cases
+        - Storage and retention
+        - GUI
+        - Terminal UI
+        - CLI
+        - Docs
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: front-end
+    attributes:
+      label: Where it happens
+      options:
+        - GUI
+        - Terminal UI
+        - CLI
+        - More than one
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `logforge version`
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Linux
+        - macOS
+        - Windows
+    validations:
+      required: true
+  - type: input
+    id: arch
+    attributes:
+      label: Architecture
+      placeholder: x64, arm64
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or sample lines
+      description: Command output, error text, or the log lines that trigger it (redacted).
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched existing issues
+          required: true
+        - label: I removed secrets and personal data
+          required: true

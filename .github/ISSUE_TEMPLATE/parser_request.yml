@@ -1,0 +1,29 @@
+name: New log format or parser
+description: Ask for support for a log format
+labels: ["feature", "area:parsers", "needs-triage"]
+body:
+  - type: input
+    id: format
+    attributes:
+      label: Format or product
+      placeholder: Name and version of the product that writes these logs
+    validations:
+      required: true
+  - type: textarea
+    id: samples
+    attributes:
+      label: Sample lines
+      description: Five to ten lines, with secrets and personal data removed.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: fields
+    attributes:
+      label: Fields that matter
+      description: Which fields should end up in host, user, src_ip, dst_ip, action and outcome?
+  - type: input
+    id: docs
+    attributes:
+      label: Format documentation
+      placeholder: Link to the vendor documentation

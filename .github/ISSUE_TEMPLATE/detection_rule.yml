@@ -1,0 +1,38 @@
+name: Detection rule idea
+description: Propose a rule for the starter pack
+labels: ["feature", "area:detections", "needs-triage"]
+body:
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Behavior to detect
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Rule type
+      options:
+        - Threshold
+        - Sequence
+        - Rate change
+        - First seen
+        - Absence
+        - Distinct count
+    validations:
+      required: true
+  - type: textarea
+    id: logic
+    attributes:
+      label: Logic
+      description: Query, window, key and threshold as you would write them.
+      render: text
+  - type: input
+    id: attack
+    attributes:
+      label: ATT&CK technique ids
+      placeholder: T1110, T1078
+  - type: textarea
+    id: false-positives
+    attributes:
+      label: Known false positives
