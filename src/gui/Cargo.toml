@@ -1,0 +1,22 @@
+[package]
+name = "logforge-gui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = ["desktop-window"]
+desktop-window = ["dep:winit", "dep:softbuffer"]
+
+[dependencies]
+chrono.workspace = true
+logforge-core.workspace = true
+logforge-query.workspace = true
+logforge-report.workspace = true
+logforge-service.workspace = true
+logforge-ui.workspace = true
+png.workspace = true
+softbuffer = { workspace = true, optional = true }
+winit = { workspace = true, optional = true }

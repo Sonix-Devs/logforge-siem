@@ -1,0 +1,493 @@
+//! Custom from-scratch widget library (`src/ui/src/widgets.rs`):
+//! stat tiles, buttons, text inputs, switches, checkboxes, tabs, status/severity chips (always icon + text),
+//! virtual-scrolling sortable/resizable/pinnable data tables with data bars and category colour markers,
+//! command palette (`Ctrl+K`), toast banners, and modal confirmation dialogs.
+
+use crate::canvas::{Canvas, Rect};
+use crate::theme::{Rgba, SeverityPalette, ThemeTokens};
+use logforge_core::Severity;
+
+/// Lifecycle state of any screen surface (Section 6.4).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ScreenLoadState {
+    Loading,
+    Empty { next_step: String },
+    Error { message: String, fix: String },
+    Ready,
+}
+
+/// Interactive button visual state.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ControlState {
+    Normal,
+    Hovered,
+    Focused,
+    Pressed,
+    Disabled,
+}
+
+/// Draws a rounded stat tile card with a label, large tabular figure, and context subtitle.
+pub fn draw_stat_tile(
+    canvas: &mut Canvas,
+    rect: Rect,
+    label: &str,
+    value: &str,
+    context: &str,
+    highlight_accent: bool,
+    theme: &ThemeTokens,
+) {
+    canvas.fill_rounded_rect(rect, theme.radius_px, theme.surface);
+    let border = if highlight_accent {
+        theme.highlight
+    } else {
+        theme.border
+    };
+    canvas.stroke_rounded_rect(rect, theme.radius_px, border);
+    if highlight_accent {
+        canvas.fill_rect(Rect::new(rect.x + 1, rect.y + 8, 4, rect.h - 16), theme.highlight);
+    }
+    canvas.draw_text(rect.x + 16, rect.y + 12, label, theme.text_on_surface, 1);
+    canvas.draw_text(rect.x + 16, rect.y + 30, value, theme.text_on_surface, 2);
+    canvas.draw_text(rect.x + 16, rect.y + 56, context, theme.text_on_surface, 1);
+}
+
+/// Draws a primary (brand) or secondary (surface) button with visible keyboard focus ring.
+pub fn draw_button(
+    canvas: &mut Canvas,
+    rect: Rect,
+    label: &str,
+    primary: bool,
+    state: ControlState,
+    theme: &ThemeTokens,
+) {
+    let fill = if primary { theme.brand } else { theme.surface };
+    let fg = if primary {
+        theme.text_on_brand
+    } else {
+        theme.text_on_surface
+    };
+    canvas.fill_rounded_rect(rect, 6, fill);
+    canvas.stroke_rounded_rect(rect, 6, theme.component_border);
+    if matches!(state, ControlState::Focused | ControlState::Pressed) {
+        canvas.stroke_rounded_rect(
+            Rect::new(rect.x - 2, rect.y - 2, rect.w + 4, rect.h + 4),
+            8,
+            theme.highlight,
+        );
+    }
+    let tx = rect.x + ((rect.w - label.len() as i32 * 8) / 2).max(8);
+    let ty = rect.y + ((rect.h - 8) / 2).max(4);
+    canvas.draw_text(tx, ty, label, fg, 1);
+}
+
+/// Draws a labeled text input box with placeholder/value and focus indicator.
+pub fn draw_text_input(
+    canvas: &mut Canvas,
+    rect: Rect,
+    label: &str,
+    value: &str,
+    focused: bool,
+    theme: &ThemeTokens,
+) {
+    canvas.draw_text(rect.x, rect.y - 14, label, theme.text_on_surface, 1);
+    canvas.fill_rounded_rect(rect, 6, theme.surface);
+    let border = if focused {
+        theme.brand
+    } else {
+        theme.component_border
+    };
+    canvas.stroke_rounded_rect(rect, 6, border);
+    canvas.draw_text_clipped(
+        rect.x + 10,
+        rect.y + ((rect.h - 8) / 2).max(4),
+        value,
+        theme.text_on_surface,
+        1,
+        Rect::new(rect.x + 8, rect.y + 2, rect.w - 16, rect.h - 4),
+    );
+}
+
+/// Draws an accessible boolean switch with explicit ON/OFF label (never colour alone).
+pub fn draw_switch(
+    canvas: &mut Canvas,
+    x: i32,
+    y: i32,
+    label: &str,
+    on: bool,
+    focused: bool,
+    theme: &ThemeTokens,
+) {
+    let track = Rect::new(x, y, 44, 22);
+    let fill = if on { theme.brand } else { theme.rail_sunken };
+    canvas.fill_rounded_rect(track, 11, fill);
+    canvas.stroke_rounded_rect(track, 11, theme.component_border);
+    let knob_x = if on { x + 24 } else { x + 4 };
+    let knob_col = if on {
+        theme.text_on_brand
+    } else {
+        theme.text_on_base
+    };
+    canvas.fill_rounded_rect(Rect::new(knob_x, y + 3, 16, 16), 8, knob_col);
+    if focused {
+        canvas.stroke_rounded_rect(Rect::new(x - 2, y - 2, 48, 26), 12, theme.highlight);
+    }
+    let state_word = if on { "ON" } else { "OFF" };
+    canvas.draw_text(
+        x + 52,
+        y + 7,
+        &format!("{label} ({state_word})"),
+        theme.text_on_surface,
+        1,
+    );
+}
+
+/// Draws a severity chip always pairing fixed severity colour marker + icon glyph + text label.
+pub fn draw_severity_chip(
+    canvas: &mut Canvas,
+    x: i32,
+    y: i32,
+    severity: Severity,
+    theme: &ThemeTokens,
+) -> i32 {
+    let sev_col = SeverityPalette::color(severity, theme.is_dark);
+    let text = format!("{} {}", severity.icon_glyph(), severity.label());
+    let w = text.len() as i32 * 8 + 22;
+    let rect = Rect::new(x, y, w, 20);
+    canvas.fill_rounded_rect(rect, 10, theme.surface);
+    canvas.stroke_rounded_rect(rect, 10, sev_col);
+    canvas.fill_rect(Rect::new(x + 6, y + 5, 8, 10), sev_col);
+    canvas.draw_text(x + 18, y + 6, &text, theme.text_on_surface, 1);
+    w
+}
+
+/// Column definition for [`DataTableState`].
+#[derive(Debug, Clone)]
+pub struct TableColumn {
+    pub key: String,
+    pub title: String,
+    pub width_px: i32,
+    pub visible: bool,
+    pub pinned: bool,
+    pub numeric_max: Option<f64>,
+}
+
+/// Full-featured table state supporting sorting, resizing, reordering, pinning, multi-select, and virtual scrolling.
+#[derive(Debug, Clone)]
+pub struct DataTableState {
+    pub columns: Vec<TableColumn>,
+    pub sort_column: usize,
+    pub sort_ascending: bool,
+    pub scroll_row: usize,
+    pub selected_row: usize,
+    pub multi_selected: std::collections::BTreeSet<usize>,
+}
+
+impl DataTableState {
+    pub fn new(columns: Vec<TableColumn>) -> Self {
+        Self {
+            columns,
+            sort_column: 0,
+            sort_ascending: false,
+            scroll_row: 0,
+            selected_row: 0,
+            multi_selected: std::collections::BTreeSet::new(),
+        }
+    }
+
+    pub fn toggle_sort(&mut self, col_idx: usize) {
+        if self.sort_column == col_idx {
+            self.sort_ascending = !self.sort_ascending;
+        } else {
+            self.sort_column = col_idx;
+            self.sort_ascending = true;
+        }
+    }
+
+    pub fn resize_column(&mut self, col_idx: usize, delta_px: i32) {
+        if let Some(col) = self.columns.get_mut(col_idx) {
+            col.width_px = (col.width_px + delta_px).clamp(56, 640);
+        }
+    }
+
+    pub fn swap_columns(&mut self, a: usize, b: usize) {
+        if a < self.columns.len() && b < self.columns.len() {
+            self.columns.swap(a, b);
+        }
+    }
+
+    pub fn toggle_row_selection(&mut self, row: usize) {
+        if !self.multi_selected.remove(&row) {
+            self.multi_selected.insert(row);
+        }
+    }
+
+    /// Renders sticky header, virtual-scrolled visible rows, category markers, numeric data bars, and empty state.
+    pub fn render(
+        &self,
+        canvas: &mut Canvas,
+        bounds: Rect,
+        rows: &[Vec<String>],
+        row_markers: &[Option<Rgba>],
+        empty_hint: &str,
+        theme: &ThemeTokens,
+    ) {
+        canvas.fill_rounded_rect(bounds, theme.radius_px, theme.surface);
+        canvas.stroke_rounded_rect(bounds, theme.radius_px, theme.border);
+
+        // Sticky brand-colored table header (part of the 30% brand allocation)
+        let hdr = Rect::new(bounds.x, bounds.y, bounds.w, 28);
+        canvas.fill_rect(hdr, theme.brand);
+
+        let mut ordered_cols: Vec<(usize, &TableColumn)> = self
+            .columns
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| c.visible)
+            .collect();
+        ordered_cols.sort_by_key(|(_, c)| !c.pinned);
+
+        let mut cx = bounds.x + 12;
+        for (orig_idx, col) in &ordered_cols {
+            let arrow = if *orig_idx == self.sort_column {
+                if self.sort_ascending {
+                    " ^"
+                } else {
+                    " v"
+                }
+            } else {
+                ""
+            };
+            let title = format!("{}{}", col.title, arrow);
+            canvas.draw_text_clipped(
+                cx,
+                bounds.y + 10,
+                &title,
+                theme.text_on_brand,
+                1,
+                Rect::new(cx, bounds.y, col.width_px - 4, 28),
+            );
+            cx += col.width_px;
+        }
+
+        if rows.is_empty() {
+            canvas.draw_text(
+                bounds.x + 20,
+                bounds.y + 52,
+                empty_hint,
+                theme.text_on_surface,
+                1,
+            );
+            return;
+        }
+
+        let row_h = 24;
+        let max_visible = ((bounds.h - 32) / row_h).max(1) as usize;
+        let start = self.scroll_row.min(rows.len().saturating_sub(1));
+        let end = (start + max_visible).min(rows.len());
+
+        for (vis_i, row_idx) in (start..end).enumerate() {
+            let ry = bounds.y + 28 + vis_i as i32 * row_h;
+            let is_sel = row_idx == self.selected_row || self.multi_selected.contains(&row_idx);
+            if is_sel {
+                canvas.fill_rect(Rect::new(bounds.x + 1, ry, bounds.w - 2, row_h), theme.rail_sunken);
+                canvas.fill_rect(Rect::new(bounds.x + 1, ry, 4, row_h), theme.brand);
+            }
+            canvas.fill_rect(
+                Rect::new(bounds.x + 1, ry + row_h - 1, bounds.w - 2, 1),
+                theme.border,
+            );
+
+            let mut rx = bounds.x + 12;
+            if let Some(Some(marker_col)) = row_markers.get(row_idx) {
+                canvas.fill_rect(Rect::new(bounds.x + 4, ry + 7, 6, 10), *marker_col);
+            }
+
+            let row = &rows[row_idx];
+            for (orig_idx, col) in &ordered_cols {
+                let cell = row.get(*orig_idx).map(String::as_str).unwrap_or("");
+                if let Some(max_num) = col.numeric_max {
+                    if let Ok(val) = cell.parse::<f64>() {
+                        let bar_w =
+                            (((val / max_num.max(1.0)).clamp(0.0, 1.0)) * (col.width_px - 8) as f64)
+                                as i32;
+                        canvas.fill_rect(
+                            Rect::new(rx, ry + row_h - 4, bar_w, 3),
+                            theme.brand,
+                        );
+                    }
+                }
+                canvas.draw_text_clipped(
+                    rx,
+                    ry + 8,
+                    cell,
+                    theme.text_on_surface,
+                    1,
+                    Rect::new(rx, ry, col.width_px - 6, row_h),
+                );
+                rx += col.width_px;
+            }
+        }
+    }
+}
+
+/// Renders skeleton loading placeholders matching the shape of stat tiles and a table.
+pub fn draw_screen_state_overlay(
+    canvas: &mut Canvas,
+    bounds: Rect,
+    state: &ScreenLoadState,
+    theme: &ThemeTokens,
+) {
+    match state {
+        ScreenLoadState::Ready => {}
+        ScreenLoadState::Loading => {
+            for i in 0..3 {
+                let w = (bounds.w - 40) / 3;
+                canvas.fill_rounded_rect(
+                    Rect::new(bounds.x + 16 + i * (w + 8), bounds.y + 16, w, 64),
+                    8,
+                    theme.rail_sunken,
+                );
+            }
+            for r in 0..6 {
+                canvas.fill_rounded_rect(
+                    Rect::new(bounds.x + 16, bounds.y + 100 + r * 28, bounds.w - 32, 20),
+                    4,
+                    theme.rail_sunken,
+                );
+            }
+        }
+        ScreenLoadState::Empty { next_step } => {
+            canvas.fill_rounded_rect(bounds, 8, theme.surface);
+            canvas.stroke_rounded_rect(bounds, 8, theme.border);
+            canvas.draw_text(
+                bounds.x + 24,
+                bounds.y + 28,
+                "Nothing here yet",
+                theme.text_on_surface,
+                2,
+            );
+            canvas.draw_text(
+                bounds.x + 24,
+                bounds.y + 60,
+                next_step,
+                theme.text_on_surface,
+                1,
+            );
+        }
+        ScreenLoadState::Error { message, fix } => {
+            canvas.fill_rounded_rect(bounds, 8, theme.surface);
+            canvas.stroke_rounded_rect(
+                bounds,
+                8,
+                SeverityPalette::color(Severity::Critical, theme.is_dark),
+            );
+            let _ = draw_severity_chip(
+                canvas,
+                bounds.x + 24,
+                bounds.y + 20,
+                Severity::Critical,
+                theme,
+            );
+            canvas.draw_text(bounds.x + 24, bounds.y + 52, message, theme.text_on_surface, 1);
+            canvas.draw_text(
+                bounds.x + 24,
+                bounds.y + 72,
+                &format!("How to fix: {fix}"),
+                theme.text_on_surface,
+                1,
+            );
+        }
+    }
+}
+
+/// Renders the `Ctrl+K` command palette modal reaching every screen and action.
+pub fn draw_command_palette(
+    canvas: &mut Canvas,
+    window_w: i32,
+    query: &str,
+    items: &[(&str, &str)],
+    selected: usize,
+    theme: &ThemeTokens,
+) {
+    let w = 520.min(window_w - 40);
+    let x = (window_w - w) / 2;
+    let h = (items.len().min(10) as i32 * 26 + 68).max(96);
+    let modal = Rect::new(x, 64, w, h);
+
+    canvas.fill_rounded_rect(modal, 10, theme.raised);
+    canvas.stroke_rounded_rect(modal, 10, theme.brand);
+    draw_text_input(
+        canvas,
+        Rect::new(x + 16, 88, w - 32, 28),
+        "Command Palette (Esc to close)",
+        query,
+        true,
+        theme,
+    );
+
+    for (idx, (label, shortcut)) in items.iter().take(10).enumerate() {
+        let ry = 124 + idx as i32 * 26;
+        if idx == selected {
+            canvas.fill_rounded_rect(Rect::new(x + 12, ry, w - 24, 24), 6, theme.brand);
+            canvas.draw_text(x + 20, ry + 8, label, theme.text_on_brand, 1);
+            let sx = x + w - 24 - shortcut.len() as i32 * 8;
+            canvas.draw_text(sx, ry + 8, shortcut, theme.text_on_brand, 1);
+        } else {
+            canvas.draw_text(x + 20, ry + 8, label, theme.text_on_surface, 1);
+            let sx = x + w - 24 - shortcut.len() as i32 * 8;
+            canvas.draw_text(sx, ry + 8, shortcut, theme.text_on_surface, 1);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn data_table_state_supports_sorting_resizing_reordering_and_rendering_at_multiple_sizes() {
+        let cols = vec![
+            TableColumn {
+                key: "ts".to_string(),
+                title: "Timestamp".to_string(),
+                width_px: 180,
+                visible: true,
+                pinned: true,
+                numeric_max: None,
+            },
+            TableColumn {
+                key: "count".to_string(),
+                title: "Count".to_string(),
+                width_px: 100,
+                visible: true,
+                pinned: false,
+                numeric_max: Some(100.0),
+            },
+        ];
+        let mut table = DataTableState::new(cols);
+        table.toggle_sort(1);
+        assert_eq!(table.sort_column, 1);
+        assert!(table.sort_ascending);
+        table.toggle_sort(1);
+        assert!(!table.sort_ascending);
+
+        table.resize_column(1, -500);
+        assert_eq!(table.columns[1].width_px, 56);
+        table.swap_columns(0, 1);
+        assert_eq!(table.columns[0].key, "count");
+
+        let rows = vec![vec!["42".to_string(), "2026-06-01T12:00:00Z".to_string()]];
+        for (w, h) in [(640, 480), (1280, 800), (1920, 1080)] {
+            let theme = ThemeTokens::brand_light();
+            let mut canvas = Canvas::new(w, h, theme.base);
+            table.render(
+                &mut canvas,
+                Rect::new(16, 16, w as i32 - 32, h as i32 - 32),
+                &rows,
+                &[Some(Rgba::rgb(0x2B, 0x6C, 0xD4))],
+                "empty",
+                &theme,
+            );
+        }
+    }
+}

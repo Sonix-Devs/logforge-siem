@@ -1,0 +1,17 @@
+[package]
+name = "logforge-ui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "ui-gallery"
+path = "src/bin/ui_gallery.rs"
+
+[dependencies]
+font8x8.workspace = true
+logforge-core.workspace = true
+png.workspace = true
+serde.workspace = true
