@@ -462,19 +462,22 @@ fn parse_leef(line: &str, ctx: &ParseContext) -> Result<ParsedEventDraft> {
     })?;
     let body = &line[leef_pos + 5..];
     let is_v2 = body.starts_with("2.0|");
-    let expected_splits = if is_v2 { 6 } else { 5 };
-    let parts =
-        split_unescaped_pipes(body, expected_splits).ok_or_else(|| LogforgeError::Parse {
-            parser: "leef".to_string(),
-            reason: "incomplete LEEF pipe header".to_string(),
-        })?;
+    let parts = if is_v2 {
+        split_unescaped_pipes(body, 6).or_else(|| split_unescaped_pipes(body, 5))
+    } else {
+        split_unescaped_pipes(body, 5)
+    }
+    .ok_or_else(|| LogforgeError::Parse {
+        parser: "leef".to_string(),
+        reason: "incomplete LEEF pipe header".to_string(),
+    })?;
 
     let mut draft = empty_draft(line, ctx.reference_now);
     draft.process = Some(parts[2].clone());
     draft.action = Some(parts[4].clone());
     draft.message = format!("{} {}", parts[2], parts[4]);
 
-    let (delim, attrs) = if is_v2 {
+    let (delim, attrs) = if parts.len() == 7 {
         let d = parts[5].chars().next().unwrap_or('\t');
         (d, parts[6].as_str())
     } else {

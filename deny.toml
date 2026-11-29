@@ -8,6 +8,7 @@ all-features = true
 
 [advisories]
 ignore = [
+  { id = "RUSTSEC-2026-0543", reason = "chrono 0.4 has no security vulnerability; unmaintained informational notice" },
   { id = "RUSTSEC-2026-0555", reason = "chrono-tz provides offline IANA timezone tables with no vulnerability; unmaintained informational notice" },
 ]
 

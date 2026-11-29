@@ -2425,16 +2425,14 @@ impl SqliteStore {
                 .max_age_days
                 .map(|days| (now - Duration::days(i64::from(days))).timestamp());
 
-            let mut running_count: u64 = 0;
             let mut running_bytes: u64 = 0;
 
             // Rows are ordered newest-first, so we retain newer events up to count/byte caps
             // unless they exceed max_age_days.
-            for (id, ts_epoch, approx_bytes) in rows {
+            for (idx, (id, ts_epoch, approx_bytes)) in (1_u64..).zip(rows) {
                 let expired_by_age = age_cutoff.is_some_and(|cut| ts_epoch < cut);
-                running_count += 1;
                 running_bytes += approx_bytes;
-                let over_count = policy.max_events.is_some_and(|max_c| running_count > max_c);
+                let over_count = policy.max_events.is_some_and(|max_c| idx > max_c);
                 let over_bytes = policy.max_bytes.is_some_and(|max_b| running_bytes > max_b);
 
                 if expired_by_age || over_count || over_bytes {
