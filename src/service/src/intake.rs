@@ -304,7 +304,7 @@ impl LogforgeService {
         Ok(total)
     }
 
-    fn ingest_lines_internal(
+    pub(crate) fn ingest_lines_internal(
         &self,
         source_id: i64,
         parser: ParserKind,

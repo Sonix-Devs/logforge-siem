@@ -1,7 +1,7 @@
 use super::*;
 
 impl GuiApp {
-    fn render_detections(&self, canvas: &mut Canvas, area: Rect) {
+    pub(crate) fn render_detections(&self, canvas: &mut Canvas, area: Rect) {
         let rules = self.service.list_rules().unwrap_or_default();
         let coverage = self.service.attack_coverage().unwrap_or_default();
         canvas.draw_text(
@@ -41,7 +41,7 @@ impl GuiApp {
         );
     }
 
-    fn render_alerts(&self, canvas: &mut Canvas, area: Rect) {
+    pub(crate) fn render_alerts(&self, canvas: &mut Canvas, area: Rect) {
         let alerts = self.service.list_alerts(None).unwrap_or_default();
         let rows: Vec<Vec<String>> = alerts
             .iter()
@@ -69,7 +69,7 @@ impl GuiApp {
         );
     }
 
-    fn render_cases(&self, canvas: &mut Canvas, area: Rect) {
+    pub(crate) fn render_cases(&self, canvas: &mut Canvas, area: Rect) {
         let cases = self.service.list_cases().unwrap_or_default();
         let left_w = (area.w / 2).max(240);
         let rows: Vec<Vec<String>> = cases
@@ -115,7 +115,7 @@ impl GuiApp {
         }
     }
 
-    fn render_dashboards(&self, canvas: &mut Canvas, area: Rect) {
+    pub(crate) fn render_dashboards(&self, canvas: &mut Canvas, area: Rect) {
         let dashboards = self.service.list_dashboards().unwrap_or_default();
         let rows: Vec<Vec<String>> = dashboards
             .iter()
@@ -139,7 +139,7 @@ impl GuiApp {
         );
     }
 
-    fn render_retention(&self, canvas: &mut Canvas, area: Rect) {
+    pub(crate) fn render_retention(&self, canvas: &mut Canvas, area: Rect) {
         let policies = self.service.list_retention_policies().unwrap_or_default();
         let breakdown = self.service.storage_breakdown().ok();
         if let Some(b) = breakdown {
@@ -176,7 +176,7 @@ impl GuiApp {
         );
     }
 
-    fn render_notifications(&self, canvas: &mut Canvas, area: Rect) {
+    pub(crate) fn render_notifications(&self, canvas: &mut Canvas, area: Rect) {
         let items = self.service.list_notifications(false).unwrap_or_default();
         let rows: Vec<Vec<String>> = items
             .iter()
@@ -204,7 +204,7 @@ impl GuiApp {
         );
     }
 
-    fn render_audit(&self, canvas: &mut Canvas, area: Rect) {
+    pub(crate) fn render_audit(&self, canvas: &mut Canvas, area: Rect) {
         let status = match self.service.verify_audit() {
             Ok(count) => format!("Audit Hash Chain VERIFIED ({count} contiguous SHA-256 rows)"),
             Err(err) => format!("AUDIT BROKEN: {err}"),
@@ -233,7 +233,7 @@ impl GuiApp {
         );
     }
 
-    fn render_settings(&self, canvas: &mut Canvas, area: Rect) {
+    pub(crate) fn render_settings(&self, canvas: &mut Canvas, area: Rect) {
         canvas.fill_rounded_rect(area, 8, self.theme.surface);
         canvas.stroke_rounded_rect(area, 8, self.theme.border);
         let sections = [
@@ -313,7 +313,7 @@ impl GuiApp {
         );
     }
 
-    fn render_about(&self, canvas: &mut Canvas, area: Rect) {
+    pub(crate) fn render_about(&self, canvas: &mut Canvas, area: Rect) {
         canvas.fill_rounded_rect(area, 8, self.theme.surface);
         canvas.stroke_rounded_rect(area, 8, self.theme.border);
 

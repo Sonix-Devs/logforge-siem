@@ -507,4 +507,3 @@ impl LogforgeService {
         })
     }
 }
-

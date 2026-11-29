@@ -1,6 +1,6 @@
 use super::*;
 
-struct CompiledDetection {
+pub(crate) struct CompiledDetection {
     rule: DetectionRule,
     primary_expr: Option<Expr>,
     step_exprs: Vec<Expr>,
@@ -114,7 +114,10 @@ impl CorrelationEngine {
     }
 }
 
-fn compile_rule(rule: DetectionRule, state: PersistedRuleState) -> Result<CompiledDetection> {
+pub(crate) fn compile_rule(
+    rule: DetectionRule,
+    state: PersistedRuleState,
+) -> Result<CompiledDetection> {
     match &rule.logic {
         RuleKind::Threshold { query, .. }
         | RuleKind::RateChange { query, .. }
@@ -435,4 +438,3 @@ pub fn dry_run_rule(
     }
     Ok(out)
 }
-

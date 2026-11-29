@@ -89,7 +89,7 @@ impl SqliteStore {
         Ok(alert)
     }
 
-    fn list_alert_event_ids(&self, alert_id: i64) -> Result<Vec<i64>> {
+    pub(crate) fn list_alert_event_ids(&self, alert_id: i64) -> Result<Vec<i64>> {
         let mut stmt = self
             .conn
             .prepare("SELECT event_id FROM alert_events WHERE alert_id = ?1 ORDER BY event_id ASC")

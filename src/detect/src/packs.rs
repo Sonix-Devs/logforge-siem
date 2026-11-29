@@ -1,4 +1,5 @@
 use super::*;
+use crate::engine::compile_rule;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RulePack {

@@ -302,7 +302,7 @@ impl SqliteStore {
         })
     }
 
-    fn table_count(&self, table: &str) -> Result<u64> {
+    pub(crate) fn table_count(&self, table: &str) -> Result<u64> {
         let sql = format!("SELECT COUNT(*) FROM {table}");
         let count: i64 = self
             .conn

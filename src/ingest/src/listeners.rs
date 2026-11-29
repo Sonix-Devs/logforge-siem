@@ -175,4 +175,3 @@ pub fn start_http_jsonl_loopback_listener(
         join: Some(join),
     })
 }
-

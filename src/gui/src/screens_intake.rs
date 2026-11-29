@@ -1,7 +1,7 @@
 use super::*;
 
 impl GuiApp {
-    fn render_overview(&self, canvas: &mut Canvas, area: Rect) {
+    pub(crate) fn render_overview(&self, canvas: &mut Canvas, area: Rect) {
         let Ok(ov) = self.service.overview() else {
             draw_screen_state_overlay(
                 canvas,
@@ -138,7 +138,7 @@ impl GuiApp {
         );
     }
 
-    fn render_search(&self, canvas: &mut Canvas, area: Rect) {
+    pub(crate) fn render_search(&self, canvas: &mut Canvas, area: Rect) {
         draw_text_input(
             canvas,
             Rect::new(area.x, area.y + 14, area.w - 180, 30),
@@ -272,7 +272,7 @@ impl GuiApp {
         }
     }
 
-    fn render_saved_queries(&self, canvas: &mut Canvas, area: Rect) {
+    pub(crate) fn render_saved_queries(&self, canvas: &mut Canvas, area: Rect) {
         let queries = self.service.list_saved_queries().unwrap_or_default();
         let rows: Vec<Vec<String>> = queries
             .iter()
@@ -296,7 +296,7 @@ impl GuiApp {
         );
     }
 
-    fn render_sources(&self, canvas: &mut Canvas, area: Rect) {
+    pub(crate) fn render_sources(&self, canvas: &mut Canvas, area: Rect) {
         let sources = self.service.list_sources().unwrap_or_default();
         let rows: Vec<Vec<String>> = sources
             .iter()
@@ -323,7 +323,7 @@ impl GuiApp {
         );
     }
 
-    fn render_schema(&self, canvas: &mut Canvas, area: Rect) {
+    pub(crate) fn render_schema(&self, canvas: &mut Canvas, area: Rect) {
         let mappings = self.service.list_field_mappings(None).unwrap_or_default();
         let mut rows: Vec<Vec<String>> = ParserKind::ALL
             .iter()
