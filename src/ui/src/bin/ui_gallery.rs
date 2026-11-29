@@ -58,12 +58,13 @@ fn main() {
         Rect::new(1056, 24, 180, 32),
         "Timezone",
         "UTC",
-        ControlState::Normal,
+        false,
         &theme,
     );
     draw_toast(
         &mut canvas,
-        Rect::new(1056, 64, 198, 32),
+        1056,
+        64,
         "Saved search query",
         Severity::Informational,
         &theme,
