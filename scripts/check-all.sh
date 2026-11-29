@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+./scripts/check-no-comments.sh
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo check --package logforge-cli --no-default-features

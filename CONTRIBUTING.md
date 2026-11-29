@@ -12,11 +12,12 @@
    make check
    ```
 
-## Branch and commit conventions
+## Branch, commit, and zero-comment conventions
 
 - All pull requests target `dev`. Never create `main` or `master`.
 - Write small, scoped Conventional Commits in imperative mood: `feat(parse): add leef custom delimiter support`.
 - Give each pull request a plain, readable imperative sentence title without a commit-type prefix, and fill out `.github/PULL_REQUEST_TEMPLATE.md` completely.
+- **No comments in code or configuration:** Do not add Rust (`//`, `///`, `//!`, `/* */`), SQL (`--`, `/* */`), shell, YAML, TOML, or Makefile comments anywhere in the repository. Keep only script shebangs (`#!`), Rust attributes (`#[...]`, `#![...]`), and version trailers after 40-char pinned GitHub Action SHAs in `.github/workflows/*.yml`. Choose self-explanatory identifiers and place architectural or behavioral explanations in `docs/`. `./scripts/check-no-comments.sh` enforces this rule in `make check` and CI (`lint`).
 
 ## Adding a parser
 

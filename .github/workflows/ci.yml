@@ -50,6 +50,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check no comments
+        shell: bash
+        run: ./scripts/ci-run.sh ./scripts/check-no-comments.sh
       - name: Install Linux packages
         run: |
           sudo apt-get update
