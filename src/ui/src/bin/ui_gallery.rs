@@ -52,6 +52,22 @@ fn main() {
         &theme,
     );
     draw_switch(&mut canvas, 744, 68, "Loopback TCP", false, false, &theme);
+    draw_checkbox(&mut canvas, 900, 68, "Auto-refresh", true, false, &theme);
+    draw_select(
+        &mut canvas,
+        Rect::new(1056, 24, 180, 32),
+        "Timezone",
+        "UTC",
+        ControlState::Normal,
+        &theme,
+    );
+    draw_toast(
+        &mut canvas,
+        Rect::new(1056, 64, 198, 32),
+        "Saved search query",
+        Severity::Informational,
+        &theme,
+    );
 
     let mut cx = 268;
     for sev in [
@@ -147,13 +163,35 @@ fn main() {
     ];
     table.render(
         &mut canvas,
-        Rect::new(268, 408, 986, 360),
+        Rect::new(268, 408, 560, 360),
         &rows,
         &[
             Some(CategoricalPalette::color_at(0, theme.is_dark)),
             Some(CategoricalPalette::color_at(1, theme.is_dark)),
         ],
         "No rows",
+        &theme,
+    );
+
+    render_sorted_horizontal_bar_chart(
+        &mut canvas,
+        Rect::new(844, 408, 410, 172),
+        "Top Sources",
+        "events / host",
+        &[
+            ("bastion01".to_string(), 840, None),
+            ("db01".to_string(), 412, None),
+        ],
+        &theme,
+    );
+    render_heatmap_chart(
+        &mut canvas,
+        Rect::new(844, 592, 410, 176),
+        "MITRE ATT&CK Coverage",
+        "Active rules by tactic",
+        &["Creds".to_string(), "Lateral".to_string()],
+        &["T1110".to_string(), "T1021".to_string()],
+        &[vec![3, 1], vec![0, 2]],
         &theme,
     );
 

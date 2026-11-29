@@ -157,14 +157,8 @@ impl GuiApp {
                         "Assignee: {}",
                         full.assignee.as_deref().unwrap_or("unassigned")
                     ),
-                    format!(
-                        "First: {}",
-                        full.first_seen_at.format("%Y-%m-%d %H:%M:%S")
-                    ),
-                    format!(
-                        "Last:  {}",
-                        full.last_seen_at.format("%Y-%m-%d %H:%M:%S")
-                    ),
+                    format!("First: {}", full.first_seen_at.format("%Y-%m-%d %H:%M:%S")),
+                    format!("Last:  {}", full.last_seen_at.format("%Y-%m-%d %H:%M:%S")),
                     format!("Matched Events: {} | Notes: {}", evs.len(), notes.len()),
                     format!("Summary: {}", full.summary),
                 ];
