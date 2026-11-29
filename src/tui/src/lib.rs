@@ -192,6 +192,53 @@ impl TuiApp {
                     }
                 }
             }
+            KeyCode::Char('c') if self.active_screen() == "alerts" => {
+                if let Ok(alerts) = self.service.list_alerts(None) {
+                    if let Some(a) = alerts.get(self.selected_row) {
+                        let _ = self
+                            .service
+                            .close_alerts("tui", &[a.id], "closed from tui");
+                        self.status_line = format!("Closed alert #{}", a.id);
+                    }
+                }
+            }
+            KeyCode::Char('m') if self.active_screen() == "notifications" => {
+                if let Ok(items) = self.service.list_notifications(false) {
+                    if let Some(n) = items.get(self.selected_row) {
+                        let _ = self.service.mark_notification_read(n.id);
+                        self.status_line = format!("Marked notification #{} read", n.id);
+                    }
+                }
+            }
+            KeyCode::Char('r') if self.active_screen() == "saved_queries" => {
+                if let Ok(queries) = self.service.list_saved_queries() {
+                    if let Some(q) = queries.get(self.selected_row) {
+                        self.search_query = q.query_text.clone();
+                        self.selected_nav = 1;
+                        self.selected_row = 0;
+                        self.status_line = format!("Running saved query '{}'", q.name);
+                    }
+                }
+            }
+            KeyCode::Char('t') if self.active_screen() == "detections" => {
+                if let Ok(rules) = self.service.list_rules() {
+                    if let Some(r) = rules.get(self.selected_row) {
+                        let next_enabled = !r.enabled;
+                        let _ = self.service.set_rule_enabled("tui", r.id, next_enabled);
+                        self.status_line =
+                            format!("Rule #{} enabled={}", r.id, next_enabled);
+                    }
+                }
+            }
+            KeyCode::Char('x') if self.active_screen() == "retention" => {
+                if let Ok(rep) = self.service.run_retention("tui", true) {
+                    self.status_line = format!(
+                        "Retention dry-run: {} events ({} bytes)",
+                        rep.event_ids.len(),
+                        rep.estimated_bytes_freed
+                    );
+                }
+            }
             KeyCode::Char('d') if self.active_screen() == "overview" => {
                 if let Ok(sum) = self.service.load_demo_data("tui") {
                     self.status_line = format!(

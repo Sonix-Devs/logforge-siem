@@ -543,6 +543,10 @@ fn capability_matrix_and_case_export_integrity_across_cli_tui_and_gui() {
             gui.select_screen(item.id);
             gui.render_frame(&mut canvas, 16.0);
         }
+        gui.apply_pivot_filter("host:bastion01".to_string());
+        assert_eq!(gui.search_input, "host:bastion01");
+        assert!(gui.undo_last());
+        assert_eq!(gui.search_input, "*");
     }
 
     let cases = svc.list_cases().unwrap();

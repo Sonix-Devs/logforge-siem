@@ -1,8 +1,41 @@
 # Security Architecture
 
-1. **Offline by default:** LogForge-SIEM makes zero outbound network connections. GitHub links on the About screen require explicit user confirmation displaying the full URL and diagnostic preview before anything is opened.
-2. **Loopback-only listeners:** Optional TCP syslog, UDP syslog, and HTTP JSON lines listeners default to disabled and enforce `IpAddr::is_loopback()` (`127.0.0.1` / `::1`) before socket binding.
-3. **Pre-storage secret redaction:** Passwords, API keys, Bearer tokens, PEM private keys, and Luhn-validated payment card numbers are scrubbed in `logforge-parse` before insertion into `events`, `events_fts`, or `malformed_events`. Original secret text is never stored.
-4. **Parameterized SQL everywhere:** `logforge-query` never interpolates user strings into SQL syntax; every value is bound via `rusqlite` parameters.
-5. **Tamper-evident audit trail:** Every state-changing service call appends a SHA-256 chained record to `audit_log` verified by `logforge audit verify`.
-6. **Least-privilege notifications:** `logforge notifier` installs per-user autostart files without administrator rights and strips raw event payloads from notification banners.
+LogForge-SIEM processes untrusted, attacker-controlled log lines locally on an analyst workstation. Every trust boundary is designed so hostile log input cannot execute code, corrupt SQL queries, exfiltrate data, expose redacted secrets, or silently alter historical records.
+
+## 1. Zero-telemetry, offline-first operation
+
+- The binary links zero HTTP client or telemetry libraries and sends zero outbound packets.
+- Enrichment (asset inventory, CIDR classification, allow/deny/watchlists) runs strictly against tables inside the local SQLite database.
+- External repository links on the About screen (`https://github.com/Sonix-Devs/logforge-siem` and the issue chooser) never open automatically; `GuiApp::request_github_link` displays a confirmation dialog showing the exact destination URL and, for bug reports, the sanitized diagnostic summary (`version`, `os`, `arch`, `ListenersOff`) before any external browser action can be taken.
+
+## 2. Loopback-only network intake
+
+- All three network intake listeners (`tcp_syslog_enabled`, `udp_syslog_enabled`, `http_jsonl_enabled`) are disabled (`false`) by default.
+- Before binding any socket or saving `AppConfig`, `validate_loopback_bind` parses the socket address and verifies `SocketAddr::ip().is_loopback()` (`127.0.0.1` or `::1`). Any attempt to bind `0.0.0.0`, `::`, or a LAN interface fails immediately with `LogforgeError::LoopbackOnly` (verified by `non_loopback_listener_address_is_rejected`).
+
+## 3. Pre-storage secret redaction
+
+- `logforge_parse::Redactor` runs during parsing before any row is written to `events`, `events_fts`, or `malformed_events`.
+- Default patterns scrub:
+  - `Authorization: Bearer <token>` and JWT-shaped credentials (`[REDACTED:TOKEN]`)
+  - Key-value password, secret, and API key assignments (`[REDACTED:SECRET]`)
+  - PEM private key blocks (`[REDACTED:PRIVATE_KEY]`)
+  - 13-to-19-digit payment card candidates passing a Luhn checksum check (`[REDACTED:CARD]`)
+- Scrubbed events set `redacted = 1` and record the affected field names in `redacted_fields_json`. Original secret bytes never touch disk, FTS5 tokens, notifications, or CSV/JSON/Markdown/HTML exports (verified by `ac04_redacted_secret_is_marked_and_absent_everywhere_in_database_and_exports`).
+
+## 4. SQL injection immunity and parser memory safety
+
+- `logforge-query` lexes and parses queries into a typed `Expr` AST, validates field identifiers against an explicit schema allowlist (or bound `json_extract(e.fields_json, ?)` paths), and emits only `?` placeholders paired with `SqlParam::Text` or `SqlParam::Int` values. FTS5 terms are double-quote escaped before binding to `events_fts MATCH ?` (verified by `ac10_search_with_sql_metacharacters_never_alters_database` and `sql_metacharacters_never_enter_sql_text`).
+- No `unsafe` blocks are used across the workspace. Every log parser handles arbitrary, truncated, and non-ASCII UTF-8 input without panicking (verified by 7 seeded fuzz targets in `src/cli/tests/fuzz_parsers.rs`) and enforces `raw_line_limit_bytes` truncation on valid UTF-8 boundaries.
+
+## 5. Tamper-evident SHA-256 `audit_log` chain
+
+- Every state-changing operation in `LogforgeService` (source changes, file ingestion, saved queries, rule edits/imports, alert triage, case updates, retention runs, backups, notifier setup, config updates, demo load/clear) appends a row to `audit_log`.
+- Row `id` computes `row_hash = SHA-256(le_i64(id) || "|" || created_at || "|" || actor || "|" || action || "|" || summary || "|" || prev_hash)`, anchored at `"GENESIS"` for row `1`.
+- `logforge audit verify` checks contiguous row IDs, `prev_hash` linkage, and recomputed `row_hash` digests, reporting the exact `row_id` of any edited, deleted, or reordered entry (verified by `ac08_audit_verify_fails_after_manual_row_tampering` and `audit_hash_chain_detects_edits_deletions_and_reordering`).
+
+## 6. Least-privilege notifications and supply-chain hygiene
+
+- `logforge notifier install` writes only per-user autostart entries (`~/.config/autostart/`, `~/Library/LaunchAgents/`, or `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\`), requiring no root or administrator privileges.
+- `sanitize_notification_text` emits only event category, severity label, record ID, and bounded summary metadata—never raw log lines or extracted credentials.
+- GitHub Actions workflows default to `permissions: contents: read`, pin every third-party action to a 40-character commit SHA, run CodeQL and OpenSSF Scorecard, and enforce permissive-only crate licenses via `cargo-deny` (`deny.toml`) and `dependency-review`.

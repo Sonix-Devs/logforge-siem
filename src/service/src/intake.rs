@@ -168,7 +168,11 @@ impl LogforgeService {
             0
         };
 
-        let tail_res = read_file_from_offset(path, saved_offset)?;
+        let tail_res = if saved_offset == 0 {
+            initial_read
+        } else {
+            read_file_from_offset(path, saved_offset)?
+        };
         let active_parser = parser_override.unwrap_or(source.parser);
         let summary = self.ingest_lines_internal(
             source.id,
@@ -356,8 +360,33 @@ impl LogforgeService {
         )?;
 
         let mut alerts_raised = 0u64;
-        for ev_id in inserted_ids {
-            let ev = guard.store.get_event(ev_id)?;
+        for (batch_idx, ev_id) in inserted_ids {
+            let (draft, dedup_hash) = &parsed_batch[batch_idx];
+            let ev = NormalizedEvent {
+                id: ev_id,
+                source_id,
+                event_ts: draft.event_ts,
+                ingested_at: now,
+                original_ts: draft.original_ts.clone(),
+                host: draft.host.clone(),
+                user: draft.user.clone(),
+                src_ip: draft.src_ip.clone(),
+                dst_ip: draft.dst_ip.clone(),
+                src_port: draft.src_port,
+                dst_port: draft.dst_port,
+                action: draft.action.clone(),
+                outcome: draft.outcome.clone(),
+                process: draft.process.clone(),
+                severity: draft.severity,
+                message: draft.message.clone(),
+                fields: draft.fields.clone(),
+                raw_line: draft.raw_line.clone(),
+                redacted: draft.redacted,
+                redacted_fields: draft.redacted_fields.clone(),
+                dedup_hash: dedup_hash.clone(),
+                duplicate_count: 0,
+                is_demo,
+            };
             let hits = guard.engine.evaluate_event(&ev);
             for hit in hits {
                 if handle_fired_detection(&mut guard, &hit, is_demo, now)? {

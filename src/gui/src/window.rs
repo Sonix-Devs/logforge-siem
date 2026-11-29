@@ -119,9 +119,41 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                             self.app.select_screen(NAV_ITEMS[idx].id);
                             self.app.command_palette_open = false;
                         }
+                        Key::Named(NamedKey::Tab) => {
+                            let cur = self.app.rail.selected_index;
+                            let next = (cur + 1) % NAV_ITEMS.len();
+                            self.app.select_screen(NAV_ITEMS[next].id);
+                        }
                         Key::Character(ch) => {
                             if ch.as_str() == "[" {
                                 self.app.toggle_rail();
+                            } else if ch.as_str() == "/" && !self.app.search_editing {
+                                self.app.select_screen("search");
+                                self.app.search_editing = true;
+                            } else if ch.eq_ignore_ascii_case("z") && !self.app.search_editing {
+                                let _ = self.app.undo_last();
+                            } else if ch.eq_ignore_ascii_case("d")
+                                && self.app.active_screen() == "overview"
+                                && !self.app.search_editing
+                            {
+                                if let Ok(sum) = self.app.service.load_demo_data("gui") {
+                                    self.app.status_banner = format!(
+                                        "Loaded demo: {} events, {} alerts",
+                                        sum.inserted_events, sum.alerts_raised
+                                    );
+                                }
+                            } else if ch.eq_ignore_ascii_case("a")
+                                && self.app.active_screen() == "alerts"
+                                && !self.app.search_editing
+                            {
+                                if let Ok(alerts) = self.app.service.list_alerts(None) {
+                                    if let Some(a) = alerts.get(self.app.table.selected_row) {
+                                        let _ =
+                                            self.app.service.acknowledge_alerts("gui", &[a.id]);
+                                        self.app.status_banner =
+                                            format!("Acknowledged alert #{}", a.id);
+                                    }
+                                }
                             } else if ch.eq_ignore_ascii_case("k") && !self.app.search_editing {
                                 self.app.command_palette_open = !self.app.command_palette_open;
                             }

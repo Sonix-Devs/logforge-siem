@@ -122,25 +122,43 @@ impl TuiApp {
                 }
             }
             "saved_queries" => {
-                for q in self.service.list_saved_queries().unwrap_or_default() {
-                    out.push(format!(
-                        "{:<30} runs={:<4} query={}",
-                        q.name, q.run_count, q.query_text
-                    ));
+                let list = self.service.list_saved_queries().unwrap_or_default();
+                if list.is_empty() {
+                    out.push(
+                        "No saved queries yet. Run `logforge query save <name> <query>`."
+                            .to_string(),
+                    );
+                } else {
+                    out.push("Saved Queries (press 'r' to run selected):".to_string());
+                    for (idx, q) in list.iter().enumerate() {
+                        let cur = if idx == self.selected_row { "*" } else { " " };
+                        out.push(format!(
+                            "{cur} {:<28} runs={:<4} query={}",
+                            q.name, q.run_count, q.query_text
+                        ));
+                    }
                 }
             }
             "sources" => {
-                for s in self.service.list_sources().unwrap_or_default() {
-                    out.push(format!(
-                        "#{:<3} {:<22} {:<12} {:<12} enabled={} err={} drop={}",
-                        s.id,
-                        s.name,
-                        s.kind.as_str(),
-                        s.parser.as_str(),
-                        s.enabled,
-                        s.error_count,
-                        s.dropped_count
-                    ));
+                let list = self.service.list_sources().unwrap_or_default();
+                if list.is_empty() {
+                    out.push(
+                        "No log sources configured. Run `logforge source add` or load demo data."
+                            .to_string(),
+                    );
+                } else {
+                    for s in list {
+                        out.push(format!(
+                            "#{:<3} {:<22} {:<12} {:<12} enabled={} err={} drop={}",
+                            s.id,
+                            s.name,
+                            s.kind.as_str(),
+                            s.parser.as_str(),
+                            s.enabled,
+                            s.error_count,
+                            s.dropped_count
+                        ));
+                    }
                 }
             }
             "schema" => {
@@ -161,10 +179,20 @@ impl TuiApp {
             }
             "detections" => {
                 let cov = self.service.attack_coverage().unwrap_or_default();
-                out.push(format!("ATT&CK Techniques Covered: {}", cov.len()));
-                for r in self.service.list_rules().unwrap_or_default() {
+                out.push(format!(
+                    "ATT&CK Techniques Covered: {} (press 't' to toggle rule)",
+                    cov.len()
+                ));
+                for (idx, r) in self
+                    .service
+                    .list_rules()
+                    .unwrap_or_default()
+                    .iter()
+                    .enumerate()
+                {
+                    let cur = if idx == self.selected_row { "*" } else { " " };
                     out.push(format!(
-                        "#{:<3} {} {:<34} [{}] enabled={}",
+                        "{cur} #{:<3} {} {:<32} [{}] enabled={}",
                         r.id,
                         r.severity.icon_glyph(),
                         r.name,
@@ -174,56 +202,70 @@ impl TuiApp {
                 }
             }
             "alerts" => {
-                for (i, a) in self
-                    .service
-                    .list_alerts(None)
-                    .unwrap_or_default()
-                    .iter()
-                    .enumerate()
-                {
-                    let cur = if i == self.selected_row { "*" } else { " " };
-                    out.push(format!(
-                        "{cur} #{:<4} {} {:<14} {:<28} key={} (x{})",
-                        a.id,
-                        a.severity.icon_glyph(),
-                        a.status.as_str(),
-                        a.rule_name,
-                        a.group_key,
-                        a.hit_count
-                    ));
+                let list = self.service.list_alerts(None).unwrap_or_default();
+                if list.is_empty() {
+                    out.push("Alert queue is clear.".to_string());
+                } else {
+                    out.push("Alerts ('a' acknowledge, 'c' close):".to_string());
+                    for (i, a) in list.iter().enumerate() {
+                        let cur = if i == self.selected_row { "*" } else { " " };
+                        out.push(format!(
+                            "{cur} #{:<4} {} {:<14} {:<28} key={} (x{})",
+                            a.id,
+                            a.severity.icon_glyph(),
+                            a.status.as_str(),
+                            a.rule_name,
+                            a.group_key,
+                            a.hit_count
+                        ));
+                    }
                 }
             }
             "cases" => {
-                for c in self.service.list_cases().unwrap_or_default() {
-                    out.push(format!(
-                        "Case #{:<3} {} [{}] {} (timeline entries: {})",
-                        c.id,
-                        c.severity.icon_glyph(),
-                        c.status.as_str(),
-                        c.title,
-                        c.timeline.len()
-                    ));
-                    if let Ok(md) = self.service.export_case(c.id, ExportFormat::Markdown) {
-                        for line in md.lines().take(6) {
-                            out.push(format!("    {line}"));
+                let list = self.service.list_cases().unwrap_or_default();
+                if list.is_empty() {
+                    out.push(
+                        "No open cases. Run `logforge case create` or load demo data.".to_string(),
+                    );
+                } else {
+                    for c in list {
+                        out.push(format!(
+                            "Case #{:<3} {} [{}] {} (timeline entries: {})",
+                            c.id,
+                            c.severity.icon_glyph(),
+                            c.status.as_str(),
+                            c.title,
+                            c.timeline.len()
+                        ));
+                        if let Ok(md) = self.service.export_case(c.id, ExportFormat::Markdown) {
+                            for line in md.lines().take(6) {
+                                out.push(format!("    {line}"));
+                            }
                         }
                     }
                 }
             }
             "dashboards" => {
-                for d in self.service.list_dashboards().unwrap_or_default() {
-                    out.push(format!(
-                        "{:<28} ({} panels) - {}",
-                        d.name,
-                        d.panels.len(),
-                        d.description
-                    ));
+                let list = self.service.list_dashboards().unwrap_or_default();
+                if list.is_empty() {
+                    out.push(
+                        "No custom dashboards saved. Load demo data or save a layout.".to_string(),
+                    );
+                } else {
+                    for d in list {
+                        out.push(format!(
+                            "{:<28} ({} panels) - {}",
+                            d.name,
+                            d.panels.len(),
+                            d.description
+                        ));
+                    }
                 }
             }
             "retention" => {
                 if let Ok(b) = self.service.storage_breakdown() {
                     out.push(format!(
-                        "Database: {} bytes | Events: {} | Malformed: {}",
+                        "Database: {} bytes | Events: {} | Malformed: {} ('x' dry-run)",
                         b.database_bytes, b.events_count, b.malformed_count
                     ));
                 }
@@ -235,14 +277,21 @@ impl TuiApp {
                 }
             }
             "notifications" => {
-                for n in self.service.list_notifications(false).unwrap_or_default() {
-                    out.push(format!(
-                        "{} {} [read={}] {}",
-                        n.created_at.format("%H:%M:%S"),
-                        n.severity.icon_glyph(),
-                        n.read,
-                        n.summary
-                    ));
+                let list = self.service.list_notifications(false).unwrap_or_default();
+                if list.is_empty() {
+                    out.push("No notifications recorded.".to_string());
+                } else {
+                    out.push("Notifications ('m' mark selected read):".to_string());
+                    for (idx, n) in list.iter().enumerate() {
+                        let cur = if idx == self.selected_row { "*" } else { " " };
+                        out.push(format!(
+                            "{cur} {} {} [read={}] {}",
+                            n.created_at.format("%H:%M:%S"),
+                            n.severity.icon_glyph(),
+                            n.read,
+                            n.summary
+                        ));
+                    }
                 }
             }
             "audit" => {

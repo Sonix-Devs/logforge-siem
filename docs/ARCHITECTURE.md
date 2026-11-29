@@ -4,31 +4,44 @@
 
 ![Processing flow](images/flow.svg)
 
-## Workspace crates and inward dependency rule
+## Workspace layout and inward dependency rule
 
-LogForge-SIEM is organized into 13 Cargo crates under `src/`:
+LogForge-SIEM is structured as a 13-crate Cargo workspace under `src/`, compiled with Rust `1.89` (`edition = "2021"`). Dependencies point strictly inward toward domain types and the storage/service boundary:
 
-- `src/core` (`logforge-core`): domain records, `AppConfig`, `Clock`, and `LogforgeError`.
-- `src/query` (`logforge-query`): query lexer, parser, AST evaluator, and parameterized SQL compiler.
-- `src/store` (`logforge-store`): SQLite WAL connection, embedded migrations, FTS5 triggers, retention, online backup, and SHA-256 `audit_log`.
-- `src/parse` (`logforge-parse`): 7 log parsers, format detector, UTC timestamp normalizer, secret redactor, local enricher, and dedup hasher.
-- `src/ingest` (`logforge-ingest`): bounded `sync_channel` intake queue, resume-offset file reader/tailer, directory globber, and loopback TCP/UDP/HTTP listeners.
-- `src/detect` (`logforge-detect`): stateful correlation engine across 6 rule types, rule packs, dry-run tester, and ATT&CK coverage mapper.
-- `src/report` (`logforge-report`): Markdown, HTML, JSON, and CSV report and view exporters.
-- `src/notify` (`logforge-notify`): quiet-hours evaluation, secret-free notification formatter, and per-user autostart manager.
-- `src/service` (`logforge-service`): single application façade invoked by every front end.
-- `src/ui` (`logforge-ui`): from-scratch design system, `Canvas`, tokens, WCAG contrast, charts, tables, and animated navigation rail.
-- `src/gui` (`logforge-gui`): native desktop front end using `winit` + `softbuffer` strictly as a window/framebuffer host.
-- `src/tui` (`logforge-tui`): full-screen keyboard-first terminal UI over `crossterm`.
-- `src/cli` (`logforge-cli`): `logforge` binary, subcommands, completions, and manpage generator.
+| Crate | Path | Responsibility |
+|---|---|---|
+| `logforge-core` | `src/core` | Domain types (`NormalizedEvent`, `Source`, `DetectionRule`, `Alert`, `CaseRecord`, `Dashboard`, `RetentionPolicy`, `AuditEntry`), `AppConfig`, `Clock`, and typed `LogforgeError` variants with user-facing remediation hints. |
+| `logforge-query` | `src/query` | Lexer (`lexer.rs`), recursive-descent parser with byte-offset diagnostics (`parser.rs`), parameterized SQL + FTS5 compiler (`compiler.rs`), and in-memory event evaluator (`eval.rs`). |
+| `logforge-store` | `src/store` | SQLite WAL storage engine (`SqliteStore`), numbered embedded migrations (`0001_initial.sql`), sources, batch event ingestion & FTS5 search, rules, alerts, cases, retention, dashboards, notifications, OKLCH category colors, and SHA-256 `audit_log`. |
+| `logforge-parse` | `src/parse` | Seven format parsers (`parsers/`), confidence-scored format detector (`detect_format.rs`), timezone/DST/missing-year timestamp normalizer (`timestamp.rs`), pre-storage secret redactor with Luhn validation (`redact.rs`), and local asset/CIDR/watchlist enricher (`enrich.rs`). |
+| `logforge-ingest` | `src/ingest` | Bounded `sync_channel` intake queue (`queue.rs`), byte-offset resumable file reader and directory globber (`files.rs`), and opt-in loopback-only TCP/UDP syslog and HTTP JSON lines listeners (`listeners.rs`). |
+| `logforge-detect` | `src/detect` | Stateful correlation engine (`engine.rs`) implementing threshold, sequence, rate-change, first-seen, absence, and distinct-count rules with JSON-persisted windows, dry-run tester, and validated rule packs (`packs.rs`). |
+| `logforge-report` | `src/report` | Deterministic case report rendering (Markdown, HTML, JSON, CSV) and table/dashboard view exporters. |
+| `logforge-notify` | `src/notify` | Quiet-hours filter, secret-free notification text sanitizer, and per-user OS autostart file management (XDG `.desktop`, macOS `LaunchAgents`, Windows Startup `.cmd`). |
+| `logforge-service` | `src/service` | Single application façade (`LogforgeService`) coordinating ingestion, parsing, enrichment, correlation, alerting, case timelines, retention, backups, and synthetic demo generation (`demo.rs`). |
+| `logforge-ui` | `src/ui` | Zero-toolkit custom design system: `0RGB` pixel `Canvas`, WCAG 2.2 AA `ThemeTokens` and palettes, cubic easings, collapsible `NavRailState`, virtualized `DataTableState`, six chart renderers, controls, and `ui-gallery` binary. |
+| `logforge-gui` | `src/gui` | Native desktop application hosting `Canvas` inside `winit` + `softbuffer` across all 14 screens, command palette, drag-and-drop file ingestion, and external URL confirmation modal. |
+| `logforge-tui` | `src/tui` | Full-screen terminal interface over `crossterm` supporting TrueColor, 16-color ANSI, `NO_COLOR`, and `--monochrome` across all 14 screens. |
+| `logforge-cli` | `src/cli` | `logforge` executable dispatching `--format table|json|csv` subcommands, shell completions, ROFF manpage output, `tui`, and optional `gui`. |
 
-Front ends (`gui`, `tui`, `cli`) call only `logforge-service` and `logforge-ui`. Zero SQL queries exist outside `src/store`.
+Front ends (`logforge-gui`, `logforge-tui`, `logforge-cli`) never import `rusqlite` or execute SQL; all persistence flows through `logforge-service` into `logforge-store`.
 
-## Concurrency and backpressure design
+## End-to-end pipeline of a single log line
 
-1. **Bounded intake queue:** `logforge-ingest` wraps `std::sync::mpsc::sync_channel(queue_capacity)`. Reader threads and optional loopback listener threads push `RawIntakeItem` records onto the queue.
-2. **Backpressure policies:**
-   - `BlockReader` (`block_reader`, default): `SyncSender::send` parks the producer thread when the queue is full so zero log lines are lost.
-   - `DropNewest` (`drop_newest`): `SyncSender::try_send` drops incoming lines immediately on `Full` and increments an atomic/locked per-source counter later flushed to `sources.dropped_count` and `ingest_stats`.
-3. **Single SQLite writer:** `LogforgeService` serializes database writes and correlation state transitions through one `Mutex<ServiceState>` over a SQLite connection in `WAL` mode (`busy_timeout = 5000 ms`, `synchronous = NORMAL`, `foreign_keys = ON`). Separate CLI or TUI processes reading or mutating the same database coordinate safely via SQLite's WAL locks, making service changes visible across front ends well under two seconds.
-4. **Bounded memory:** Lines are truncated on UTF-8 boundaries at `raw_line_limit_bytes` (`16384` by default), search queries require explicit `LIMIT`, and tables virtual-scroll visible rows only.
+1. **Source acquisition (`logforge-ingest`):** A batch file read, resumable file tail (`source_offsets`), directory watch glob, or opt-in `127.0.0.1` / `::1` listener reads a UTF-8 line and submits a `RawIntakeItem` to the bounded intake queue.
+2. **Backpressure accounting:** Under `BlockReader` (`block_reader`, default), producers block on `SyncSender::send` when `queue_capacity` is full. Under `DropNewest` (`drop_newest`), `try_send` drops excess items immediately and increments exact per-source counters persisted to `sources.dropped_count` and `ingest_stats`.
+3. **Normalization, redaction, and enrichment (`logforge-parse`):**
+   - Raw text is truncated cleanly on UTF-8 character boundaries at `raw_line_limit_bytes`.
+   - `Redactor` scrubs Bearer/JWT tokens, API keys, password assignments, PEM private keys, and Luhn-verified payment card sequences before storage, recording `redacted = true` and `redacted_fields`.
+   - The configured parser extracts normalized fields (`host`, `user`, `src_ip`, `dst_ip`, `src_port`, `dst_port`, `action`, `outcome`, `process`, `severity`, `message`, `fields`) and resolves timestamps into UTC (`event_ts` + `event_ts_epoch`) while keeping `original_ts` and per-source clock skew.
+   - Custom `field_mappings` and `LocalEnricher` (assets, CIDR tags, allow/deny/watchlist entries) enrich `fields` offline.
+   - Unparseable lines never panic; they are scrubbed, truncated, and written to `malformed_events` with the parser failure reason.
+4. **Deduplication and transactional storage (`logforge-store`):** `compute_dedup_hash` hashes `(source_id, normalized fields, event_ts_epoch / dedup_bucket_seconds)`. Within a single SQLite `WAL` transaction, duplicates increment `events.duplicate_count` on the original row while unique events insert into `events` and sync into `events_fts` via SQLite triggers.
+5. **Stateful correlation and alerting (`logforge-detect`):** Each newly inserted `NormalizedEvent` runs through `CorrelationEngine::evaluate_event`. Matching windows update `PersistedRuleState` (saved in `rule_state` so restarts never lose open windows). Unless suppressed in `suppressions` or within the rule's `suppression_seconds` window, `raise_or_merge_alert` creates or increments an `Alert`, links event IDs in `alert_events`, and records an in-app notification.
+6. **Investigation & audit (`logforge-service` / `logforge-report`):** Analysts triage alerts, link them to `cases`, add notes and checklist tasks, and export deterministic Markdown/HTML/JSON/CSV timelines. Every mutating call appends a SHA-256 hash-chained entry to `audit_log`.
+
+## Concurrency, SQLite WAL, and memory bounds
+
+- **Single serialized writer per process:** `LogforgeService` guards `ServiceState` (`SqliteStore` + `CorrelationEngine` + `AppConfig`) behind `Arc<Mutex<ServiceState>>`.
+- **Cross-process visibility:** SQLite connections enable `PRAGMA journal_mode = WAL`, `PRAGMA synchronous = NORMAL`, `PRAGMA foreign_keys = ON`, and `busy_timeout = 5000 ms`. Concurrent CLI queries, TUI sessions, and GUI mutations against the same `.db` file observe committed state immediately (verified under 2 seconds by `ac12_gui_service_mutation_is_visible_in_cli_and_tui_under_two_seconds`).
+- **Strict memory ceilings:** Intake queues have fixed capacity (`1..=1_000_000`), lines cap at `raw_line_limit_bytes`, correlation state prunes expired window entries on every evaluation, and GUI/TUI tables render only visible viewport slices.

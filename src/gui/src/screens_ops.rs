@@ -2,19 +2,34 @@ use super::*;
 
 impl GuiApp {
     pub(crate) fn render_detections(&self, canvas: &mut Canvas, area: Rect) {
-        let rules = self.service.list_rules().unwrap_or_default();
+        let rules = match self.service.list_rules() {
+            Ok(r) => r,
+            Err(e) => {
+                draw_screen_state_overlay(
+                    canvas,
+                    area,
+                    &ScreenLoadState::Error {
+                        message: e.to_string(),
+                        fix: e.fix_hint().to_string(),
+                    },
+                    &self.theme,
+                );
+                return;
+            }
+        };
         let coverage = self.service.attack_coverage().unwrap_or_default();
         canvas.draw_text(
             area.x + 4,
             area.y,
             &format!(
-                "Enabled Rules: {} | ATT&CK Techniques Covered: {}",
+                "Enabled Rules: {} | ATT&CK Techniques Covered: {} | [Dry-Run Tester] [Export/Import Pack]",
                 rules.iter().filter(|r| r.enabled).count(),
                 coverage.len()
             ),
             self.theme.text_on_base,
             1,
         );
+        let left_w = (area.w * 2 / 3).max(260);
         let rows: Vec<Vec<String>> = rules
             .iter()
             .map(|r| {
@@ -33,16 +48,55 @@ impl GuiApp {
             .collect();
         self.table.render(
             canvas,
-            Rect::new(area.x, area.y + 20, area.w, area.h - 20),
+            Rect::new(area.x, area.y + 20, left_w, area.h - 20),
             &rows,
             &markers,
             "No detection rules configured.",
             &self.theme,
         );
+
+        let right = Rect::new(
+            area.x + left_w + 12,
+            area.y + 20,
+            (area.w - left_w - 12).max(120),
+            area.h - 20,
+        );
+        let row_labels: Vec<String> = coverage.iter().take(6).map(|(t, _)| t.clone()).collect();
+        let col_labels = vec!["Rules".to_string(), "Active".to_string()];
+        let cells: Vec<Vec<u64>> = coverage
+            .iter()
+            .take(6)
+            .map(|(_, names)| vec![names.len() as u64, names.len() as u64])
+            .collect();
+        render_heatmap_chart(
+            canvas,
+            right,
+            "ATT&CK Coverage",
+            "Technique rule density",
+            &row_labels,
+            &col_labels,
+            &cells,
+            &self.theme,
+        );
     }
 
     pub(crate) fn render_alerts(&self, canvas: &mut Canvas, area: Rect) {
-        let alerts = self.service.list_alerts(None).unwrap_or_default();
+        let alerts = match self.service.list_alerts(None) {
+            Ok(a) => a,
+            Err(e) => {
+                draw_screen_state_overlay(
+                    canvas,
+                    area,
+                    &ScreenLoadState::Error {
+                        message: e.to_string(),
+                        fix: e.fix_hint().to_string(),
+                    },
+                    &self.theme,
+                );
+                return;
+            }
+        };
+        let left_w = (area.w * 3 / 5).max(260);
         let rows: Vec<Vec<String>> = alerts
             .iter()
             .map(|a| {
@@ -61,12 +115,61 @@ impl GuiApp {
             .collect();
         self.table.render(
             canvas,
-            area,
+            Rect::new(area.x, area.y, left_w, area.h),
             &rows,
             &markers,
             "Alert queue is clear.",
             &self.theme,
         );
+
+        let right = Rect::new(
+            area.x + left_w + 12,
+            area.y,
+            (area.w - left_w - 12).max(140),
+            area.h,
+        );
+        canvas.fill_rounded_rect(right, 8, self.theme.surface);
+        canvas.stroke_rounded_rect(right, 8, self.theme.border);
+        canvas.draw_text(
+            right.x + 12,
+            right.y + 12,
+            "Alert Triage & Events",
+            self.theme.text_on_surface,
+            1,
+        );
+        if let Some(sel) = alerts.get(self.table.selected_row) {
+            let _ = draw_severity_chip(
+                canvas,
+                right.x + 12,
+                right.y + 32,
+                sel.severity,
+                &self.theme,
+            );
+            if let Ok((full, evs, notes)) = self.service.get_alert(sel.id) {
+                let info = [
+                    format!("Rule: {} (#{})", full.rule_name, full.rule_id),
+                    format!("Status: {} | Hits: {}", full.status.as_str(), full.hit_count),
+                    format!(
+                        "Assignee: {}",
+                        full.assignee.as_deref().unwrap_or("unassigned")
+                    ),
+                    format!("First: {}", full.first_seen.format("%Y-%m-%d %H:%M:%S")),
+                    format!("Last:  {}", full.last_seen.format("%Y-%m-%d %H:%M:%S")),
+                    format!("Matched Events: {} | Notes: {}", evs.len(), notes.len()),
+                    format!("Summary: {}", full.summary),
+                ];
+                for (i, line) in info.iter().enumerate() {
+                    canvas.draw_text_clipped(
+                        right.x + 12,
+                        right.y + 60 + i as i32 * 18,
+                        line,
+                        self.theme.text_on_surface,
+                        1,
+                        Rect::new(right.x + 8, right.y + 56, right.w - 16, right.h - 64),
+                    );
+                }
+            }
+        }
     }
 
     pub(crate) fn render_cases(&self, canvas: &mut Canvas, area: Rect) {
@@ -236,6 +339,14 @@ impl GuiApp {
     pub(crate) fn render_settings(&self, canvas: &mut Canvas, area: Rect) {
         canvas.fill_rounded_rect(area, 8, self.theme.surface);
         canvas.stroke_rounded_rect(area, 8, self.theme.border);
+        draw_text_input(
+            canvas,
+            Rect::new(area.x + 12, area.y + 24, 180, 24),
+            "Filter Settings",
+            &self.settings_search,
+            false,
+            &self.theme,
+        );
         let sections = [
             "Appearance",
             "Launch",
@@ -250,7 +361,14 @@ impl GuiApp {
             "Advanced",
         ];
         for (i, sec) in sections.iter().enumerate() {
-            let y = area.y + 16 + i as i32 * 26;
+            if !self.settings_search.is_empty()
+                && !sec
+                    .to_ascii_lowercase()
+                    .contains(&self.settings_search.to_ascii_lowercase())
+            {
+                continue;
+            }
+            let y = area.y + 62 + i as i32 * 24;
             if i == self.settings_section {
                 canvas.fill_rounded_rect(
                     Rect::new(area.x + 12, y - 4, 180, 22),
@@ -374,14 +492,28 @@ impl GuiApp {
                 );
             }
             1 => {
-                for (i, line) in OFFLINE_USAGE_DOC.lines().take(24).enumerate() {
+                draw_text_input(
+                    canvas,
+                    Rect::new(area.x + 20, body_y + 12, 320, 24),
+                    "Search Offline Usage Guide",
+                    &self.about_search,
+                    false,
+                    &self.theme,
+                );
+                let needle = self.about_search.to_ascii_lowercase();
+                for (i, line) in OFFLINE_USAGE_DOC
+                    .lines()
+                    .filter(|l| needle.is_empty() || l.to_ascii_lowercase().contains(&needle))
+                    .take(20)
+                    .enumerate()
+                {
                     canvas.draw_text_clipped(
                         area.x + 20,
-                        body_y + i as i32 * 16,
+                        body_y + 46 + i as i32 * 16,
                         line,
                         self.theme.text_on_surface,
                         1,
-                        Rect::new(area.x + 16, body_y, area.w - 32, area.h - 72),
+                        Rect::new(area.x + 16, body_y + 42, area.w - 32, area.h - 110),
                     );
                 }
             }

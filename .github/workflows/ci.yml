@@ -207,3 +207,19 @@ jobs:
           ./scripts/ci-run.sh "$BIN" --db ./smoke.db demo load
           ./scripts/ci-run.sh "$BIN" --db ./smoke.db search "severity:high OR severity:critical" --limit 10 --format json
           ./scripts/ci-run.sh "$BIN" --db ./smoke.db audit verify
+      - name: Run pipeline benchmarks on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          LOGFORGE_BENCH_1M: "1"
+        run: |
+          set -euo pipefail
+          OUT="$(mktemp)"
+          cargo bench --package logforge-cli --bench pipeline_bench -- --warm-up-time 1 --measurement-time 2 | tee "$OUT"
+          python3 - "$OUT" <<'PY'
+          import sys
+          with open(sys.argv[1], 'r', encoding='utf-8', errors='replace') as fh:
+              lines = [l.strip() for l in fh if ('time:' in l or 'MEASURED_1M_' in l or 'parse_rfc5424' in l or 'rule_evaluation' in l)]
+          msg = "%0A".join(lines).replace("%", "%25")
+          print(f"::notice title=Measured Benchmarks::{msg}")
+          PY

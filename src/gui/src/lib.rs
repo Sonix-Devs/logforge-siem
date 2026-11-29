@@ -43,8 +43,11 @@ pub struct GuiApp {
     pub command_selected: usize,
     pub table: DataTableState,
     pub about_tab: usize,
+    pub about_search: String,
     pub settings_section: usize,
+    pub settings_search: String,
     pub pending_external_url: Option<(String, String)>,
+    pub undo_stack: Vec<(String, String)>,
     pub status_banner: String,
     brand_logo: Option<(u32, u32, Vec<u8>)>,
 }
@@ -69,8 +72,11 @@ impl GuiApp {
             command_selected: 0,
             table,
             about_tab: 0,
+            about_search: String::new(),
             settings_section: 0,
+            settings_search: String::new(),
             pending_external_url: None,
+            undo_stack: Vec::new(),
             status_banner: "Ready (offline SQLite WAL mode)".to_string(),
             brand_logo,
         })
@@ -81,11 +87,47 @@ impl GuiApp {
     }
 
     pub fn select_screen(&mut self, id: &str) {
+        let prev = self.active_screen().to_string();
+        if prev != id {
+            self.undo_stack.push(("screen".to_string(), prev));
+        }
         self.rail.select_by_id(id, self.config.reduced_motion);
         self.config.last_screen = id.to_string();
         let _ = self.service.update_config("gui", self.config.clone());
         self.table.selected_row = 0;
         self.table.scroll_row = 0;
+    }
+
+    pub fn apply_pivot_filter(&mut self, clause: String) {
+        let prev = self.search_input.clone();
+        self.undo_stack.push(("search".to_string(), prev));
+        self.search_input = if self.search_input.trim() == "*" || self.search_input.trim().is_empty()
+        {
+            clause
+        } else {
+            format!("({}) AND {clause}", self.search_input)
+        };
+        self.status_banner = format!("Applied filter: {}", self.search_input);
+    }
+
+    pub fn undo_last(&mut self) -> bool {
+        let Some((kind, prev)) = self.undo_stack.pop() else {
+            self.status_banner = "Nothing to undo".to_string();
+            return false;
+        };
+        match kind.as_str() {
+            "search" => {
+                self.search_input = prev;
+                self.status_banner = format!("Restored query: {}", self.search_input);
+                true
+            }
+            "screen" => {
+                self.rail.select_by_id(&prev, self.config.reduced_motion);
+                self.status_banner = format!("Returned to {prev}");
+                true
+            }
+            _ => false,
+        }
     }
 
     pub fn toggle_rail(&mut self) {

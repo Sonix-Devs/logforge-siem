@@ -241,3 +241,165 @@ pub fn render_ring_chart(
         canvas.draw_text(plot.x + 16, ly + 1, &row_txt, theme.text_on_surface, 1);
     }
 }
+
+pub fn render_sorted_horizontal_bar_chart(
+    canvas: &mut Canvas,
+    bounds: Rect,
+    title: &str,
+    subtitle: &str,
+    items: &[(String, u64, Option<Rgba>)],
+    theme: &ThemeTokens,
+) {
+    let plot = draw_chart_frame(canvas, bounds, title, subtitle, theme);
+    if items.is_empty() {
+        canvas.draw_text(
+            plot.x + 8,
+            plot.y + plot.h / 2,
+            "No items in range",
+            theme.text_on_surface,
+            1,
+        );
+        return;
+    }
+
+    let mut sorted = items.to_vec();
+    sorted.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+
+    let max_v = sorted.iter().map(|(_, v, _)| *v).max().unwrap_or(1).max(1) as f64;
+    let row_h = 20;
+    let max_rows = ((plot.h / row_h).max(1) as usize).min(sorted.len());
+    let label_w = (plot.w / 3).clamp(64, 140);
+    let bar_max_w = (plot.w - label_w - 48).max(24);
+
+    for (idx, (label, val, col)) in sorted.iter().take(max_rows).enumerate() {
+        let ry = plot.y + idx as i32 * row_h;
+        canvas.draw_text_clipped(
+            bounds.x + 12,
+            ry + 4,
+            label,
+            theme.text_on_surface,
+            1,
+            Rect::new(bounds.x + 12, ry, label_w, row_h),
+        );
+        let bx = bounds.x + 16 + label_w;
+        let bw = (((*val as f64 / max_v) * bar_max_w as f64).round() as i32).max(2);
+        let fill = col.unwrap_or_else(|| CategoricalPalette::color_at(idx, theme.is_dark));
+        canvas.fill_rect(Rect::new(bx, ry + 3, bw, 12), fill);
+        let val_txt = format_compact_number(*val as f64);
+        canvas.draw_text(bx + bw + 6, ry + 4, &val_txt, theme.text_on_surface, 1);
+    }
+}
+
+pub fn render_stacked_bar_chart(
+    canvas: &mut Canvas,
+    bounds: Rect,
+    title: &str,
+    subtitle: &str,
+    buckets: &[String],
+    stacks: &[(String, Vec<u64>, Rgba)],
+    theme: &ThemeTokens,
+) {
+    let plot = draw_chart_frame(canvas, bounds, title, subtitle, theme);
+    canvas.fill_rect(Rect::new(plot.x, plot.y + plot.h, plot.w, 1), theme.border);
+    if buckets.is_empty() || stacks.is_empty() {
+        canvas.draw_text(
+            plot.x + 8,
+            plot.y + plot.h / 2,
+            "No stacked series data",
+            theme.text_on_surface,
+            1,
+        );
+        return;
+    }
+
+    let totals: Vec<u64> = (0..buckets.len())
+        .map(|b_idx| {
+            stacks
+                .iter()
+                .map(|(_, vals, _)| vals.get(b_idx).copied().unwrap_or(0))
+                .sum()
+        })
+        .collect();
+    let max_tot = totals.iter().copied().max().unwrap_or(1).max(1) as f64;
+    let slot_w = (plot.w / (buckets.len() as i32).max(1)).max(6);
+    let bar_w = (slot_w - 4).max(2);
+
+    for (b_idx, lbl) in buckets.iter().enumerate() {
+        let bx = plot.x + b_idx as i32 * slot_w + 2;
+        let mut cur_bottom = plot.y + plot.h;
+        for (_, vals, col) in stacks {
+            let v = vals.get(b_idx).copied().unwrap_or(0);
+            if v == 0 {
+                continue;
+            }
+            let seg_h = (((v as f64 / max_tot) * plot.h as f64).round() as i32).max(1);
+            let sy = (cur_bottom - seg_h).max(plot.y);
+            canvas.fill_rect(Rect::new(bx, sy, bar_w, cur_bottom - sy), *col);
+            cur_bottom = sy;
+        }
+        if b_idx % 2 == 0 && bx + (lbl.len() as i32 * 8) <= plot.x + plot.w {
+            canvas.draw_text(bx, plot.y + plot.h + 6, lbl, theme.text_on_surface, 1);
+        }
+    }
+}
+
+pub fn render_heatmap_chart(
+    canvas: &mut Canvas,
+    bounds: Rect,
+    title: &str,
+    subtitle: &str,
+    row_labels: &[String],
+    col_labels: &[String],
+    cells: &[Vec<u64>],
+    theme: &ThemeTokens,
+) {
+    let plot = draw_chart_frame(canvas, bounds, title, subtitle, theme);
+    if row_labels.is_empty() || col_labels.is_empty() {
+        canvas.draw_text(
+            plot.x + 8,
+            plot.y + plot.h / 2,
+            "No activity matrix",
+            theme.text_on_surface,
+            1,
+        );
+        return;
+    }
+
+    let ramp = crate::theme::sequential_ramp(theme);
+    let max_v = cells
+        .iter()
+        .flat_map(|r| r.iter().copied())
+        .max()
+        .unwrap_or(1)
+        .max(1) as f64;
+
+    let rows = row_labels.len() as i32;
+    let cols = col_labels.len() as i32;
+    let cell_w = ((plot.w - 32) / cols.max(1)).max(6);
+    let cell_h = ((plot.h - 14) / rows.max(1)).max(8);
+
+    for (r_idx, r_lbl) in row_labels.iter().enumerate() {
+        let cy = plot.y + r_idx as i32 * cell_h;
+        canvas.draw_text_clipped(
+            bounds.x + 8,
+            cy + 2,
+            r_lbl,
+            theme.text_on_surface,
+            1,
+            Rect::new(bounds.x + 8, cy, 38, cell_h),
+        );
+        for c_idx in 0..col_labels.len() {
+            let v = cells
+                .get(r_idx)
+                .and_then(|r| r.get(c_idx))
+                .copied()
+                .unwrap_or(0);
+            let step = (((v as f64 / max_v) * 6.0).round() as usize).min(6);
+            let cx = plot.x + c_idx as i32 * cell_w;
+            canvas.fill_rect(
+                Rect::new(cx, cy, (cell_w - 2).max(2), (cell_h - 2).max(2)),
+                ramp[step],
+            );
+        }
+    }
+}

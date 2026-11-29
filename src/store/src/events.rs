@@ -135,7 +135,7 @@ impl SqliteStore {
         is_demo: bool,
         ingested_at: DateTime<Utc>,
         elapsed_secs: f64,
-    ) -> Result<(u64, u64, Vec<i64>)> {
+    ) -> Result<(u64, u64, Vec<(usize, i64)>)> {
         let tx = self.conn.transaction().map_err(map_sql_err)?;
         let mut inserted_count: u64 = 0;
         let mut duplicate_count: u64 = 0;
@@ -169,7 +169,7 @@ impl SqliteStore {
                 )
                 .map_err(map_sql_err)?;
 
-            for (draft, dedup_hash) in items {
+            for (idx, (draft, dedup_hash)) in items.iter().enumerate() {
                 last_skew = draft.clock_skew_seconds;
                 if let Some((existing_id, prev_dups)) = find_dup
                     .query_row(params![dedup_hash], |r| {
@@ -218,7 +218,7 @@ impl SqliteStore {
                         i64::from(is_demo),
                     ])
                     .map_err(map_sql_err)?;
-                inserted_ids.push(tx.last_insert_rowid());
+                inserted_ids.push((idx, tx.last_insert_rowid()));
                 inserted_count += 1;
             }
 

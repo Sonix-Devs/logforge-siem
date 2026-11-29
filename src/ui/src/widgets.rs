@@ -151,6 +151,85 @@ pub fn draw_severity_chip(
     w
 }
 
+pub fn draw_checkbox(
+    canvas: &mut Canvas,
+    x: i32,
+    y: i32,
+    label: &str,
+    checked: bool,
+    focused: bool,
+    theme: &ThemeTokens,
+) {
+    let box_rect = Rect::new(x, y, 18, 18);
+    let fill = if checked { theme.brand } else { theme.surface };
+    canvas.fill_rounded_rect(box_rect, 4, fill);
+    canvas.stroke_rounded_rect(box_rect, 4, theme.component_border);
+    if checked {
+        canvas.draw_text(x + 5, y + 5, "v", theme.text_on_brand, 1);
+    }
+    if focused {
+        canvas.stroke_rounded_rect(Rect::new(x - 2, y - 2, 22, 22), 6, theme.highlight);
+    }
+    canvas.draw_text(x + 26, y + 5, label, theme.text_on_surface, 1);
+}
+
+pub fn draw_select(
+    canvas: &mut Canvas,
+    rect: Rect,
+    label: &str,
+    selected_value: &str,
+    focused: bool,
+    theme: &ThemeTokens,
+) {
+    canvas.draw_text(rect.x, rect.y - 14, label, theme.text_on_surface, 1);
+    canvas.fill_rounded_rect(rect, 6, theme.surface);
+    let border = if focused {
+        theme.brand
+    } else {
+        theme.component_border
+    };
+    canvas.stroke_rounded_rect(rect, 6, border);
+    canvas.draw_text_clipped(
+        rect.x + 10,
+        rect.y + ((rect.h - 8) / 2).max(4),
+        selected_value,
+        theme.text_on_surface,
+        1,
+        Rect::new(rect.x + 8, rect.y + 2, (rect.w - 28).max(16), rect.h - 4),
+    );
+    canvas.draw_text(
+        rect.x + rect.w - 16,
+        rect.y + ((rect.h - 8) / 2).max(4),
+        "v",
+        theme.text_on_surface,
+        1,
+    );
+}
+
+pub fn draw_toast(
+    canvas: &mut Canvas,
+    x: i32,
+    y: i32,
+    message: &str,
+    severity: Severity,
+    theme: &ThemeTokens,
+) {
+    let w = ((message.len() as i32 * 8) + 48).clamp(180, 560);
+    let rect = Rect::new(x, y, w, 34);
+    let accent = SeverityPalette::color(severity, theme.is_dark);
+    canvas.fill_rounded_rect(rect, 8, theme.raised);
+    canvas.stroke_rounded_rect(rect, 8, accent);
+    canvas.fill_rect(Rect::new(x + 4, y + 6, 4, 22), accent);
+    canvas.draw_text_clipped(
+        x + 16,
+        y + 13,
+        message,
+        theme.text_on_surface,
+        1,
+        Rect::new(x + 14, y + 4, w - 22, 26),
+    );
+}
+
 #[derive(Debug, Clone)]
 pub struct TableColumn {
     pub key: String,

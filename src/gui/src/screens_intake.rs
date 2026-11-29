@@ -115,7 +115,8 @@ impl GuiApp {
             &self.theme,
         );
 
-        let bars: Vec<(String, u64, Option<Rgba>)> = ov
+        let half_w = ((area.w - 16) / 2).max(200);
+        let host_bars: Vec<(String, u64, Option<Rgba>)> = ov
             .top_hosts
             .iter()
             .enumerate()
@@ -127,13 +128,41 @@ impl GuiApp {
                 )
             })
             .collect();
-        render_bar_chart(
+        render_sorted_horizontal_bar_chart(
             canvas,
-            Rect::new(area.x, area.y + 328, area.w, (area.h - 328).max(160)),
+            Rect::new(area.x, area.y + 328, half_w, (area.h - 328).max(160)),
             "Top Hosts",
-            "Event volume by host",
-            &bars,
-            None,
+            "Sorted event volume by host",
+            &host_bars,
+            &self.theme,
+        );
+
+        let src_bars: Vec<(String, u64, Option<Rgba>)> = ov
+            .top_sources
+            .iter()
+            .enumerate()
+            .map(|(i, f)| {
+                (
+                    f.value.clone(),
+                    f.count,
+                    Some(CategoricalPalette::color_at(
+                        (i + 2) % 8,
+                        self.theme.is_dark,
+                    )),
+                )
+            })
+            .collect();
+        render_sorted_horizontal_bar_chart(
+            canvas,
+            Rect::new(
+                area.x + half_w + 16,
+                area.y + 328,
+                area.w - half_w - 16,
+                (area.h - 328).max(160),
+            ),
+            "Top Sources",
+            "Sorted event volume by source",
+            &src_bars,
             &self.theme,
         );
     }
@@ -141,10 +170,18 @@ impl GuiApp {
     pub(crate) fn render_search(&self, canvas: &mut Canvas, area: Rect) {
         draw_text_input(
             canvas,
-            Rect::new(area.x, area.y + 14, area.w - 180, 30),
+            Rect::new(area.x, area.y + 14, area.w - 220, 30),
             "Search Query (field:value, AND/OR/NOT, CIDR, FTS5)",
             &self.search_input,
             self.search_editing,
+            &self.theme,
+        );
+        draw_select(
+            canvas,
+            Rect::new(area.x + area.w - 208, area.y + 14, 208, 30),
+            "Timezone",
+            &self.config.default_timezone,
+            false,
             &self.theme,
         );
         let suggestions = logforge_query::suggest_completions(&self.search_input);
@@ -160,10 +197,14 @@ impl GuiApp {
             canvas.draw_text(area.x + 360, area.y, &hint, self.theme.text_on_base, 1);
         }
 
-        match self
-            .service
-            .search(&self.search_input, None, None, None, 200, 0)
-        {
+        match self.service.search(
+            &self.search_input,
+            None,
+            None,
+            Some(&self.config.default_timezone),
+            200,
+            0,
+        ) {
             Err(e) => {
                 draw_screen_state_overlay(
                     canvas,
@@ -186,13 +227,60 @@ impl GuiApp {
                     canvas,
                     Rect::new(area.x, area.y + 52, area.w, 128),
                     &format!("Matches Over Time ({} total)", resp.total_matches),
-                    "Brush / filter time window (UTC)",
+                    &format!("Brush / filter time window ({})", self.config.default_timezone),
                     &bars,
                     None,
                     &self.theme,
                 );
 
-                let table_w = (area.w * 2 / 3).max(260);
+                let facet_w = (area.w / 5).clamp(140, 200);
+                let facet_rect = Rect::new(area.x, area.y + 190, facet_w, area.h - 190);
+                canvas.fill_rounded_rect(facet_rect, 8, self.theme.surface);
+                canvas.stroke_rounded_rect(facet_rect, 8, self.theme.border);
+                canvas.draw_text(
+                    facet_rect.x + 10,
+                    facet_rect.y + 10,
+                    "Field Facets",
+                    self.theme.text_on_surface,
+                    1,
+                );
+                let mut fy = facet_rect.y + 30;
+                for (hdr, list) in [
+                    ("Top Hosts", &resp.top_hosts),
+                    ("Top Users", &resp.top_users),
+                    ("Severities", &resp.top_severities),
+                ] {
+                    if fy + 20 > facet_rect.y + facet_rect.h {
+                        break;
+                    }
+                    canvas.draw_text(
+                        facet_rect.x + 10,
+                        fy,
+                        hdr,
+                        self.theme.text_on_surface,
+                        1,
+                    );
+                    fy += 16;
+                    for item in list.iter().take(4) {
+                        if fy + 16 > facet_rect.y + facet_rect.h {
+                            break;
+                        }
+                        canvas.draw_text_clipped(
+                            facet_rect.x + 14,
+                            fy,
+                            &format!("{}: {}", item.value, item.count),
+                            self.theme.text_on_surface,
+                            1,
+                            Rect::new(facet_rect.x + 10, fy, facet_rect.w - 16, 16),
+                        );
+                        fy += 15;
+                    }
+                    fy += 6;
+                }
+
+                let rem_w = (area.w - facet_w - 12).max(320);
+                let table_w = (rem_w * 3 / 5).max(200);
+                let table_x = area.x + facet_w + 12;
                 let rows: Vec<Vec<String>> = resp
                     .events
                     .iter()
@@ -216,7 +304,7 @@ impl GuiApp {
 
                 self.table.render(
                     canvas,
-                    Rect::new(area.x, area.y + 190, table_w, area.h - 190),
+                    Rect::new(table_x, area.y + 190, table_w, area.h - 190),
                     &rows,
                     &markers,
                     "No matching events. Try `*` or `logforge demo load`.",
@@ -224,9 +312,9 @@ impl GuiApp {
                 );
 
                 let detail = Rect::new(
-                    area.x + table_w + 12,
+                    table_x + table_w + 12,
                     area.y + 190,
-                    area.w - table_w - 12,
+                    (rem_w - table_w - 12).max(120),
                     area.h - 190,
                 );
                 canvas.fill_rounded_rect(detail, 8, self.theme.surface);

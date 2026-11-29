@@ -282,6 +282,21 @@ pub fn sequential_ramp(theme: &ThemeTokens) -> [Rgba; 7] {
     steps
 }
 
+pub fn diverging_ramp(theme: &ThemeTokens) -> [Rgba; 7] {
+    let good = SeverityPalette::color(Severity::Low, theme.is_dark);
+    let neutral = theme.surface;
+    let bad = SeverityPalette::color(Severity::Critical, theme.is_dark);
+    [
+        good,
+        lerp_rgba(good, neutral, 0.35),
+        lerp_rgba(good, neutral, 0.70),
+        neutral,
+        lerp_rgba(neutral, bad, 0.30),
+        lerp_rgba(neutral, bad, 0.65),
+        bad,
+    ]
+}
+
 fn lerp_rgba(a: Rgba, b: Rgba, t: f64) -> Rgba {
     let mix = |x: u8, y: u8| -> u8 {
         (f64::from(x) + (f64::from(y) - f64::from(x)) * t)
@@ -396,5 +411,13 @@ mod tests {
                 "dark categorical {idx}"
             );
         }
+
+        let seq = sequential_ramp(&ThemeTokens::brand_light());
+        assert_eq!(seq[0], ThemeTokens::brand_light().base);
+        assert_eq!(seq[6], ThemeTokens::brand_light().brand);
+
+        let div = diverging_ramp(&ThemeTokens::brand_dark());
+        assert_eq!(div[3], ThemeTokens::brand_dark().surface);
+        assert_ne!(div[0], div[6]);
     }
 }
