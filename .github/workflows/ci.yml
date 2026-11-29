@@ -53,12 +53,9 @@ jobs:
       - name: Check no comments
         shell: bash
         run: ./scripts/ci-run.sh ./scripts/check-no-comments.sh
-      - name: Verify draw.io diagram source
+      - name: Verify diagram geometry and rendered SVG files
         shell: bash
-        run: |
-          set -euo pipefail
-          python3 -B ./docs/diagrams/generate.py
-          git diff --exit-code ./docs/diagrams/logforge-siem.drawio
+        run: ./scripts/ci-run.sh ./scripts/check-diagrams.sh
       - name: Install Linux packages
         run: |
           sudo apt-get update

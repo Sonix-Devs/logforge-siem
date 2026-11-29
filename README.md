@@ -43,9 +43,11 @@ cargo run --release --package logforge-cli --bin logforge -- search "severity:hi
 
 ## How it works
 
-![Architecture diagram](docs/images/architecture.svg)
+![Thirteen crates grouped into four layers, with three front ends calling the service layer over one SQLite WAL store](docs/images/architecture.svg)
+*The 13 crates and the inward dependency direction; the gold card is the boundary every front end calls.*
 
-![Event processing flow](docs/images/flow.svg)
+![One synthetic SSH log line moving through parse, dedup, correlation, alerting, and audit](docs/images/flow.svg)
+*One `[DEMO]` SSH log line traced end to end, from the source file to Alert #1 and its audit entry.*
 
 When one log line enters LogForge-SIEM:
 

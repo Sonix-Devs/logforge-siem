@@ -49,9 +49,26 @@ make bench
 
 ## Exporting diagrams
 
-1. Regenerate `docs/diagrams/logforge-siem.drawio` with `python3 docs/diagrams/generate.py` and open it in `app.diagrams.net`.
-2. Select a diagram tab, choose **File -> Export as -> SVG**, and tick **Include a copy of my diagram**.
-3. Save into `docs/images/` using the exact file names (`architecture.svg`, `flow.svg`, `data-model.svg`, `alert-states.svg`).
+`docs/diagrams/generate.py` owns every coordinate. It lays the seven pages out on a 20 px grid, checks the geometry, writes `docs/diagrams/logforge-siem.drawio`, and renders the seven SVG files into `docs/images/`. Never edit the `.drawio` file by hand.
+
+```bash
+python3 docs/diagrams/generate.py
+./scripts/check-diagrams.sh
+```
+
+To re-export a page from `app.diagrams.net` (for example after a font change), open `docs/diagrams/logforge-siem.drawio`, select the diagram tab, choose **File -> Export as -> SVG**, tick **Include a copy of my diagram**, and overwrite the matching file. Keep the same file names.
+
+| Page | Diagram tab | File | Used in |
+|---|---|---|---|
+| 1 | Architecture | `docs/images/architecture.svg` | `README.md` |
+| 2 | How it works | `docs/images/flow.svg` | `README.md` |
+| 3 | Data model | `docs/images/data-model.svg` | `docs/DATA_MODEL.md` |
+| 4 | Alert lifecycle | `docs/images/alert-states.svg` | `docs/USAGE.md` |
+| 5 | Detection rules | `docs/images/detection-rules.svg` | `docs/DETECTION_RULES.md` |
+| 6 | Front ends | `docs/images/front-ends.svg` | `docs/ARCHITECTURE.md` |
+| 7 | Ingestion and backpressure | `docs/images/ingestion.svg` | `docs/ARCHITECTURE.md` |
+
+Each diagram appears exactly once in the documentation. Add a new page in `docs/diagrams/generate.py` rather than reusing an existing file in a second place.
 
 ## Review checklist
 

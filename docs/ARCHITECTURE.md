@@ -1,8 +1,7 @@
 # Architecture
 
-![Architecture diagram](images/architecture.svg)
-
-![Processing flow](images/flow.svg)
+![Three interfaces over one service facade, the shared design system, and a single SQLite WAL file](images/front-ends.svg)
+*GUI, TUI, and CLI share `NAV_ITEMS`, themes, and one `LogforgeService` façade over a single SQLite WAL file.*
 
 ## Workspace layout and inward dependency rule
 
@@ -41,6 +40,9 @@ Front ends (`logforge-gui`, `logforge-tui`, `logforge-cli`) never import `rusqli
 6. **Investigation & audit (`logforge-service` / `logforge-report`):** Analysts triage alerts, link them to `cases`, add notes and checklist tasks, and export deterministic Markdown/HTML/JSON/CSV timelines. Every mutating call appends a SHA-256 hash-chained entry to `audit_log`.
 
 ## Concurrency, SQLite WAL, and memory bounds
+
+![Producers feeding a bounded queue, the two backpressure policies, and the single-pass batch writer that saves offsets](images/ingestion.svg)
+*Producers, the bounded queue, both backpressure policies, and the writer that commits one WAL batch before saving offsets.*
 
 - **Single serialized writer per process:** `LogforgeService` guards `ServiceState` (`SqliteStore` + `CorrelationEngine` + `AppConfig`) behind `Arc<Mutex<ServiceState>>`.
 - **Cross-process visibility:** SQLite connections enable `PRAGMA journal_mode = WAL`, `PRAGMA synchronous = NORMAL`, `PRAGMA foreign_keys = ON`, and `busy_timeout = 5000 ms`. Concurrent CLI queries, TUI sessions, and GUI mutations against the same `.db` file observe committed state immediately.
