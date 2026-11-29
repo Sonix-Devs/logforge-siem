@@ -1,0 +1,185 @@
+use super::*;
+
+pub fn try_load_png_rgba(path: &Path) -> Option<(u32, u32, Vec<u8>)> {
+    let file = std::fs::File::open(path).ok()?;
+    let decoder = png::Decoder::new(std::io::BufReader::new(file));
+    let mut reader = decoder.read_info().ok()?;
+    let mut buf = vec![0; reader.output_buffer_size()?];
+    let info = reader.next_frame(&mut buf).ok()?;
+    let bytes = &buf[..info.buffer_size()];
+    let rgba = match info.color_type {
+        png::ColorType::Rgba => bytes.to_vec(),
+        png::ColorType::Rgb => {
+            let mut out = Vec::with_capacity((info.width * info.height * 4) as usize);
+            for &[r, g, b] in bytes.as_chunks::<3>().0 {
+                out.extend_from_slice(&[r, g, b, 255]);
+            }
+            out
+        }
+        _ => return None,
+    };
+    Some((info.width, info.height, rgba))
+}
+
+#[cfg(feature = "desktop-window")]
+pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
+    use std::num::NonZeroU32;
+    use std::rc::Rc;
+    use std::time::Instant;
+    use winit::application::ApplicationHandler;
+    use winit::dpi::LogicalSize;
+    use winit::event::{ElementState, WindowEvent};
+    use winit::event_loop::{ActiveEventLoop, EventLoop};
+    use winit::keyboard::{Key, NamedKey};
+    use winit::window::{Window, WindowId};
+
+    struct DesktopRunner {
+        app: GuiApp,
+        canvas: Canvas,
+        window: Option<Rc<Window>>,
+        surface: Option<softbuffer::Surface<Rc<Window>, Rc<Window>>>,
+        last_frame: Instant,
+    }
+
+    impl ApplicationHandler for DesktopRunner {
+        fn resumed(&mut self, event_loop: &ActiveEventLoop) {
+            if self.window.is_some() {
+                return;
+            }
+            let attrs = Window::default_attributes()
+                .with_title("LogForge-SIEM")
+                .with_inner_size(LogicalSize::new(1280.0, 800.0));
+            if let Ok(win) = event_loop.create_window(attrs) {
+                let rc_win = Rc::new(win);
+                if let Ok(ctx) = softbuffer::Context::new(Rc::clone(&rc_win)) {
+                    if let Ok(surf) = softbuffer::Surface::new(&ctx, Rc::clone(&rc_win)) {
+                        self.surface = Some(surf);
+                    }
+                }
+                self.window = Some(rc_win);
+            }
+        }
+
+        fn window_event(
+            &mut self,
+            event_loop: &ActiveEventLoop,
+            _id: WindowId,
+            event: WindowEvent,
+        ) {
+            match event {
+                WindowEvent::CloseRequested => event_loop.exit(),
+                WindowEvent::Resized(size) => {
+                    let w = size.width.max(320);
+                    let h = size.height.max(240);
+                    self.canvas.resize(w, h, self.app.theme.base);
+                    if let Some(surf) = &mut self.surface {
+                        if let (Some(nw), Some(nh)) = (NonZeroU32::new(w), NonZeroU32::new(h)) {
+                            let _ = surf.resize(nw, nh);
+                        }
+                    }
+                    if let Some(win) = &self.window {
+                        win.request_redraw();
+                    }
+                }
+                WindowEvent::DroppedFile(path) => {
+                    self.app.handle_dropped_file(&path);
+                    if let Some(win) = &self.window {
+                        win.request_redraw();
+                    }
+                }
+                WindowEvent::KeyboardInput { event: key_ev, .. }
+                    if key_ev.state == ElementState::Pressed =>
+                {
+                    match &key_ev.logical_key {
+                        Key::Named(NamedKey::Escape) => {
+                            self.app.command_palette_open = false;
+                            self.app.pending_external_url = None;
+                        }
+                        Key::Named(NamedKey::F1) => self.app.select_screen("about"),
+                        Key::Named(NamedKey::ArrowDown) => {
+                            if self.app.command_palette_open {
+                                self.app.command_selected =
+                                    (self.app.command_selected + 1).min(NAV_ITEMS.len() - 1);
+                            } else {
+                                self.app.table.selected_row =
+                                    self.app.table.selected_row.saturating_add(1);
+                            }
+                        }
+                        Key::Named(NamedKey::ArrowUp) => {
+                            if self.app.command_palette_open {
+                                self.app.command_selected =
+                                    self.app.command_selected.saturating_sub(1);
+                            } else {
+                                self.app.table.selected_row =
+                                    self.app.table.selected_row.saturating_sub(1);
+                            }
+                        }
+                        Key::Named(NamedKey::Enter) if self.app.command_palette_open => {
+                            let idx = self.app.command_selected.min(NAV_ITEMS.len() - 1);
+                            self.app.select_screen(NAV_ITEMS[idx].id);
+                            self.app.command_palette_open = false;
+                        }
+                        Key::Character(ch) => {
+                            if ch.as_str() == "[" {
+                                self.app.toggle_rail();
+                            } else if ch.eq_ignore_ascii_case("k") && !self.app.search_editing {
+                                self.app.command_palette_open = !self.app.command_palette_open;
+                            }
+                        }
+                        _ => {}
+                    }
+                    if let Some(win) = &self.window {
+                        win.request_redraw();
+                    }
+                }
+                WindowEvent::RedrawRequested => {
+                    let now = Instant::now();
+                    let dt_ms = (now - self.last_frame).as_secs_f32() * 1000.0;
+                    self.last_frame = now;
+                    self.app.render_frame(&mut self.canvas, dt_ms);
+
+                    if let Some(surf) = &mut self.surface {
+                        if let Ok(mut buffer) = surf.buffer_mut() {
+                            let src = self.canvas.pixels();
+                            let len = buffer.len().min(src.len());
+                            buffer[..len].copy_from_slice(&src[..len]);
+                            let _ = buffer.present();
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    let event_loop = EventLoop::new().map_err(|e| {
+        LogforgeError::storage(
+            format!("unable to initialize desktop display server: {e}"),
+            "Use `logforge tui` or `logforge <command>` on headless machines without X11/Wayland.",
+        )
+    })?;
+    let app = GuiApp::new(service, 1280)?;
+    let canvas = Canvas::new(1280, 800, app.theme.base);
+    let mut runner = DesktopRunner {
+        app,
+        canvas,
+        window: None,
+        surface: None,
+        last_frame: Instant::now(),
+    };
+    event_loop.run_app(&mut runner).map_err(|e| {
+        LogforgeError::storage(
+            format!("desktop event loop exited with error: {e}"),
+            "Use `logforge tui` in terminal sessions.",
+        )
+    })
+}
+
+#[cfg(not(feature = "desktop-window"))]
+pub fn run_desktop_gui(_service: LogforgeService) -> Result<()> {
+    Err(LogforgeError::validation(
+        "gui",
+        "binary was built without the desktop-window feature",
+        "Rebuild with default features or run `logforge tui`.",
+    ))
+}

@@ -22,14 +22,14 @@
 ## Adding a parser
 
 1. Add the variant to `ParserKind` in `src/core/src/domain.rs`.
-2. Implement the parser in `src/parse/src/parsers.rs` and wire it into `detect_format.rs`.
+2. Implement the parser under `src/parse/src/parsers/` and wire it into `detect_format.rs`.
 3. Add a seeded fuzz test in `src/cli/tests/fuzz_parsers.rs` and `tests/fuzz/targets.rs` verifying that arbitrary and truncated byte sequences never panic.
 4. Seed its metadata and sample line in `src/store/src/lib.rs` and document it in `docs/USAGE.md`.
 
 ## Adding a detection rule type
 
 1. Add the variant to `RuleKind` in `src/core/src/domain.rs`.
-2. Implement compilation, evaluation, and `PersistedRuleState` serialization in `src/detect/src/lib.rs`.
+2. Implement compilation, evaluation, and `PersistedRuleState` serialization in `src/detect/src/engine.rs`.
 3. Add a restart-persistence unit test proving open windows survive process restarts.
 4. Document the rule parameters in `docs/DETECTION_RULES.md`.
 
