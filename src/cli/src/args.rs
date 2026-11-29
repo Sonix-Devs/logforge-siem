@@ -43,9 +43,9 @@ pub enum Commands {
     },
     Search {
         query: String,
-        #[arg(long)]
+        #[arg(long, allow_hyphen_values = true)]
         from: Option<String>,
-        #[arg(long)]
+        #[arg(long, allow_hyphen_values = true)]
         to: Option<String>,
         #[arg(long, default_value = "UTC")]
         tz: String,
