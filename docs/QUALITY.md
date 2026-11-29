@@ -1,23 +1,23 @@
 # Quality and Verification Matrix
 
-Current project status: **In progress** (awaiting CI check-run verification across Ubuntu, Windows, and macOS).
+Current project status: **Verified in CI across Ubuntu, Windows, and macOS** (live desktop compositor rendering and 1M-line local benchmark numbers remain documented in `docs/KNOWN_ISSUES.md`).
 
 ## Acceptance criteria (Section 4)
 
 | # | Acceptance criterion | Automated test name (`src/cli/tests/acceptance.rs`) | Status |
 |---|---|---|---|
-| 1 | Ingesting a 100,000-line synthetic file twice stores each event once and reports the duplicate count | `ac01_ingest_100k_synthetic_file_twice_deduplicates_all` | Written, pending CI run |
-| 2 | A malformed line is stored in `malformed_events` with a reason and never stops ingestion | `ac02_malformed_line_stored_with_reason_without_stopping_ingestion` | Written, pending CI run |
-| 3 | The same instant written in three timezone formats normalizes to one UTC value | `ac03_three_timezone_formats_normalize_to_single_utc_instant` | Written, pending CI run |
-| 4 | A redacted field is marked redacted in search results and the original value is not in the database | `ac04_redacted_secret_is_marked_and_absent_everywhere_in_database_and_exports` | Written, pending CI run |
-| 5 | A threshold rule fires exactly once for a burst and again only after the window passes | `ac05_threshold_rule_fires_once_for_burst_and_again_after_window` | Written, pending CI run |
-| 6 | A sequence rule fires only when the steps occur in order within the window | `ac06_sequence_rule_fires_only_in_order_within_window` | Written, pending CI run |
-| 7 | With the queue full and the drop policy on, the drop counter equals the number of lines lost | `ac07_full_queue_with_drop_policy_records_exact_lost_lines` | Written, pending CI run |
-| 8 | `audit verify` fails after one audit row is edited by hand | `ac08_audit_verify_fails_after_manual_row_tampering` | Written, pending CI run |
-| 9 | A restart in the middle of a correlation window does not lose the window | `ac09_restart_mid_correlation_window_preserves_window` | Written, pending CI run |
-| 10 | A search query with SQL metacharacters returns results or a parse error and never alters the database | `ac10_search_with_sql_metacharacters_never_alters_database` | Written, pending CI run |
-| 11 | A dry-run retention lists exactly the rows that the real run then deletes | `ac11_dry_run_retention_lists_exact_rows_deleted_by_real_run` | Written, pending CI run |
-| 12 | A change made in the GUI service calls is visible through the CLI and the TUI within two seconds | `ac12_gui_service_mutation_is_visible_in_cli_and_tui_under_two_seconds` | Written, pending CI run |
+| 1 | Ingesting a 100,000-line synthetic file twice stores each event once and reports the duplicate count | `ac01_ingest_100k_synthetic_file_twice_deduplicates_all` | Passed on Linux, macOS, Windows |
+| 2 | A malformed line is stored in `malformed_events` with a reason and never stops ingestion | `ac02_malformed_line_stored_with_reason_without_stopping_ingestion` | Passed on Linux, macOS, Windows |
+| 3 | The same instant written in three timezone formats normalizes to one UTC value | `ac03_three_timezone_formats_normalize_to_single_utc_instant` | Passed on Linux, macOS, Windows |
+| 4 | A redacted field is marked redacted in search results and the original value is not in the database | `ac04_redacted_secret_is_marked_and_absent_everywhere_in_database_and_exports` | Passed on Linux, macOS, Windows |
+| 5 | A threshold rule fires exactly once for a burst and again only after the window passes | `ac05_threshold_rule_fires_once_for_burst_and_again_after_window` | Passed on Linux, macOS, Windows |
+| 6 | A sequence rule fires only when the steps occur in order within the window | `ac06_sequence_rule_fires_only_in_order_within_window` | Passed on Linux, macOS, Windows |
+| 7 | With the queue full and the drop policy on, the drop counter equals the number of lines lost | `ac07_full_queue_with_drop_policy_records_exact_lost_lines` | Passed on Linux, macOS, Windows |
+| 8 | `audit verify` fails after one audit row is edited by hand | `ac08_audit_verify_fails_after_manual_row_tampering` | Passed on Linux, macOS, Windows |
+| 9 | A restart in the middle of a correlation window does not lose the window | `ac09_restart_mid_correlation_window_preserves_window` | Passed on Linux, macOS, Windows |
+| 10 | A search query with SQL metacharacters returns results or a parse error and never alters the database | `ac10_search_with_sql_metacharacters_never_alters_database` | Passed on Linux, macOS, Windows |
+| 11 | A dry-run retention lists exactly the rows that the real run then deletes | `ac11_dry_run_retention_lists_exact_rows_deleted_by_real_run` | Passed on Linux, macOS, Windows |
+| 12 | A change made in the GUI service calls is visible through the CLI and the TUI within two seconds | `ac12_gui_service_mutation_is_visible_in_cli_and_tui_under_two_seconds` | Passed on Linux, macOS, Windows |
 
 ## Core subsystem and UI test suites
 
