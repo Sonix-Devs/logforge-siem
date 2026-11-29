@@ -6,6 +6,10 @@ The format follows Keep a Changelog and Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Editable 7-page `docs/diagrams/logforge-siem.drawio` diagram workbook and standard-library builder `docs/diagrams/generate.py` with geometry, edge-anchor, and text-fit checks.
+
 ### Changed
 
 - Streamlined documentation and contributor guide (`CONTRIBUTING.md`, `docs/KNOWN_ISSUES.md`, `docs/INSTALLATION.md`) and consolidated release instructions into `CONTRIBUTING.md`.

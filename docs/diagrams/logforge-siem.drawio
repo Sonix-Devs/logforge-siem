@@ -1,0 +1,1259 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" type="device" compressed="false" version="24.7.17">
+  <diagram id="arch" name="1 Architecture">
+    <mxGraphModel dx="1280" dy="1040" grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="1040" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="arch_hdr" value="&lt;div style=&quot;text-align:left;&quot;&gt;&lt;div style=&quot;font-size:20px;font-weight:700;color:#0B0F14;&quot;&gt;LogForge-SIEM Workspace Architecture&lt;/div&gt;&lt;div style=&quot;font-size:12px;color:#0B0F14;margin-top:4px;&quot;&gt;Thirteen Rust crates with inward dependencies: three front ends call LogforgeService over one SQLite WAL file&lt;/div&gt;&lt;/div&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="620" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="arch_leg_0" value="Front Ends &amp;amp; UI" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#1E3A8A;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="680" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="arch_leg_1" value="Focus: Service" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#E0A526;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="820" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="arch_leg_2" value="Intake &amp;amp; Detect" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#115E67;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="960" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="arch_leg_3" value="SQLite Storage" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#1B5E3A;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_c_ui" value="Analyst Front Ends &amp;amp; Custom Design System" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F4F6FB;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="1200" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_c_svc" value="Application Coordination &amp;amp; Output Crates" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F2F6F9;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="340" width="1200" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_c_pipe" value="Ingestion, Normalization, Query &amp;amp; Correlation Crates" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F1F8F8;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="580" width="1200" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_c_store" value="Persistence &amp;amp; Shared Domain Foundation" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F2F8F5;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="820" width="1200" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_gui" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Desktop GUI (logforge-gui)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Renders 14 screens in a winit + softbuffer window with keyboard and mouse navigation.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;logforge gui &amp;middot; GuiApp::render_frame&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="140" width="260" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_gui_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1E3A8A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p1_gui">
+          <mxGeometry x="0" y="0" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_gui_badge" value="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1E3A8A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p1_gui">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_tui" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Terminal UI (logforge-tui)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Full-screen crossterm interface supporting TrueColor, ANSI-16, and NO_COLOR.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;logforge tui &amp;middot; TuiApp&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="360" y="140" width="260" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_tui_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1E3A8A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p1_tui">
+          <mxGeometry x="0" y="0" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_tui_badge" value="2" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1E3A8A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p1_tui">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_cli" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Command Line (logforge-cli)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Executes subcommands with table, JSON, or CSV output, shell completions, and manpage.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;execute_cli &amp;middot; --format table|json|csv&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="660" y="140" width="260" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_cli_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1E3A8A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p1_cli">
+          <mxGeometry x="0" y="0" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_cli_badge" value="3" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1E3A8A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p1_cli">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_ui" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Design System (logforge-ui)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Zero-toolkit 0RGB Canvas, WCAG 2.2 AA ThemeTokens, NavRailState, tables, and 6 charts.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;Canvas &amp;middot; ThemeTokens &amp;middot; ui-gallery&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="960" y="140" width="260" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_ui_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1E3A8A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p1_ui">
+          <mxGeometry x="0" y="0" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_ui_badge" value="4" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1E3A8A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p1_ui">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_svc" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Service Layer (logforge-service)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Single application boundary coordinating intake, search, rules, alerts, cases, and audit.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;LogforgeService &amp;middot; Arc&amp;lt;Mutex&amp;lt;ServiceState&amp;gt;&amp;gt;&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="360" y="380" width="320" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_svc_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#E0A526;strokeColor=none;pointerEvents=0;" vertex="1" parent="p1_svc">
+          <mxGeometry x="0" y="0" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_svc_badge" value="5" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#E0A526;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p1_svc">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_rep" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Case Reports (logforge-report)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Renders deterministic investigation timelines and alert summaries in 4 export formats.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;Markdown &amp;middot; HTML &amp;middot; JSON &amp;middot; CSV&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="380" width="260" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_rep_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#284B63;strokeColor=none;pointerEvents=0;" vertex="1" parent="p1_rep">
+          <mxGeometry x="0" y="0" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_rep_badge" value="6" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#284B63;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p1_rep">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_not" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Local Notifier (logforge-notify)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Enforces quiet hours, strips secrets from banner text, and manages user autostart files.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;sanitize_notification_text &amp;middot; notifier run&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="720" y="380" width="280" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_not_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#284B63;strokeColor=none;pointerEvents=0;" vertex="1" parent="p1_not">
+          <mxGeometry x="0" y="0" width="280" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_not_badge" value="7" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#284B63;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p1_not">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_ing" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Intake Queue (logforge-ingest)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Reads batch files, resumable file tails, directory globs, and loopback sockets.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;bounded_intake_queue &amp;middot; RawIntakeItem&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="620" width="260" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_ing_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p1_ing">
+          <mxGeometry x="0" y="0" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_ing_badge" value="8" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p1_ing">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_par" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Parsers &amp;amp; Redactor (logforge-parse)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Runs 7 log parsers, normalizes UTC timestamps, scrubs secrets, and tags local assets.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;Redactor &amp;middot; LocalEnricher&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="360" y="620" width="260" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_par_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p1_par">
+          <mxGeometry x="0" y="0" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_par_badge" value="9" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p1_par">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_det" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Correlation Engine (logforge-detect)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Evaluates 6 stateful rule types with restart-safe window state and dry-run testing.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;CorrelationEngine &amp;middot; RulePack&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="660" y="620" width="260" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_det_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p1_det">
+          <mxGeometry x="0" y="0" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_det_badge" value="10" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p1_det">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_qry" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Query Compiler (logforge-query)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Parses search syntax into ASTs for parameterized SQLite queries and in-memory rules.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;compile_sql &amp;middot; matches_event&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="960" y="620" width="260" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_qry_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p1_qry">
+          <mxGeometry x="0" y="0" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_qry_badge" value="11" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p1_qry">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_sto" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;SQLite WAL Store (logforge-store)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Owns all SQL across 30 tables, FTS5 index, retention pruning, backups, and audit_log.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;SqliteStore &amp;middot; 0001_initial.sql&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="200" y="840" width="420" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_sto_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1B5E3A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p1_sto">
+          <mxGeometry x="0" y="0" width="420" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_sto_badge" value="12" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1B5E3A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p1_sto">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_cor" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Domain &amp;amp; Errors (logforge-core)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Defines NormalizedEvent, Alert, CaseRecord, AppConfig, Clock, and LogforgeError.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;NormalizedEvent &amp;middot; AppConfig&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="680" y="840" width="420" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_cor_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1B5E3A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p1_cor">
+          <mxGeometry x="0" y="0" width="420" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_cor_badge" value="13" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1B5E3A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p1_cor">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_e1" value="Canvas &amp;amp; ThemeTokens" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.0;exitY=0.25;exitDx=0;exitDy=0;entryX=1.0;entryY=0.25;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p1_ui" target="p1_gui">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="940" y="175" />
+              <mxPoint x="940" y="116" />
+              <mxPoint x="340" y="116" />
+              <mxPoint x="340" y="175" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p1_e2" value="NAV_ITEMS &amp;amp; palettes" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.25;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p1_ui" target="p1_tui">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="930" y="210" />
+              <mxPoint x="930" y="124" />
+              <mxPoint x="640" y="124" />
+              <mxPoint x="640" y="175" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p1_e3" value="service method calls" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.2;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p1_gui" target="p1_svc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_e4" value="service method calls" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.45;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p1_tui" target="p1_svc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_e5" value="service method calls" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.35;exitY=1.0;exitDx=0;exitDy=0;entryX=0.8;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p1_cli" target="p1_svc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_e6" value="CaseRecord &amp;amp; timeline" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p1_svc" target="p1_rep">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_e7" value="Notification records" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p1_svc" target="p1_not">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_e8" value="Source &amp;amp; file paths" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.2;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p1_svc" target="p1_ing">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_e9" value="raw log lines" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.4;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p1_svc" target="p1_par">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_e10" value="NormalizedEvent stream" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.7;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p1_svc" target="p1_det">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_e11" value="step &amp;amp; filter expressions" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p1_det" target="p1_qry">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_e12" value="CompiledSql &amp;amp; SqlParam" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.9;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p1_qry" target="p1_sto">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1090" y="800" />
+              <mxPoint x="578" y="800" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p1_e13" value="transactional writes &amp;amp; reads" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.55;exitY=1.0;exitDx=0;exitDy=0;entryX=0.45;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p1_svc" target="p1_sto">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="536" y="560" />
+              <mxPoint x="340" y="560" />
+              <mxPoint x="340" y="800" />
+              <mxPoint x="389" y="800" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p1_e14" value="shared domain structs" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p1_sto" target="p1_cor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arch_ftr" value="LogForge-SIEM  |  Sonix Devs  |  1 Architecture  |  Local-first Rust SIEM over SQLite WAL" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#0B0F14;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1000" width="1200" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="flow" name="2 How it works">
+    <mxGraphModel dx="1280" dy="900" grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="900" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="flow_hdr" value="&lt;div style=&quot;text-align:left;&quot;&gt;&lt;div style=&quot;font-size:20px;font-weight:700;color:#0B0F14;&quot;&gt;How One Demo Log Line Becomes a Verified Alert&lt;/div&gt;&lt;div style=&quot;font-size:12px;color:#0B0F14;margin-top:4px;&quot;&gt;Step-by-step trace of a synthetic [DEMO] SSH brute-force event from demo-linux-ssh to Alert #1&lt;/div&gt;&lt;/div&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="620" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="flow_leg_0" value="Intake &amp;amp; Parse" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#115E67;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="680" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="flow_leg_1" value="SQLite WAL &amp;amp; FTS5" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#1B5E3A;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="820" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="flow_leg_2" value="Focus: Alert Raised" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#E0A526;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="960" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="flow_leg_3" value="High Severity" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#C2410C;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_c_top" value="Stages 1-4: Intake, Parsing, Secret Redaction &amp;amp; Normalization (Labeled Demo Data)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F1F8F8;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="1200" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_c_mid" value="Stages 5-8: Enrichment, Deduplication, Correlation &amp;amp; Alert Raising (Labeled Demo Data)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F2F8F5;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="380" width="1200" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_c_err" value="Parallel Integrity &amp;amp; Error Paths" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F4FA;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="660" width="1200" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s1" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Demo Source Line&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;[DEMO] source: demo-linux-ssh (rfc5424)&lt;br/&gt;&amp;lt;38&amp;gt;1 2026-06-01T11:27:40Z bastion01 sshd 4412 - - Failed password for deploy from 198.51.100.214 port 49104 ssh2&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;demo.rs &amp;middot; is_demo = true&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="140" width="260" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s1_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p2_s1">
+          <mxGeometry x="0" y="0" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s1_badge" value="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p2_s1">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s2" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Bounded Queue Item&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;[DEMO] RawIntakeItem queued:&lt;br/&gt;source_id=1, queue_capacity=8192, policy=block_reader, UTF-8 capped at 16384 B.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;IntakeSender::submit&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="360" y="140" width="260" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s2_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p2_s2">
+          <mxGeometry x="0" y="0" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s2_badge" value="2" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p2_s2">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s3" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Secret Redaction Scan&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;[DEMO] Redactor inspects raw text:&lt;br/&gt;Bearer/password/PEM/Luhn patterns checked; password= hunter2 -&amp;gt; [REDACTED:SECRET].&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;Redactor::scrub_text&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="660" y="140" width="260" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s3_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p2_s3">
+          <mxGeometry x="0" y="0" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s3_badge" value="3" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p2_s3">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s4" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;RFC 5424 &amp;amp; UTC Parse&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;[DEMO] Parsed NormalizedEvent:&lt;br/&gt;event_ts=2026-06-01T11:27:40Z, host=bastion01, user=deploy, src_ip=198.51.100.214, action=ssh_login, outcome=failure.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;parse_rfc5424 &amp;middot; timestamp.rs&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="960" y="140" width="260" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s4_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p2_s4">
+          <mxGeometry x="0" y="0" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s4_badge" value="4" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p2_s4">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s5" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Offline Enrichment&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;[DEMO] LocalEnricher tags fields_json:&lt;br/&gt;asset_role=&amp;quot;jump_host&amp;quot;, criticality=&amp;quot;high&amp;quot;, watchlist=&amp;quot;known_scanner_cidr&amp;quot;.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;assets &amp;middot; watchlists&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="960" y="420" width="260" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s5_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1B5E3A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p2_s5">
+          <mxGeometry x="0" y="0" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s5_badge" value="5" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1B5E3A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p2_s5">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s6" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Dedup &amp;amp; FTS5 Insert&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;[DEMO] 60s bucket SHA-256 hash stored:&lt;br/&gt;INSERT INTO events (id=85, is_demo=1); trigger updates events_fts full-text index.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;events &amp;middot; events_fts&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="660" y="420" width="260" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s6_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1B5E3A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p2_s6">
+          <mxGeometry x="0" y="0" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s6_badge" value="6" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1B5E3A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p2_s6">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s7" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Threshold Rule Match&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;[DEMO] SSH Brute Force by Source IP:&lt;br/&gt;5th failure for group_key src_ip=198.51.100.214 inside 120s window; saved to rule_state.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;CorrelationEngine &amp;middot; T1110&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="360" y="420" width="260" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s7_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#C2410C;strokeColor=none;pointerEvents=0;" vertex="1" parent="p2_s7">
+          <mxGeometry x="0" y="0" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s7_badge" value="7" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#C2410C;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p2_s7">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s8" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Alert #1 &amp;amp; Notification&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;[DEMO] Alert #1 (status=new, severity=high):&lt;br/&gt;Linked to event_ids [81..85] in alert_events and queued in notifications.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;alerts &amp;middot; alert_events&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="420" width="260" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s8_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#E0A526;strokeColor=none;pointerEvents=0;" vertex="1" parent="p2_s8">
+          <mxGeometry x="0" y="0" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_s8_badge" value="8" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#E0A526;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p2_s8">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_err" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Malformed Line Quarantine&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;If a line fails parsing, scrubbed text and failure reason insert into malformed_events without stopping intake.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;malformed_events &amp;middot; error_count + 1&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="660" y="700" width="560" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_err_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#5B2C6F;strokeColor=none;pointerEvents=0;" vertex="1" parent="p2_err">
+          <mxGeometry x="0" y="0" width="560" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_err_badge" value="9" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#5B2C6F;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p2_err">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_aud" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;SHA-256 Audit Chain&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Batch ingest and alert creation append row_hash = SHA-256(id|ts|actor|action|summary|prev_hash) to audit_log.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;audit_log &amp;middot; logforge audit verify&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="700" width="560" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_aud_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#5B2C6F;strokeColor=none;pointerEvents=0;" vertex="1" parent="p2_aud">
+          <mxGeometry x="0" y="0" width="560" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_aud_badge" value="10" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#5B2C6F;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p2_aud">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_e1" value="UTF-8 syslog line" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p2_s1" target="p2_s2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_e2" value="bounded RawIntakeItem" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p2_s2" target="p2_s3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_e3" value="scrubbed line text" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p2_s3" target="p2_s4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_e4" value="UTC NormalizedEvent" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p2_s4" target="p2_s5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_e5" value="enriched event batch" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p2_s5" target="p2_s6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_e6" value="inserted event id=85" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p2_s6" target="p2_s7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_e7" value="FiredAlert (5 hits)" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#C2410C;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p2_s7" target="p2_s8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_e8" value="parse error + scrubbed snippet" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.8;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p2_s4" target="p2_err">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1260" y="284" />
+              <mxPoint x="1260" y="760" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_e9" value="alert &amp;amp; ingest audit entries" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.35;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p2_s8" target="p2_aud">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow_ftr" value="LogForge-SIEM  |  Sonix Devs  |  2 How it works  |  Local-first Rust SIEM over SQLite WAL" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#0B0F14;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="860" width="1200" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="schema" name="3 Data model">
+    <mxGraphModel dx="1280" dy="920" grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="920" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="schema_hdr" value="&lt;div style=&quot;text-align:left;&quot;&gt;&lt;div style=&quot;font-size:20px;font-weight:700;color:#0B0F14;&quot;&gt;SQLite WAL Database Schema (30 Application Tables)&lt;/div&gt;&lt;div style=&quot;font-size:12px;color:#0B0F14;margin-top:4px;&quot;&gt;Single-file database (0001_initial.sql) with foreign keys, FTS5 full-text triggers, and hash-chained audit_log&lt;/div&gt;&lt;/div&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="620" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="schema_leg_0" value="Intake &amp;amp; Schema" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#115E67;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="680" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="schema_leg_1" value="Focus: Events &amp;amp; FTS5" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#E0A526;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="820" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="schema_leg_2" value="Rules, Alerts &amp;amp; Cases" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#1E3A8A;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="960" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="schema_leg_3" value="Ops &amp;amp; Audit" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#5B2C6F;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_c_in" value="Sources, Parsers &amp;amp; Enrichment Tables" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F1F8F8;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="360" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_c_ev" value="Core Event Store &amp;amp; Detection Tables" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F2F8F5;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="440" y="100" width="400" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_c_ca" value="Alert Queue, Case Management &amp;amp; Operations" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F4F6FB;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="880" y="100" width="360" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_src" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Sources &amp;amp; Offsets&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Tracks configured log inputs, byte offsets for rotation-safe tailing, and minute counters.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;sources &amp;middot; source_offsets &amp;middot; ingest_stats&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="140" width="320" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_src_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p3_src">
+          <mxGeometry x="0" y="0" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_src_badge" value="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p3_src">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_par" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Parser Catalog &amp;amp; Mappings&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Stores the 7 built-in parser definitions and custom raw-attribute to schema field rules.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;parsers &amp;middot; field_mappings&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="320" width="320" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_par_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p3_par">
+          <mxGeometry x="0" y="0" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_par_badge" value="2" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p3_par">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_enr" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Offline Enrichment Tables&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Holds local host criticality/owners and IP/CIDR/user allow, deny, and watchlists.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;assets &amp;middot; watchlists&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="500" width="320" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_enr_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p3_enr">
+          <mxGeometry x="0" y="0" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_enr_badge" value="3" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p3_enr">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_mal" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Quarantine &amp;amp; Saved Queries&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Stores scrubbed unparseable lines with error reasons and analyst saved search queries.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;malformed_events &amp;middot; saved_queries&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="680" width="320" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_mal_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p3_mal">
+          <mxGeometry x="0" y="0" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_mal_badge" value="4" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p3_mal">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_evt" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Events &amp;amp; FTS5 Index&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Normalized events table with dedup_hash, duplicate_count, and trigger-synced events_fts.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;events &amp;middot; events_fts &amp;middot; idx_events_ts_epoch&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="460" y="140" width="360" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_evt_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#E0A526;strokeColor=none;pointerEvents=0;" vertex="1" parent="p3_evt">
+          <mxGeometry x="0" y="0" width="360" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_evt_badge" value="5" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#E0A526;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p3_evt">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_rul" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Detection Rules &amp;amp; State&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Stores correlation rules, immutable edit history, persisted windows, and suppressions.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;rules &amp;middot; rule_versions &amp;middot; rule_state &amp;middot; suppressions&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="460" y="360" width="360" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_rul_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1B5E3A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p3_rul">
+          <mxGeometry x="0" y="0" width="360" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_rul_badge" value="6" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1B5E3A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p3_rul">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ret" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Retention &amp;amp; Dashboards&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Defines per-group age/count/byte limits and custom multi-panel query dashboards.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;retention_policies &amp;middot; dashboards &amp;middot; dashboard_panels&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="460" y="560" width="360" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ret_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1B5E3A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p3_ret">
+          <mxGeometry x="0" y="0" width="360" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ret_badge" value="7" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1B5E3A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p3_ret">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_aud" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Audit, Settings &amp;amp; Colors&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Stores validated JSON AppConfig, persistent entity colors, and SHA-256 audit_log.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;audit_log &amp;middot; settings &amp;middot; category_colors&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="460" y="720" width="360" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_aud_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#5B2C6F;strokeColor=none;pointerEvents=0;" vertex="1" parent="p3_aud">
+          <mxGeometry x="0" y="0" width="360" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_aud_badge" value="8" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#5B2C6F;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p3_aud">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_alt" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Alerts &amp;amp; Linked Events&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Deduplicated alert records joined many-to-many with triggering events and triage notes.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;alerts &amp;middot; alert_events &amp;middot; alert_notes&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="900" y="140" width="320" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_alt_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1E3A8A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p3_alt">
+          <mxGeometry x="0" y="0" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_alt_badge" value="9" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1E3A8A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p3_alt">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_cas" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Investigation Cases&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Groups related alerts with status history, analyst notes, and checklist tasks.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;cases &amp;middot; case_alerts &amp;middot; case_notes &amp;middot; case_tasks&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="900" y="360" width="320" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_cas_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1E3A8A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p3_cas">
+          <mxGeometry x="0" y="0" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_cas_badge" value="10" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1E3A8A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p3_cas">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_not" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Notifications &amp;amp; Rules&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Queues unread in-app and desktop notifications filtered by severity and quiet hours.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;notifications &amp;middot; notification_rules&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="900" y="580" width="320" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_not_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#5B2C6F;strokeColor=none;pointerEvents=0;" vertex="1" parent="p3_not">
+          <mxGeometry x="0" y="0" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_not_badge" value="11" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#5B2C6F;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p3_not">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_e1" value="FK events.source_id -&amp;gt; sources.id" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.35;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p3_src" target="p3_evt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_e2" value="sources.parser &amp;amp; field_mappings" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p3_par" target="p3_src">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_e3" value="enriches events.fields_json" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.35;exitDx=0;exitDy=0;entryX=0.0;entryY=0.75;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p3_enr" target="p3_evt">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="549" />
+              <mxPoint x="410" y="260" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_e4" value="FK malformed_events.source_id" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p3_src" target="p3_mal">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="20" y="210" />
+              <mxPoint x="20" y="750" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_e5" value="alert_events.event_id" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p3_evt" target="p3_alt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_e6" value="FK alerts.rule_id -&amp;gt; rules.id" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.35;exitDx=0;exitDy=0;entryX=0.0;entryY=0.8;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p3_rul" target="p3_alt">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="860" y="416" />
+              <mxPoint x="860" y="268" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_e7" value="case_alerts (alert_id, case_id)" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p3_alt" target="p3_cas">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_e8" value="new alert notification" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p3_alt" target="p3_not">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1260" y="220" />
+              <mxPoint x="1260" y="650" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_e9" value="prunes expired event_ids" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.2;entryY=1.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p3_ret" target="p3_evt">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="430" y="630" />
+              <mxPoint x="430" y="320" />
+              <mxPoint x="532" y="320" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_e10" value="case &amp;amp; alert mutations logged" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.0;exitY=0.85;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p3_cas" target="p3_aud">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="850" y="496" />
+              <mxPoint x="850" y="780" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="schema_ftr" value="LogForge-SIEM  |  Sonix Devs  |  3 Data model  |  Local-first Rust SIEM over SQLite WAL" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#0B0F14;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="880" width="1200" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="alerts" name="4 Alert lifecycle">
+    <mxGraphModel dx="1280" dy="860" grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="860" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="alerts_hdr" value="&lt;div style=&quot;text-align:left;&quot;&gt;&lt;div style=&quot;font-size:20px;font-weight:700;color:#0B0F14;&quot;&gt;Alert Lifecycle, Deduplication, and Case Escalation&lt;/div&gt;&lt;div style=&quot;font-size:12px;color:#0B0F14;margin-top:4px;&quot;&gt;Transitions of AlertStatus in logforge-store from CorrelationEngine firing through closure and case export&lt;/div&gt;&lt;/div&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="620" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="alerts_leg_0" value="Correlation &amp;amp; Dedup" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#115E67;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="680" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="alerts_leg_1" value="Focus: New Alert" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#E0A526;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="820" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="alerts_leg_2" value="Analyst Triage" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#1E3A8A;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="960" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="alerts_leg_3" value="Closed / Exported" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#1B5E3A;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_c_gen" value="Rule Firing, Suppression Check &amp;amp; Deduplication" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F1F8F8;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="1200" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_c_st" value="AlertStatus State Machine &amp;amp; Case Investigation" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F4F6FB;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="360" width="1200" height="420" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_fire" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Rule Match (FiredAlert)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;CorrelationEngine emits rule_id, group_key, severity, and matching event_ids.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;evaluate_event &amp;middot; rule_state&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="140" width="340" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_fire_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p4_fire">
+          <mxGeometry x="0" y="0" width="340" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_fire_badge" value="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p4_fire">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_sup" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Suppression &amp;amp; Window Gate&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Checks active suppressions table; if an open alert shares (rule_id, group_key) inside suppression_seconds, merges.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;is_suppressed &amp;middot; raise_or_merge_alert&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="460" y="140" width="360" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_sup_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p4_sup">
+          <mxGeometry x="0" y="0" width="360" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_sup_badge" value="2" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p4_sup">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_mrg" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Merged Into Open Alert&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Increments hit_count, updates last_seen_at, and links new event_ids in alert_events.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;hit_count + 1 &amp;middot; alert_events&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="880" y="140" width="340" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_mrg_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p4_mrg">
+          <mxGeometry x="0" y="0" width="340" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_mrg_badge" value="3" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p4_mrg">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_new" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Status: new&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Inserted into alerts with status=&amp;#x27;new&amp;#x27;, hit_count=1, and unread badge queued in notifications.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;AlertStatus::New &amp;middot; alert list --status new&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="420" width="260" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_new_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#E0A526;strokeColor=none;pointerEvents=0;" vertex="1" parent="p4_new">
+          <mxGeometry x="0" y="0" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_new_badge" value="4" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#E0A526;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p4_new">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_ack" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Status: acknowledged&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Analyst claims alert via CLI, TUI (&amp;#x27;a&amp;#x27;), or GUI (&amp;#x27;a&amp;#x27;) and optionally sets assignee or notes.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;alert ack &amp;lt;id&amp;gt; &amp;middot; alert assign &amp;middot; alert note&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="380" y="420" width="260" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_ack_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1E3A8A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p4_ack">
+          <mxGeometry x="0" y="0" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_ack_badge" value="5" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1E3A8A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p4_ack">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_lnk" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Status: linked_to_case&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Alert attaches to a CaseRecord in case_alerts; its events join the chronological case timeline.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;alert link-case &amp;middot; CaseRecord&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="700" y="420" width="260" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_lnk_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1E3A8A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p4_lnk">
+          <mxGeometry x="0" y="0" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_lnk_badge" value="6" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1E3A8A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p4_lnk">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_cls" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Status: closed&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Closed with mandatory reason (resolved, false_positive, duplicate); future hits open a fresh alert.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;alert close &amp;lt;id&amp;gt; --reason&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="420" width="220" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_cls_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1B5E3A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p4_cls">
+          <mxGeometry x="0" y="0" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_cls_badge" value="7" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1B5E3A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p4_cls">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_exp" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Case Timeline &amp;amp; Export&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Combines linked alerts, matched events, case_notes, and case_tasks into deterministic reports.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;case export &amp;lt;id&amp;gt; --report-format markdown|html|json|csv&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="700" y="620" width="520" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_exp_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1B5E3A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p4_exp">
+          <mxGeometry x="0" y="0" width="520" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_exp_badge" value="8" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1B5E3A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p4_exp">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_e1" value="FiredAlert candidate" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p4_fire" target="p4_sup">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_e2" value="within suppression_seconds" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p4_sup" target="p4_mrg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_e3" value="no active match -&amp;gt; INSERT" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.25;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p4_sup" target="p4_new">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="550" y="340" />
+              <mxPoint x="190" y="340" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p4_e4" value="acknowledge_alerts" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p4_new" target="p4_ack">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_e5" value="link_alert_to_case" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p4_ack" target="p4_lnk">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_e6" value="close_alerts + reason" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.45;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p4_lnk" target="p4_cls">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_e7" value="direct close with reason" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.25;entryY=1.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p4_new" target="p4_cls">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="190" y="600" />
+              <mxPoint x="660" y="600" />
+              <mxPoint x="660" y="592" />
+              <mxPoint x="1055" y="592" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p4_e8" value="events, notes &amp;amp; tasks" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.3;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p4_lnk" target="p4_exp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="alerts_ftr" value="LogForge-SIEM  |  Sonix Devs  |  4 Alert lifecycle  |  Local-first Rust SIEM over SQLite WAL" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#0B0F14;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="820" width="1200" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="rules" name="5 Detection rules">
+    <mxGraphModel dx="1280" dy="960" grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="960" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="rules_hdr" value="&lt;div style=&quot;text-align:left;&quot;&gt;&lt;div style=&quot;font-size:20px;font-weight:700;color:#0B0F14;&quot;&gt;Stateful Correlation Rule Engine (logforge-detect)&lt;/div&gt;&lt;div style=&quot;font-size:12px;color:#0B0F14;margin-top:4px;&quot;&gt;Six correlation evaluators over NormalizedEvent streams with SQLite window persistence across restarts&lt;/div&gt;&lt;/div&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="620" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="rules_leg_0" value="Focus: Engine Core" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#E0A526;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="680" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="rules_leg_1" value="Six Rule Evaluators" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#115E67;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="820" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="rules_leg_2" value="SQLite Persistence" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#1B5E3A;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="960" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="rules_leg_3" value="Alert Output" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#B3261E;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_c_in" value="Event Stream, Rule Packs &amp;amp; Central Evaluator" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F2F6F9;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="1200" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_c_k" value="Six Stateful RuleKind Variants (src/detect/src/engine.rs)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F1F8F8;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="320" width="1200" height="380" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_c_out" value="Window Checkpointing, Dry-Run Testing &amp;amp; Alert Raising" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F2F8F5;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="740" width="1200" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_pack" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Starter &amp;amp; Custom RulePacks&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;8 bundled ATT&amp;amp;CK-mapped rules plus JSON pack validate, diff, import, and version history.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;starter_rule_pack &amp;middot; rule import --dry-run&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="140" width="340" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_pack_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#284B63;strokeColor=none;pointerEvents=0;" vertex="1" parent="p5_pack">
+          <mxGeometry x="0" y="0" width="340" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_pack_badge" value="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#284B63;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p5_pack">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_eng" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;CorrelationEngine&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Compiles rule queries via logforge-query and evaluates each NormalizedEvent in timestamp order.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;evaluate_event &amp;middot; check_absences&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="460" y="140" width="360" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_eng_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#E0A526;strokeColor=none;pointerEvents=0;" vertex="1" parent="p5_eng">
+          <mxGeometry x="0" y="0" width="360" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_eng_badge" value="2" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#E0A526;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p5_eng">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_dry" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Historical Dry-Run Tester&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Replays stored events against a candidate rule without creating alerts or mutating state.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;dry_run_rule &amp;middot; logforge rule test &amp;lt;id&amp;gt;&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="880" y="140" width="340" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_dry_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#284B63;strokeColor=none;pointerEvents=0;" vertex="1" parent="p5_dry">
+          <mxGeometry x="0" y="0" width="340" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_dry_badge" value="3" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#284B63;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p5_dry">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_k1" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;1. Threshold&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Counts matching events per group_key inside window_seconds; enforces cooldown until window expires.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;threshold &amp;middot; group_key &amp;middot; window_seconds&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="360" width="360" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_k1_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p5_k1">
+          <mxGeometry x="0" y="0" width="360" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_k1_badge" value="4" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p5_k1">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_k2" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;2. Ordered Sequence&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Advances per-key state across 2+ ordered step queries within window_seconds.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;steps: Vec&amp;lt;String&amp;gt; &amp;middot; group_key&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="460" y="360" width="360" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_k2_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p5_k2">
+          <mxGeometry x="0" y="0" width="360" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_k2_badge" value="5" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p5_k2">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_k3" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;3. Rate Change&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Fires when short_window_seconds rate &amp;gt;= factor * baseline_window_seconds rate and &amp;gt;= min_events.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;factor &amp;middot; short_window &amp;middot; baseline_window&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="860" y="360" width="360" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_k3_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p5_k3">
+          <mxGeometry x="0" y="0" width="360" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_k3_badge" value="6" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p5_k3">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_k4" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;4. First Seen&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Tracks observed value_field per scope_field and fires when a new value appears post-baseline.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;value_field &amp;middot; scope_field&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="540" width="360" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_k4_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p5_k4">
+          <mxGeometry x="0" y="0" width="360" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_k4_badge" value="7" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p5_k4">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_k5" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;5. Absence (Heartbeat)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Records last timestamp per group_key and fires when silence exceeds max_silence_seconds.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;max_silence_seconds &amp;middot; check_absences&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="460" y="540" width="360" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_k5_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p5_k5">
+          <mxGeometry x="0" y="0" width="360" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_k5_badge" value="8" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p5_k5">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_k6" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;6. Distinct Count&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Fires when one group_key touches &amp;gt;= threshold distinct values of distinct_field in window.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;distinct_field &amp;middot; threshold&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="860" y="540" width="360" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_k6_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p5_k6">
+          <mxGeometry x="0" y="0" width="360" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_k6_badge" value="9" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p5_k6">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_st" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;SQLite Window Persistence&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Serializes open buckets, sequence steps, and seen sets to rule_state.state_json on each batch.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;PersistedRuleState &amp;middot; rule_state&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="120" y="760" width="460" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_st_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1B5E3A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p5_st">
+          <mxGeometry x="0" y="0" width="460" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_st_badge" value="10" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1B5E3A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p5_st">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_al" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;FiredAlert Dispatch&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Passes rule_id, severity, group_key, and matched event_ids to raise_or_merge_alert.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;FiredAlert &amp;middot; alerts&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="700" y="760" width="460" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_al_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#B3261E;strokeColor=none;pointerEvents=0;" vertex="1" parent="p5_al">
+          <mxGeometry x="0" y="0" width="460" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_al_badge" value="11" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#B3261E;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p5_al">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_e1" value="validated DetectionRule list" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p5_pack" target="p5_eng">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_e2" value="isolated rule replay" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p5_eng" target="p5_dry">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_e3" value="threshold dispatch" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.2;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p5_eng" target="p5_k1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="532" y="300" />
+              <mxPoint x="240" y="300" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p5_e4" value="sequence dispatch" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p5_eng" target="p5_k2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_e5" value="rate_change dispatch" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.8;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p5_eng" target="p5_k3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="748" y="300" />
+              <mxPoint x="1040" y="300" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p5_e6" value="first_seen dispatch" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.1;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p5_eng" target="p5_k4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="496" y="290" />
+              <mxPoint x="20" y="290" />
+              <mxPoint x="20" y="610" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p5_e7" value="absence dispatch" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.15;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p5_eng" target="p5_k5">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="514" y="310" />
+              <mxPoint x="440" y="310" />
+              <mxPoint x="440" y="610" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p5_e8" value="distinct_count dispatch" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.9;exitY=1.0;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p5_eng" target="p5_k6">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="784" y="290" />
+              <mxPoint x="1260" y="290" />
+              <mxPoint x="1260" y="610" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p5_e9" value="export_states JSON" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.25;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p5_k4" target="p5_st">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_e10" value="threshold FiredAlert" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.15;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#B3261E;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p5_k1" target="p5_al">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="32" y="430" />
+              <mxPoint x="32" y="720" />
+              <mxPoint x="769" y="720" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p5_e11" value="sequence FiredAlert" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.35;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#B3261E;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p5_k2" target="p5_al">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="840" y="430" />
+              <mxPoint x="840" y="710" />
+              <mxPoint x="861" y="710" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p5_e12" value="absence FiredAlert" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.7;exitY=1.0;exitDx=0;exitDy=0;entryX=0.55;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#B3261E;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p5_k5" target="p5_al">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_e13" value="distinct_count FiredAlert" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.85;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#B3261E;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p5_k6" target="p5_al">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p5_e14" value="rate_change FiredAlert" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.7;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#B3261E;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p5_k3" target="p5_al">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1248" y="458" />
+              <mxPoint x="1248" y="820" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rules_ftr" value="LogForge-SIEM  |  Sonix Devs  |  5 Detection rules  |  Local-first Rust SIEM over SQLite WAL" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#0B0F14;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="920" width="1200" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="frontends" name="6 Front ends">
+    <mxGraphModel dx="1280" dy="900" grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="900" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="frontends_hdr" value="&lt;div style=&quot;text-align:left;&quot;&gt;&lt;div style=&quot;font-size:20px;font-weight:700;color:#0B0F14;&quot;&gt;Three Synchronized Front Ends Over One Service Layer&lt;/div&gt;&lt;div style=&quot;font-size:12px;color:#0B0F14;margin-top:4px;&quot;&gt;Capability parity across Desktop GUI, Terminal UI, and CLI sharing NAV_ITEMS, themes, and SQLite WAL&lt;/div&gt;&lt;/div&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="620" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="frontends_leg_0" value="Three Front Ends" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#1E3A8A;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="680" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="frontends_leg_1" value="Focus: Design System" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#E0A526;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="820" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="frontends_leg_2" value="Shared Service" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#284B63;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="960" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="frontends_leg_3" value="SQLite WAL Sync" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#1B5E3A;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_c_fe" value="Analyst Interfaces (Parity Enforced by CLI / TUI / GUI Capability Matrix)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F4F6FB;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="1200" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_c_ui" value="Shared Design System &amp;amp; 14 Navigation Screens (logforge-ui)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F2F6F9;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="360" width="1200" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_c_be" value="Unified Service Boundary &amp;amp; Concurrent SQLite WAL File" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F2F8F5;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="620" width="1200" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_gui" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Desktop GUI (logforge gui)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Custom pixel buffer rendered via winit + softbuffer.&lt;br/&gt;Supports file drag-and-drop, facet pivots, undo (&amp;#x27;z&amp;#x27;), and palette (Ctrl+K).&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;GuiApp &amp;middot; screens_intake.rs &amp;middot; screens_ops.rs&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="140" width="360" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_gui_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1E3A8A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p6_gui">
+          <mxGeometry x="0" y="0" width="360" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_gui_badge" value="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1E3A8A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p6_gui">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_tui" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Terminal UI (logforge tui)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Full-screen crossterm session for SSH and local terminals.&lt;br/&gt;Supports &amp;#x27;/&amp;#x27;, &amp;#x27;[&amp;#x27;, Ctrl+K, &amp;#x27;a&amp;#x27;/&amp;#x27;c&amp;#x27; alert triage, and --monochrome.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;TuiApp &amp;middot; TrueColor / ANSI-16 / NO_COLOR&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="460" y="140" width="360" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_tui_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1E3A8A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p6_tui">
+          <mxGeometry x="0" y="0" width="360" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_tui_badge" value="2" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1E3A8A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p6_tui">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_cli" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Scriptable CLI (logforge &amp;lt;cmd&amp;gt;)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Non-interactive subcommands with exit codes 0..6.&lt;br/&gt;Emits --format table, json, or csv plus shell completions and ROFF manpage.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;execute_cli &amp;middot; args.rs &amp;middot; output.rs&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="860" y="140" width="360" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_cli_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1E3A8A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p6_cli">
+          <mxGeometry x="0" y="0" width="360" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_cli_badge" value="3" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1E3A8A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p6_cli">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_ds" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Custom UI Primitives (logforge-ui)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;ThemeTokens (Light, Dark, High Contrast + 5 palettes), OKLCH category colors,&lt;br/&gt;collapsible NavRailState (248px/64px), DataTableState, and 6 chart renderers.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;Canvas &amp;middot; NavRailState &amp;middot; SeverityPalette&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="400" width="560" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_ds_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#E0A526;strokeColor=none;pointerEvents=0;" vertex="1" parent="p6_ds">
+          <mxGeometry x="0" y="0" width="560" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_ds_badge" value="4" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#E0A526;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p6_ds">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_nav" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;14 Shared Screens (NAV_ITEMS)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Overview, Search, Saved Queries, Sources, Schema, Detections, Alerts,&lt;br/&gt;Cases, Dashboards, Retention, Notifications, Audit, Settings, About.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;NAV_ITEMS &amp;middot; Alt+1..Alt+0, Ctrl+,, F1&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="660" y="400" width="560" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_nav_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#284B63;strokeColor=none;pointerEvents=0;" vertex="1" parent="p6_nav">
+          <mxGeometry x="0" y="0" width="560" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_nav_badge" value="5" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#284B63;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p6_nav">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_svc" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;LogforgeService Façade&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Exposes identical typed methods to GUI, TUI, and CLI without leaking SQL;&lt;br/&gt;validates inputs and records actor (&amp;#x27;gui&amp;#x27;, &amp;#x27;tui&amp;#x27;, &amp;#x27;cli&amp;#x27;) in audit_log.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;src/service/src/{intake,detections,admin}.rs&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="660" width="560" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_svc_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#284B63;strokeColor=none;pointerEvents=0;" vertex="1" parent="p6_svc">
+          <mxGeometry x="0" y="0" width="560" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_svc_badge" value="6" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#284B63;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p6_svc">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_wal" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Shared SQLite WAL Database&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Concurrent readers and serialized writer over logforge.db (-wal / -shm);&lt;br/&gt;mutations from any front end become visible to the others immediately.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;PRAGMA journal_mode = WAL &amp;middot; --db / LOGFORGE_DB&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="660" y="660" width="560" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_wal_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1B5E3A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p6_wal">
+          <mxGeometry x="0" y="0" width="560" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_wal_badge" value="7" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1B5E3A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p6_wal">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_e1" value="Canvas, widgets &amp;amp; charts" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.35;exitY=0.0;exitDx=0;exitDy=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p6_ds" target="p6_gui">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_e2" value="ThemeTokens &amp;amp; palettes" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.75;exitY=0.0;exitDx=0;exitDy=0;entryX=0.3;entryY=1.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p6_ds" target="p6_tui">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_e3" value="14 screen definitions" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.2;exitY=0.0;exitDx=0;exitDy=0;entryX=0.85;entryY=1.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p6_nav" target="p6_gui">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="772" y="340" />
+              <mxPoint x="366" y="340" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p6_e4" value="14 screen definitions" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.4;exitY=0.0;exitDx=0;exitDy=0;entryX=0.7;entryY=1.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p6_nav" target="p6_tui">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_e5" value="capability parity" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.8;exitY=0.0;exitDx=0;exitDy=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p6_nav" target="p6_cli">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p6_e6" value="LogforgeService calls" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p6_gui" target="p6_svc">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="20" y="220" />
+              <mxPoint x="20" y="730" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p6_e7" value="LogforgeService calls" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.7;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p6_tui" target="p6_svc">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="640" y="320" />
+              <mxPoint x="640" y="600" />
+              <mxPoint x="452" y="600" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p6_e8" value="LogforgeService calls" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.9;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p6_cli" target="p6_svc">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1260" y="220" />
+              <mxPoint x="1260" y="600" />
+              <mxPoint x="564" y="600" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p6_e9" value="WAL transactions &amp;amp; FTS5 queries" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p6_svc" target="p6_wal">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="frontends_ftr" value="LogForge-SIEM  |  Sonix Devs  |  6 Front ends  |  Local-first Rust SIEM over SQLite WAL" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#0B0F14;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="860" width="1200" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="ingest" name="7 Ingestion and backpressure">
+    <mxGraphModel dx="1280" dy="900" grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="900" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ingest_hdr" value="&lt;div style=&quot;text-align:left;&quot;&gt;&lt;div style=&quot;font-size:20px;font-weight:700;color:#0B0F14;&quot;&gt;Ingestion Sources, Bounded Queue, and Backpressure Policies&lt;/div&gt;&lt;div style=&quot;font-size:12px;color:#0B0F14;margin-top:4px;&quot;&gt;Memory-bounded log acquisition in logforge-ingest with rotation-safe offsets and loopback-only sockets&lt;/div&gt;&lt;/div&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="620" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ingest_leg_0" value="File &amp;amp; Loopback Inputs" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#115E67;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="680" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="ingest_leg_1" value="Focus: Bounded Queue" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#E0A526;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="820" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="ingest_leg_2" value="Drop / Block Accounting" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#A16207;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="960" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="ingest_leg_3" value="Transactional Consumer" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#1B5E3A;strokeColor=#D0D7E6;fontColor=#FFFFFF;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="28" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_c_src" value="Six SourceKind Producers (Network Listeners Disabled by Default)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F1F8F8;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="380" height="740" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_c_q" value="Bounded Sync Channel &amp;amp; Backpressure Policy" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F2F6F9;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="460" y="100" width="380" height="740" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_c_con" value="Batch Consumer, Offsets &amp;amp; Health Metrics" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F2F8F5;strokeColor=#D0D7E6;fontColor=#0B0F14;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="880" y="100" width="360" height="740" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_fb" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Batch File &amp;amp; Drag-and-Drop&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Streams log files line-by-line with UTF-8 lossy recovery and 16 KB line truncation.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;file_batch &amp;middot; ingest file &amp;lt;path&amp;gt;&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="140" width="340" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_fb_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p7_fb">
+          <mxGeometry x="0" y="0" width="340" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_fb_badge" value="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p7_fb">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_ft" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Resumable Tail &amp;amp; Dir Glob&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Tracks (source_id, file_key) byte offsets; resets offset to 0 when file shrinks on rotation.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;file_tail &amp;middot; directory_watch &amp;middot; --resume&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="320" width="340" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_ft_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p7_ft">
+          <mxGeometry x="0" y="0" width="340" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_ft_badge" value="2" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p7_ft">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_net" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Opt-In Loopback Listeners&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;TCP syslog (5514), UDP syslog (5514), HTTP JSONL (8514); non-loopback IPs rejected.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;validate_loopback_bind &amp;middot; 127.0.0.1 / ::1&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="520" width="340" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_net_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#115E67;strokeColor=none;pointerEvents=0;" vertex="1" parent="p7_net">
+          <mxGeometry x="0" y="0" width="340" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_net_badge" value="3" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#115E67;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p7_net">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_q" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Bounded Intake Queue&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Fixed-capacity sync_channel (default 8192, range 1..1,000,000) holding RawIntakeItem.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;bounded_intake_queue &amp;middot; queue_depth()&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="480" y="160" width="340" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_q_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#E0A526;strokeColor=none;pointerEvents=0;" vertex="1" parent="p7_q">
+          <mxGeometry x="0" y="0" width="340" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_q_badge" value="4" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#E0A526;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p7_q">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_blk" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Policy A: block_reader (Default)&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;SyncSender::send parks the producer when full so batch files lose zero lines.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;DropPolicy::BlockReader&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="480" y="380" width="340" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_blk_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#284B63;strokeColor=none;pointerEvents=0;" vertex="1" parent="p7_blk">
+          <mxGeometry x="0" y="0" width="340" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_blk_badge" value="5" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#284B63;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p7_blk">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_drp" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Policy B: drop_newest&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;try_send drops excess lines when full and increments exact per-source dropped_by_source.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;DropPolicy::DropNewest &amp;middot; TrySendError::Full&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="480" y="580" width="340" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_drp_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#A16207;strokeColor=none;pointerEvents=0;" vertex="1" parent="p7_drp">
+          <mxGeometry x="0" y="0" width="340" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_drp_badge" value="6" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#A16207;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p7_drp">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_bat" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Single-Pass Batch Writer&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Drains up to max_batch items, parses/redacts/enriches, and commits one WAL transaction.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;IntakeReceiver::drain_batch &amp;middot; insert_batch&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="900" y="160" width="320" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_bat_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1B5E3A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p7_bat">
+          <mxGeometry x="0" y="0" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_bat_badge" value="7" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1B5E3A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p7_bat">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_off" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Saved Byte Offsets&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Persists new byte position to source_offsets only after the event batch commits.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;save_source_offset &amp;middot; source_offsets&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="900" y="400" width="320" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_off_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1B5E3A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p7_off">
+          <mxGeometry x="0" y="0" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_off_badge" value="8" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1B5E3A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p7_off">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_st" value="&lt;div style=&quot;text-align:left;padding:0px;&quot;&gt;&lt;div style=&quot;font-weight:700;font-size:12px;color:#0B0F14;&quot;&gt;Ingest Stats &amp;amp; Source Health&lt;/div&gt;&lt;div style=&quot;font-size:11px;line-height:1.35;color:#0B0F14;margin-top:4px;&quot;&gt;Records accepted, duplicate, malformed, and dropped counts per 60s bucket and source.&lt;/div&gt;&lt;div style=&quot;font-size:10px;line-height:1.3;color:#0B0F14;margin-top:6px;font-family:monospace;&quot;&gt;ingest_stats &amp;middot; sources.dropped_count&lt;/div&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#D0D7E6;strokeWidth=1.2;shadow=1;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="900" y="620" width="320" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_st_band" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#1B5E3A;strokeColor=none;pointerEvents=0;" vertex="1" parent="p7_st">
+          <mxGeometry x="0" y="0" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_st_badge" value="9" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1B5E3A;fontColor=#0B0F14;fontStyle=1;fontSize=10;align=center;verticalAlign=middle;pointerEvents=0;" vertex="1" parent="p7_st">
+          <mxGeometry x="10" y="3" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_e1" value="RawIntakeItem" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.35;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p7_fb" target="p7_q">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_e2" value="RawIntakeItem + offset" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.35;exitDx=0;exitDy=0;entryX=0.0;entryY=0.65;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p7_ft" target="p7_q">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="440" y="376" />
+              <mxPoint x="440" y="264" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p7_e3" value="loopback RawIntakeItem" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.85;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p7_net" target="p7_q">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="430" y="600" />
+              <mxPoint x="430" y="296" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p7_e4" value="when full + block_reader" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.3;exitY=1.0;exitDx=0;exitDy=0;entryX=0.3;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p7_q" target="p7_blk">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_e5" value="when full + drop_newest" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.0;exitY=0.9;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p7_q" target="p7_drp">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="468" y="304" />
+              <mxPoint x="468" y="660" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p7_e6" value="drain_batch(max_batch)" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.45;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p7_q" target="p7_bat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_e7" value="committed byte offset" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p7_bat" target="p7_off">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_e8" value="accepted / dup / malformed" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.35;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p7_bat" target="p7_st">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1250" y="250" />
+              <mxPoint x="1250" y="676" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p7_e9" value="drain_dropped_counts()" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.65;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p7_drp" target="p7_st">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p7_e10" value="resume offset on restart" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.8;entryDx=0;entryDy=0;strokeColor=#1E3A8A;strokeWidth=1.8;endArrow=block;endFill=1;fontColor=#0B0F14;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p7_off" target="p7_ft">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="860" y="480" />
+              <mxPoint x="860" y="780" />
+              <mxPoint x="420" y="780" />
+              <mxPoint x="420" y="448" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ingest_ftr" value="LogForge-SIEM  |  Sonix Devs  |  7 Ingestion and backpressure  |  Local-first Rust SIEM over SQLite WAL" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#0B0F14;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="860" width="1200" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

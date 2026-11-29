@@ -246,7 +246,7 @@ def check_file(rel_path: str) -> list[tuple[str, int, str]]:
         for ln, snip in scan_sql(content):
             violations.append((norm, ln, snip))
     elif (
-        norm.endswith(('.yml', '.yaml', '.toml', '.sh', '.desktop', '.ini', '.cfg'))
+        norm.endswith(('.yml', '.yaml', '.toml', '.sh', '.py', '.desktop', '.ini', '.cfg'))
         or base in ('Makefile', '.editorconfig', '.gitignore', 'CODEOWNERS')
     ):
         for ln, snip in scan_hash_lines(norm, content):

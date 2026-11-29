@@ -47,6 +47,12 @@ cargo test --package logforge-cli --test fuzz_parsers
 make bench
 ```
 
+## Exporting diagrams
+
+1. Regenerate `docs/diagrams/logforge-siem.drawio` with `python3 docs/diagrams/generate.py` and open it in `app.diagrams.net`.
+2. Select a diagram tab, choose **File -> Export as -> SVG**, and tick **Include a copy of my diagram**.
+3. Save into `docs/images/` using the exact file names (`architecture.svg`, `flow.svg`, `data-model.svg`, `alert-states.svg`).
+
 ## Review checklist
 
 - `make check` passes without warnings.
