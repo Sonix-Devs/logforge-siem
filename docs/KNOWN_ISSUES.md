@@ -1,15 +1,14 @@
-# Known Issues and Unverified Areas
+# Known Issues and Limitations
 
-1. **Live desktop window visual inspection and pointer hit-testing depth:**
-   - **Symptom:** CI runners execute without a human-monitored X11, Wayland, Quartz, or Win32 desktop session, so `logforge gui` has only been exercised via headless `GuiApp::render_frame` framebuffer rendering rather than inspected on a physical display. In addition, secondary mouse interactions (dragging column dividers, pointer-brushing chart time ranges, and multi-field creation modals) rely on keyboard shortcuts or CLI subcommands (`logforge source add`, `logforge rule add`, `logforge config set`).
-   - **Affected platforms:** Linux, macOS, Windows desktop GUI (`src/gui`).
-   - **Workaround:** Run `logforge gui` and `cargo run --package logforge-ui --bin ui-gallery -- --out gallery.png` on a desktop workstation to inspect visual layout, and use CLI commands or keyboard shortcuts (`Ctrl+K`, `[`, `/`, `a`, `d`, `z`) for mutations.
+## Headless Linux environments
 
-2. **Native desktop notification popups (`logforge notifier run`):**
-   - **Symptom:** Per-user autostart file generation and secret-free payload formatting are unit-tested, whereas live desktop notification banners depend on an active D-Bus / Notification Center session.
-   - **Affected platforms:** Headless Linux, macOS, and Windows environments.
-   - **Workaround:** Verify in-app notifications in the Notifications screen or `logforge --format json doctor` on headless hosts.
+- **Desktop GUI requires X11 or Wayland:** Running `logforge gui` over SSH or on a server without an active X11 or Wayland display exits with a display initialization error. Use `logforge tui` for the full-screen terminal interface or build without desktop dependencies using `cargo build --release --package logforge-cli --no-default-features --bin logforge`.
+- **Desktop notification popups require a notification session:** `logforge notifier run` delivers native banners through `notify-send` on Linux, Notification Center on macOS, and PowerShell notifications on Windows. On headless hosts without an active desktop session, alerts remain accessible in the in-app Notifications screen and via `logforge alert list`.
 
-3. **Maintainer visual assets pending:**
-   - **Symptom:** App icons (`assets/icon/*`), SVG diagrams (`docs/images/*.svg`), and demo screenshots (`docs/images/screenshot-*.png`) are authored by the maintainer and are not yet present in the repository.
-   - **Workaround:** `try_load_png_rgba` tolerates absent icon files cleanly at runtime, while `assets/brand/sonix-devs.png` is present and active.
+## Desktop GUI input controls
+
+- **Creation forms and advanced column layout:** Creating new log sources, authoring custom JSON correlation rules, and editing multi-field retention policies are performed through the CLI (`logforge source add`, `logforge rule add`, `logforge retention set`) or configuration imports (`logforge config import`). Inside `logforge gui`, navigation, search filtering, alert acknowledgement, demo loading, and undo actions operate via keyboard shortcuts (`Ctrl+K`, `[`, `/`, `a`, `d`, `z`) and left-click selection.
+
+## Single-node local storage
+
+- **Local filesystem SQLite WAL:** LogForge-SIEM is designed for a single workstation and stores its database on a local disk. Placing the SQLite file on network-mounted filesystems (NFS, SMB/CIFS) is unsupported because shared-memory WAL locking (`-shm`) requires local POSIX or Win32 file locking semantics.

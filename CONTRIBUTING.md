@@ -7,7 +7,7 @@
    ```bash
    sudo apt-get install -y pkg-config libx11-dev libxkbcommon-dev libwayland-dev
    ```
-3. Verify the workspace:
+3. Check the workspace:
    ```bash
    make check
    ```
@@ -23,7 +23,7 @@
 
 1. Add the variant to `ParserKind` in `src/core/src/domain.rs`.
 2. Implement the parser under `src/parse/src/parsers/` and wire it into `detect_format.rs`.
-3. Add a seeded fuzz test in `src/cli/tests/fuzz_parsers.rs` and `tests/fuzz/targets.rs` verifying that arbitrary and truncated byte sequences never panic.
+3. Add a seeded fuzz test in `src/cli/tests/fuzz_parsers.rs` and `tests/fuzz/targets.rs` ensuring arbitrary and truncated byte sequences never panic.
 4. Seed its metadata and sample line in `src/store/src/lib.rs` and document it in `docs/USAGE.md`.
 
 ## Adding a detection rule type
@@ -53,3 +53,18 @@ make bench
 - New SQLite schema changes are added as new numbered migration files; released migrations are never edited.
 - User input reaches SQLite strictly via bound parameters.
 - WCAG 2.2 AA contrast tests pass across Light, Dark, High Contrast, and alternate palettes.
+
+## Releasing
+
+Releases are cut by a repository administrator from `dev` after all required CI checks (`format`, `lint`, `test`, `build-no-gui`, `sql-tests`, `deny`, `docs`, `smoke`) and CodeQL pass:
+
+1. Update `CHANGELOG.md` and the workspace version in `Cargo.toml`, open a pull request to `dev`, and squash-merge once green.
+2. Create and push an immutable signed release tag `vX.Y.Z` on the merged `dev` commit:
+   ```bash
+   git checkout dev
+   git pull origin dev
+   git tag -a v0.1.0 -m "Release v0.1.0"
+   git push origin v0.1.0
+   ```
+3. `.github/workflows/release.yml` builds `logforge-siem-linux-x64.tar.gz`, `logforge-siem-macos-arm64.tar.gz`, and `logforge-siem-windows-x64.exe`, attaches a GitHub build provenance attestation (`actions/attest-build-provenance`) to each asset, and creates a draft release from `.github/release.yml`.
+4. Review the draft release notes on GitHub and publish the release.

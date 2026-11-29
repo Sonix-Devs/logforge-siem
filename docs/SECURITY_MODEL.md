@@ -11,7 +11,7 @@ LogForge-SIEM processes untrusted, attacker-controlled log lines locally on an a
 ## 2. Loopback-only network intake
 
 - All three network intake listeners (`tcp_syslog_enabled`, `udp_syslog_enabled`, `http_jsonl_enabled`) are disabled (`false`) by default.
-- Before binding any socket or saving `AppConfig`, `validate_loopback_bind` parses the socket address and verifies `SocketAddr::ip().is_loopback()` (`127.0.0.1` or `::1`). Any attempt to bind `0.0.0.0`, `::`, or a LAN interface fails immediately with `LogforgeError::LoopbackOnly` (verified by `non_loopback_listener_address_is_rejected`).
+- Before binding any socket or saving `AppConfig`, `validate_loopback_bind` parses the socket address and checks `SocketAddr::ip().is_loopback()` (`127.0.0.1` or `::1`). Any attempt to bind `0.0.0.0`, `::`, or a LAN interface fails immediately with `LogforgeError::LoopbackOnly`.
 
 ## 3. Pre-storage secret redaction
 
@@ -21,18 +21,18 @@ LogForge-SIEM processes untrusted, attacker-controlled log lines locally on an a
   - Key-value password, secret, and API key assignments (`[REDACTED:SECRET]`)
   - PEM private key blocks (`[REDACTED:PRIVATE_KEY]`)
   - 13-to-19-digit payment card candidates passing a Luhn checksum check (`[REDACTED:CARD]`)
-- Scrubbed events set `redacted = 1` and record the affected field names in `redacted_fields_json`. Original secret bytes never touch disk, FTS5 tokens, notifications, or CSV/JSON/Markdown/HTML exports (verified by `ac04_redacted_secret_is_marked_and_absent_everywhere_in_database_and_exports`).
+- Scrubbed events set `redacted = 1` and record the affected field names in `redacted_fields_json`. Original secret bytes never touch disk, FTS5 tokens, notifications, or CSV/JSON/Markdown/HTML exports.
 
 ## 4. SQL injection immunity and parser memory safety
 
-- `logforge-query` lexes and parses queries into a typed `Expr` AST, validates field identifiers against an explicit schema allowlist (or bound `json_extract(e.fields_json, ?)` paths), and emits only `?` placeholders paired with `SqlParam::Text` or `SqlParam::Int` values. FTS5 terms are double-quote escaped before binding to `events_fts MATCH ?` (verified by `ac10_search_with_sql_metacharacters_never_alters_database` and `sql_metacharacters_never_enter_sql_text`).
-- No `unsafe` blocks are used across the workspace. Every log parser handles arbitrary, truncated, and non-ASCII UTF-8 input without panicking (verified by 7 seeded fuzz targets in `src/cli/tests/fuzz_parsers.rs`) and enforces `raw_line_limit_bytes` truncation on valid UTF-8 boundaries.
+- `logforge-query` lexes and parses queries into a typed `Expr` AST, validates field identifiers against an explicit schema allowlist (or bound `json_extract(e.fields_json, ?)` paths), and emits only `?` placeholders paired with `SqlParam::Text` or `SqlParam::Int` values. FTS5 terms are double-quote escaped before binding to `events_fts MATCH ?`.
+- No `unsafe` blocks are used across the workspace. Every log parser handles arbitrary, truncated, and non-ASCII UTF-8 input without panicking and enforces `raw_line_limit_bytes` truncation on valid UTF-8 boundaries.
 
 ## 5. Tamper-evident SHA-256 `audit_log` chain
 
 - Every state-changing operation in `LogforgeService` (source changes, file ingestion, saved queries, rule edits/imports, alert triage, case updates, retention runs, backups, notifier setup, config updates, demo load/clear) appends a row to `audit_log`.
 - Row `id` computes `row_hash = SHA-256(le_i64(id) || "|" || created_at || "|" || actor || "|" || action || "|" || summary || "|" || prev_hash)`, anchored at `"GENESIS"` for row `1`.
-- `logforge audit verify` checks contiguous row IDs, `prev_hash` linkage, and recomputed `row_hash` digests, reporting the exact `row_id` of any edited, deleted, or reordered entry (verified by `ac08_audit_verify_fails_after_manual_row_tampering` and `audit_hash_chain_detects_edits_deletions_and_reordering`).
+- `logforge audit verify` checks contiguous row IDs, `prev_hash` linkage, and recomputed `row_hash` digests, reporting the exact `row_id` of any edited, deleted, or reordered entry.
 
 ## 6. Least-privilege notifications and supply-chain hygiene
 

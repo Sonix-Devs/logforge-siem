@@ -177,10 +177,8 @@ Every optional listener (`tcp_syslog_bind`, `udp_syslog_bind`, `http_jsonl_bind`
 - [Security posture](docs/SECURITY_MODEL.md)
 - [Threat analysis](docs/THREAT_MODEL.md)
 - [Performance benchmarks](docs/PERFORMANCE.md)
-- [Quality and acceptance test matrix](docs/QUALITY.md)
-- [Engineering decisions](docs/DECISIONS.md)
-- [Known issues](docs/KNOWN_ISSUES.md)
-- [Releasing](docs/RELEASING.md)
+- [Known issues and limitations](docs/KNOWN_ISSUES.md)
+- [Contributing and releasing](CONTRIBUTING.md)
 
 ## Security
 

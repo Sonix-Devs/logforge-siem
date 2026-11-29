@@ -2,7 +2,13 @@
 
 ## Prebuilt binaries
 
-Download the archive for your platform from GitHub Releases and verify its build provenance attestation with `gh attestation verify`:
+Download the archive for your platform from [GitHub Releases](https://github.com/Sonix-Devs/logforge-siem/releases):
+
+- Linux (`x86_64`): `logforge-siem-linux-x64.tar.gz`
+- macOS (`arm64`): `logforge-siem-macos-arm64.tar.gz`
+- Windows (`x86_64`): `logforge-siem-windows-x64.exe`
+
+You can check the GitHub build provenance attestation with the GitHub CLI:
 
 ```bash
 gh attestation verify logforge-siem-linux-x64.tar.gz --repo Sonix-Devs/logforge-siem
@@ -12,25 +18,36 @@ gh attestation verify logforge-siem-linux-x64.tar.gz --repo Sonix-Devs/logforge-
 
 ### Prerequisites
 
-- Rust `1.89+` (`stable`)
-- C compiler (`gcc`, `clang`, or MSVC) for compiling the bundled SQLite + FTS5 amalgamation
-- On Linux when building with the default `gui` feature: `pkg-config`, `libx11-dev`, `libxkbcommon-dev`, `libwayland-dev`
+- **All platforms:** Rust `1.89` or newer via [rustup](https://rustup.rs) (`rustup toolchain install stable`) and a standard C toolchain (`gcc`/`clang` on Linux, Xcode Command Line Tools on macOS, or MSVC Build Tools on Windows) for compiling the bundled SQLite + FTS5 library.
+- **Linux (desktop GUI):** X11, XKB, and Wayland development packages:
+  - Debian / Ubuntu:
+    ```bash
+    sudo apt-get update && sudo apt-get install -y pkg-config libx11-dev libxkbcommon-dev libwayland-dev
+    ```
+  - Fedora / RHEL:
+    ```bash
+    sudo dnf install -y pkgconf-pkg-config libX11-devel libxkbcommon-devel wayland-devel
+    ```
+  - Arch Linux:
+    ```bash
+    sudo pacman -S --needed pkgconf libx11 libxkbcommon wayland
+    ```
+- **macOS and Windows:** No extra system libraries are required for the GUI.
 
-### Commands
+### Build commands
 
 ```bash
-# Full build (GUI + TUI + CLI)
 cargo build --release --package logforge-cli --bin logforge
-
-# Headless build (TUI + CLI only, zero display server libraries)
-cargo build --release --package logforge-cli --no-default-features --bin logforge
 ```
 
-## Platform verification status
+Install `logforge` into `~/.cargo/bin`:
 
-CI builds and executes unit, acceptance, and smoke tests on:
-- Ubuntu Linux (`ubuntu-latest`)
-- Windows (`windows-latest`)
-- macOS (`macos-latest`)
+```bash
+cargo install --path src/cli
+```
 
-Interactive live desktop window rendering (`logforge gui`) and OS desktop notification popups cannot open a physical display on headless CI runners; see `docs/KNOWN_ISSUES.md` and `docs/QUALITY.md` for live verification status.
+For headless Linux servers without X11 or Wayland headers, disable the default `gui` feature:
+
+```bash
+cargo build --release --package logforge-cli --no-default-features --bin logforge
+```

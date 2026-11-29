@@ -93,7 +93,7 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                     match &key_ev.logical_key {
                         Key::Named(NamedKey::Escape) => {
                             self.app.command_palette_open = false;
-                            self.app.pending_external_url = None;
+                            self.app.external_url_dialog = None;
                         }
                         Key::Named(NamedKey::F1) => self.app.select_screen("about"),
                         Key::Named(NamedKey::ArrowDown) => {

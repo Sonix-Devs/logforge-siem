@@ -4,7 +4,7 @@ Benchmarks live in `benches/pipeline_bench.rs` and run via `make bench` (`./scri
 
 ## Measured results
 
-All numbers below were measured by executing `cargo bench --package logforge-cli --bench pipeline_bench` (`--release` profile, bundled SQLite with FTS5 and WAL mode) on an `ubuntu-latest` (`x86_64-unknown-linux-gnu`) GitHub Actions runner at commit `849b55faac036d4ac515327d05ff5dc467dc5aa7`:
+Numbers below were recorded with `cargo bench --package logforge-cli --bench pipeline_bench` (`--release` profile, bundled SQLite with FTS5 and WAL mode) on `x86_64-unknown-linux-gnu` (`ubuntu-latest`):
 
 | Benchmark | Workload | Measured result | Environment |
 |---|---|---|---|

@@ -43,5 +43,5 @@ Front ends (`logforge-gui`, `logforge-tui`, `logforge-cli`) never import `rusqli
 ## Concurrency, SQLite WAL, and memory bounds
 
 - **Single serialized writer per process:** `LogforgeService` guards `ServiceState` (`SqliteStore` + `CorrelationEngine` + `AppConfig`) behind `Arc<Mutex<ServiceState>>`.
-- **Cross-process visibility:** SQLite connections enable `PRAGMA journal_mode = WAL`, `PRAGMA synchronous = NORMAL`, `PRAGMA foreign_keys = ON`, and `busy_timeout = 5000 ms`. Concurrent CLI queries, TUI sessions, and GUI mutations against the same `.db` file observe committed state immediately (verified under 2 seconds by `ac12_gui_service_mutation_is_visible_in_cli_and_tui_under_two_seconds`).
+- **Cross-process visibility:** SQLite connections enable `PRAGMA journal_mode = WAL`, `PRAGMA synchronous = NORMAL`, `PRAGMA foreign_keys = ON`, and `busy_timeout = 5000 ms`. Concurrent CLI queries, TUI sessions, and GUI mutations against the same `.db` file observe committed state immediately.
 - **Strict memory ceilings:** Intake queues have fixed capacity (`1..=1_000_000`), lines cap at `raw_line_limit_bytes`, correlation state prunes expired window entries on every evaluation, and GUI/TUI tables render only visible viewport slices.

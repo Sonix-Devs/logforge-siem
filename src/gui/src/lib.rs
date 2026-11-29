@@ -46,7 +46,7 @@ pub struct GuiApp {
     pub about_search: String,
     pub settings_section: usize,
     pub settings_search: String,
-    pub pending_external_url: Option<(String, String)>,
+    pub external_url_dialog: Option<(String, String)>,
     pub undo_stack: Vec<(String, String)>,
     pub status_banner: String,
     brand_logo: Option<(u32, u32, Vec<u8>)>,
@@ -75,7 +75,7 @@ impl GuiApp {
             about_search: String::new(),
             settings_section: 0,
             settings_search: String::new(),
-            pending_external_url: None,
+            external_url_dialog: None,
             undo_stack: Vec::new(),
             status_banner: "Ready (offline SQLite WAL mode)".to_string(),
             brand_logo,
@@ -165,12 +165,12 @@ impl GuiApp {
                 ),
                 Err(_) => "Diagnostics unavailable".to_string(),
             };
-            self.pending_external_url = Some((
+            self.external_url_dialog = Some((
                 "https://github.com/Sonix-Devs/logforge-siem/issues/new/choose".to_string(),
                 format!("Sanitized preview included: {preview}"),
             ));
         } else {
-            self.pending_external_url = Some((
+            self.external_url_dialog = Some((
                 "https://github.com/Sonix-Devs/logforge-siem".to_string(),
                 "Opens repository page in default browser only if confirmed.".to_string(),
             ));
@@ -265,7 +265,7 @@ impl GuiApp {
             );
         }
 
-        if let Some((url, preview)) = &self.pending_external_url {
+        if let Some((url, preview)) = &self.external_url_dialog {
             let dlg = Rect::new((win_w - 560) / 2, (win_h - 180) / 2, 560, 180);
             canvas.fill_rounded_rect(dlg, 10, self.theme.raised);
             canvas.stroke_rounded_rect(dlg, 10, self.theme.brand);
