@@ -1,5 +1,3 @@
--- Initial LogForge-SIEM relational and FTS5 schema (Migration 0001).
-
 CREATE TABLE IF NOT EXISTS sources (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE,

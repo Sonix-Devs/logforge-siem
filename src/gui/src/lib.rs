@@ -1,9 +1,3 @@
-//! Desktop GUI application (`src/gui`) built strictly over `logforge-ui` and `logforge-service`.
-//!
-//! Uses `winit` + `softbuffer` solely for native window creation, keyboard/mouse/file-drop events,
-//! and blitting our custom `Canvas` pixel buffer. Every visible control, table, chart, dialog,
-//! command palette, and the collapsible navigation rail is rendered by `logforge-ui`.
-
 use logforge_core::*;
 use logforge_report::{render_case_report, ExportFormat};
 use logforge_service::LogforgeService;
@@ -12,7 +6,6 @@ use std::path::Path;
 
 const OFFLINE_USAGE_DOC: &str = include_str!("../../../docs/USAGE.md");
 
-/// Capability list supported by the Desktop GUI (verified in the cross-frontend capability matrix test).
 pub const GUI_CAPABILITIES: &[&str] = &[
     "overview",
     "search",
@@ -32,7 +25,6 @@ pub const GUI_CAPABILITIES: &[&str] = &[
     "drag_drop_ingest",
 ];
 
-/// Stateful Desktop GUI controller decoupled from the OS event loop so every screen and action is testable headlessly.
 pub struct GuiApp {
     pub service: LogforgeService,
     pub config: AppConfig,
@@ -96,7 +88,6 @@ impl GuiApp {
         let _ = self.service.update_config("gui", self.config.clone());
     }
 
-    /// Handles drag-and-drop of a file onto the desktop window by ingesting it immediately through `service`.
     pub fn handle_dropped_file(&mut self, path: &Path) {
         match self
             .service
@@ -117,7 +108,6 @@ impl GuiApp {
         }
     }
 
-    /// Requests user confirmation showing the exact destination URL and diagnostic payload before opening any external link.
     pub fn request_github_link(&mut self, is_bug_report: bool) {
         if is_bug_report {
             let preview = match self.service.doctor() {
@@ -139,7 +129,6 @@ impl GuiApp {
         }
     }
 
-    /// Renders the active screen, navigation rail, command bar, details panel, and modals onto `canvas`.
     pub fn render_frame(&mut self, canvas: &mut Canvas, dt_ms: f32) {
         self.rail.tick(dt_ms, self.config.reduced_motion);
         if let Ok(ov) = self.service.overview() {
@@ -157,7 +146,6 @@ impl GuiApp {
         let rail_w = self.rail.current_width_px(self.config.reduced_motion);
         let slide_y = self.rail.content_slide_offset_y(self.config.reduced_motion);
 
-        // Top command bar
         let cmd_bar = Rect::new(rail_w + 16, 12, (win_w - rail_w - 32).max(200), 44);
         canvas.fill_rounded_rect(cmd_bar, 8, self.theme.surface);
         canvas.stroke_rounded_rect(cmd_bar, 8, self.theme.border);
@@ -481,7 +469,6 @@ impl GuiApp {
                     &self.theme,
                 );
 
-                // Right-hand event detail & pivot panel
                 let detail = Rect::new(
                     area.x + table_w + 12,
                     area.y + 190,
@@ -1098,8 +1085,6 @@ fn render_case_timeline_preview(case: &CaseRecord) -> String {
     render_case_report(case, ExportFormat::Markdown).unwrap_or_default()
 }
 
-/// Loads a PNG file (such as `assets/brand/sonix-devs.png` or optional icon files) at runtime,
-/// tolerating missing files without failing builds or tests (Section 11).
 pub fn try_load_png_rgba(path: &Path) -> Option<(u32, u32, Vec<u8>)> {
     let file = std::fs::File::open(path).ok()?;
     let decoder = png::Decoder::new(std::io::BufReader::new(file));
@@ -1121,7 +1106,6 @@ pub fn try_load_png_rgba(path: &Path) -> Option<(u32, u32, Vec<u8>)> {
     Some((info.width, info.height, rgba))
 }
 
-/// Launches the native desktop window using `winit` and `softbuffer`.
 #[cfg(feature = "desktop-window")]
 pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
     use std::num::NonZeroU32;

@@ -1,7 +1,3 @@
-//! Standalone design-system component gallery (`ui-gallery`).
-//! Renders every custom widget, theme, chart, severity chip, table state, and navigation rail state
-//! to verify visual tokens and optionally export a PNG contact frame when `--out <file.png>` is passed.
-
 use logforge_core::Severity;
 use logforge_ui::*;
 

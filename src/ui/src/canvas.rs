@@ -1,9 +1,6 @@
-//! Software pixel buffer (`Canvas`) with anti-free crisp 4 px primitives, tabular bitmap font rendering, and PNG export.
-
 use crate::theme::Rgba;
 use font8x8::UnicodeFonts;
 
-/// Axis-aligned pixel rectangle.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rect {
     pub x: i32,
@@ -22,7 +19,6 @@ impl Rect {
     }
 }
 
-/// 32-bit `0RGB` pixel framebuffer written directly to `softbuffer` or encoded to PNG for chart exports.
 #[derive(Clone)]
 pub struct Canvas {
     width: u32,
@@ -146,7 +142,6 @@ impl Canvas {
         }
     }
 
-    /// Bresenham line rasterizer for custom line charts, crosshairs, and ring arcs.
     pub fn draw_line(&mut self, mut x0: i32, mut y0: i32, x1: i32, y1: i32, color: Rgba) {
         let dx = (x1 - x0).abs();
         let sx = if x0 < x1 { 1 } else { -1 };
@@ -170,7 +165,6 @@ impl Canvas {
         }
     }
 
-    /// Renders crisp tabular-figure glyphs at integer scale (`1` = 8 px, `2` = 16 px for 200% scaling).
     pub fn draw_text(&mut self, x: i32, y: i32, text: &str, color: Rgba, scale: i32) {
         let clip = Rect::new(0, 0, self.width as i32, self.height as i32);
         self.draw_text_clipped(x, y, text, color, scale, clip);
@@ -215,7 +209,6 @@ impl Canvas {
         }
     }
 
-    /// Blits an RGBA image buffer (such as `assets/brand/sonix-devs.png` loaded at runtime) onto the canvas.
     pub fn blit_rgba(&mut self, dst_x: i32, dst_y: i32, img_w: u32, img_h: u32, rgba: &[u8]) {
         for row in 0..img_h {
             for col in 0..img_w {
@@ -235,7 +228,6 @@ impl Canvas {
         }
     }
 
-    /// Encodes a rectangular region of the canvas as a valid PNG byte buffer (used by chart PNG export).
     pub fn encode_png(&self) -> Result<Vec<u8>, String> {
         let mut out = Vec::new();
         {

@@ -1,11 +1,8 @@
-//! Sample-based log format auto-detector with normalized confidence score.
-
 use crate::parsers::{parse_and_normalize, ParseContext};
 use chrono::Utc;
 use logforge_core::ParserKind;
 use serde::{Deserialize, Serialize};
 
-/// Auto-detection result across a sample of lines.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct FormatGuess {
     pub parser: ParserKind,
@@ -14,7 +11,6 @@ pub struct FormatGuess {
     pub total_lines: usize,
 }
 
-/// Scores every built-in parser against a sample of non-empty lines and returns the highest-confidence match.
 pub fn detect_format(sample_lines: &[&str]) -> FormatGuess {
     let non_empty: Vec<&str> = sample_lines
         .iter()
@@ -33,7 +29,6 @@ pub fn detect_format(sample_lines: &[&str]) -> FormatGuess {
     }
 
     let ctx = ParseContext::new(Utc::now());
-    // Ordered from strictest structural framing to most permissive.
     let candidates = [
         (ParserKind::Cef, 1.00_f64),
         (ParserKind::Leef, 1.00_f64),

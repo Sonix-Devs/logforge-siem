@@ -1,5 +1,3 @@
-//! Log parsers, format auto-detection, timestamp normalization, secret redaction, and deduplication hashing.
-
 pub mod detect_format;
 pub mod enrich;
 pub mod parsers;

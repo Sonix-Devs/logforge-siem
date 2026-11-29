@@ -1,14 +1,3 @@
-//! Query language lexer, parser, AST evaluator, and parameterized SQL compiler.
-//!
-//! Supported syntax:
-//! - `field:value`, `field:"quoted phrase"`, `field:prefix*`, `field:*sub*`
-//! - Comparisons: `src_port>=1024`, `dst_port<1024`, `ts>=2026-01-01T00:00:00Z`, `ts>=-15m`
-//! - Ranges: `src_port:[1000 TO 2000]`
-//! - CIDR match on IP fields: `src_ip:10.0.0.0/8`, `dst_ip:192.168.1.0/24`
-//! - Field existence: `exists:user`, `NOT exists:dst_ip`
-//! - Boolean operators: `AND`, `OR`, `NOT`, parentheses `(...)`, implicit `AND`
-//! - Free-text terms and quoted phrases routed through SQLite FTS5 `MATCH` with bound parameters
-
 use chrono::{DateTime, Duration, NaiveDateTime, TimeZone, Utc};
 use chrono_tz::Tz;
 use ipnet::IpNet;
@@ -16,14 +5,12 @@ use logforge_core::{LogforgeError, NormalizedEvent, Result};
 use serde::{Deserialize, Serialize};
 use std::net::IpAddr;
 
-/// Bound parameter emitted by the SQL compiler. Only bound parameters carry user values.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum SqlParam {
     Text(String),
     Int(i64),
 }
 
-/// Compiled SQL predicate ready for `rusqlite` parameter binding.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CompiledQuery {
     pub where_sql: String,
@@ -31,7 +18,6 @@ pub struct CompiledQuery {
     pub uses_fts: bool,
 }
 
-/// Parsed query AST node.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Expr {
     MatchAll,
@@ -54,7 +40,6 @@ pub enum Expr {
     FreeText(String),
 }
 
-/// Field comparison operator.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CompareOp {
     Eq,
@@ -86,7 +71,6 @@ enum TokenKind {
     Phrase(String),
 }
 
-/// Tokenizes a query string while tracking byte offsets for syntax error reporting.
 fn tokenize(input: &str) -> Result<Vec<Token>> {
     let mut tokens = Vec::new();
     let bytes = input.as_bytes();
@@ -223,7 +207,6 @@ fn tokenize(input: &str) -> Result<Vec<Token>> {
                     {
                         break;
                     }
-                    // Keep colon inside ISO timestamps when it follows digits, e.g. 2026-05-01T12:00:00Z
                     buf.push(c);
                     i += c.len_utf8();
                     if i < input.len()
@@ -546,7 +529,6 @@ fn validate_field_name(field: &str, pos: usize) -> Result<()> {
     Ok(())
 }
 
-/// Parses a query string into an AST, reporting exact byte offsets on syntax errors.
 pub fn parse_query(input: &str) -> Result<Expr> {
     let tokens = tokenize(input)?;
     let mut parser = Parser {
@@ -557,7 +539,6 @@ pub fn parse_query(input: &str) -> Result<Expr> {
     parser.parse_query()
 }
 
-/// Parses relative (`-15m`, `-2h`, `-7d`, `-30s`) or explicit ISO/zone timestamps into UTC epoch seconds.
 pub fn parse_time_expr(
     raw: &str,
     now: DateTime<Utc>,
@@ -604,10 +585,6 @@ pub fn parse_time_expr(
     })
 }
 
-/// Compiles a query string into parameterized SQL against the `events e` alias.
-///
-/// Every user-supplied literal is pushed onto `params` and referenced only via `?`.
-/// Custom SQLite scalar `ip_in_cidr(column, ?)` evaluates IPv4/IPv6 CIDR predicates safely.
 pub fn compile_query(query: &str, now: DateTime<Utc>, default_tz: Tz) -> Result<CompiledQuery> {
     let ast = parse_query(query)?;
     let mut params = Vec::new();
@@ -843,7 +820,6 @@ fn wildcard_to_like(pattern: &str) -> String {
     out
 }
 
-/// Quotes user text as an FTS5 double-quoted literal so FTS5 operators cannot cause syntax traps.
 fn sanitize_fts5_phrase(term: &str) -> String {
     if let Some(prefix) = term.strip_suffix('*') {
         if !prefix.is_empty() && prefix.chars().all(|c| c.is_alphanumeric() || c == '_') {
@@ -854,7 +830,6 @@ fn sanitize_fts5_phrase(term: &str) -> String {
     format!("\"{escaped}\"")
 }
 
-/// Evaluates a parsed [`Expr`] in memory against a [`NormalizedEvent`] (used by streaming detection rules).
 pub fn matches_event(expr: &Expr, event: &NormalizedEvent, now: DateTime<Utc>) -> bool {
     match expr {
         Expr::MatchAll => true,
@@ -894,7 +869,6 @@ pub fn matches_event(expr: &Expr, event: &NormalizedEvent, now: DateTime<Utc>) -
     }
 }
 
-/// Extracts a string representation of any schema or `fields.<key>` attribute on an event.
 pub fn event_field_str(event: &NormalizedEvent, field: &str) -> Option<String> {
     match field {
         "host" => event.host.clone(),
@@ -977,7 +951,6 @@ fn cmp_ord<T: Ord>(a: T, b: T, op: CompareOp) -> bool {
     }
 }
 
-/// Checks whether an IPv4 or IPv6 literal belongs to a CIDR network.
 pub fn ip_matches_cidr(ip_text: &str, cidr_text: &str) -> bool {
     let (Ok(ip), Ok(net)) = (ip_text.parse::<IpAddr>(), cidr_text.parse::<IpNet>()) else {
         return false;
@@ -1014,7 +987,6 @@ fn wildcard_match(text: &str, pattern: &str) -> bool {
     true
 }
 
-/// Interactive autocomplete candidates for the search query bar.
 pub fn suggest_completions(partial: &str) -> Vec<String> {
     const FIELDS: &[&str] = &[
         "host:",

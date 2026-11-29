@@ -1,6 +1,3 @@
-//! Bounded intake queue with explicit backpressure policies, resume-offset file tailer with rotation handling,
-//! glob directory discovery, and opt-in loopback-only TCP/UDP/HTTP listeners.
-
 use chrono::{DateTime, Utc};
 use logforge_core::{validate_loopback_bind, DropPolicy, LogforgeError, Result};
 use std::collections::BTreeMap;
@@ -14,7 +11,6 @@ use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
-/// Raw log item placed on the bounded intake queue.
 #[derive(Debug, Clone)]
 pub struct RawIntakeItem {
     pub source_id: i64,
@@ -22,7 +18,6 @@ pub struct RawIntakeItem {
     pub file_mtime: Option<DateTime<Utc>>,
 }
 
-/// Sender handle enforcing either `BlockReader` or `DropNewest` with exact per-source drop counters.
 #[derive(Clone)]
 pub struct IntakeSender {
     tx: SyncSender<RawIntakeItem>,
@@ -31,13 +26,11 @@ pub struct IntakeSender {
     dropped_by_source: Arc<Mutex<BTreeMap<i64, u64>>>,
 }
 
-/// Receiver handle paired with [`IntakeSender`].
 pub struct IntakeReceiver {
     rx: Receiver<RawIntakeItem>,
     depth: Arc<AtomicUsize>,
 }
 
-/// Creates a bounded intake queue of fixed `capacity` and explicit `policy`.
 pub fn bounded_intake_queue(capacity: usize, policy: DropPolicy) -> (IntakeSender, IntakeReceiver) {
     let cap = capacity.max(1);
     let (tx, rx) = sync_channel(cap);
@@ -55,8 +48,6 @@ pub fn bounded_intake_queue(capacity: usize, policy: DropPolicy) -> (IntakeSende
 }
 
 impl IntakeSender {
-    /// Submits an item according to the configured backpressure policy.
-    /// Returns `Ok(true)` if queued, `Ok(false)` if dropped under `DropNewest`.
     pub fn submit(&self, item: RawIntakeItem) -> Result<bool> {
         let source_id = item.source_id;
         match self.policy {
@@ -124,7 +115,6 @@ impl IntakeReceiver {
     }
 }
 
-/// Result of reading incremental lines from a tailed or batch file with rotation detection.
 #[derive(Debug, Clone)]
 pub struct TailReadResult {
     pub lines: Vec<String>,
@@ -133,8 +123,6 @@ pub struct TailReadResult {
     pub file_mtime: Option<DateTime<Utc>>,
 }
 
-/// Reads unread complete lines starting at `saved_offset`.
-/// If the file shrunk (`len < saved_offset`), treats the file as rotated/truncated and restarts at offset 0.
 pub fn read_file_from_offset(path: &Path, saved_offset: u64) -> Result<TailReadResult> {
     let mut file = File::open(path).map_err(|e| LogforgeError::io(path, &e))?;
     let meta = file.metadata().map_err(|e| LogforgeError::io(path, &e))?;
@@ -163,7 +151,6 @@ pub fn read_file_from_offset(path: &Path, saved_offset: u64) -> Result<TailReadR
         if n == 0 {
             break;
         }
-        // Only advance saved offset past newline-terminated lines or EOF lines in batch files
         cursor += n as u64;
         let clean = buf.trim_end_matches(['\r', '\n']).to_string();
         if !clean.is_empty() {
@@ -179,7 +166,6 @@ pub fn read_file_from_offset(path: &Path, saved_offset: u64) -> Result<TailReadR
     })
 }
 
-/// Expands a directory and glob pattern (such as `*.log` or `**/*.jsonl`) into sorted file paths.
 pub fn expand_directory_glob(dir: &Path, pattern: &str) -> Result<Vec<PathBuf>> {
     let full_pattern = dir.join(pattern);
     let pat_str = full_pattern.to_string_lossy();
@@ -200,7 +186,6 @@ pub fn expand_directory_glob(dir: &Path, pattern: &str) -> Result<Vec<PathBuf>> 
     Ok(files)
 }
 
-/// Handle to stop a running loopback listener cleanly.
 pub struct LoopbackListenerHandle {
     local_addr: SocketAddr,
     stop: Arc<AtomicBool>,
@@ -220,7 +205,6 @@ impl LoopbackListenerHandle {
     }
 }
 
-/// Starts an opt-in loopback-only UDP syslog listener pushing datagrams to `sender`.
 pub fn start_udp_loopback_listener(
     source_id: i64,
     bind_addr: &str,
@@ -266,7 +250,6 @@ pub fn start_udp_loopback_listener(
     })
 }
 
-/// Starts an opt-in loopback-only TCP syslog listener pushing newline-delimited lines to `sender`.
 pub fn start_tcp_loopback_listener(
     source_id: i64,
     bind_addr: &str,
@@ -318,7 +301,6 @@ pub fn start_tcp_loopback_listener(
     })
 }
 
-/// Starts an opt-in loopback-only HTTP JSON lines listener (`POST /ingest`) pushing body lines to `sender`.
 pub fn start_http_jsonl_loopback_listener(
     source_id: i64,
     bind_addr: &str,
@@ -455,7 +437,6 @@ mod tests {
         let r2 = read_file_from_offset(tmp.path(), r1.new_offset).unwrap();
         assert_eq!(r2.lines, vec!["third"]);
 
-        // Simulate rotation by truncating file shorter than r2.new_offset
         let f = std::fs::File::create(tmp.path()).unwrap();
         drop(f);
         let mut f2 = std::fs::OpenOptions::new()

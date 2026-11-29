@@ -1,6 +1,3 @@
-//! End-to-end integration tests verifying all 12 Acceptance Criteria (Section 4)
-//! plus the cross-frontend CLI / TUI / GUI capability matrix test.
-
 use chrono::{Duration, TimeZone, Utc};
 use clap::Parser;
 use logforge_cli::{execute_cli, Cli, CLI_CAPABILITIES};
@@ -14,7 +11,6 @@ use std::io::Write;
 use std::sync::Arc;
 use std::time::Instant;
 
-// AC-1: Ingesting a 100,000-line synthetic file twice stores each event once and reports the duplicate count.
 #[test]
 fn ac01_ingest_100k_synthetic_file_twice_deduplicates_all() {
     let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
@@ -62,7 +58,6 @@ fn ac01_ingest_100k_synthetic_file_twice_deduplicates_all() {
     assert_eq!(ov.total_events, 100_000);
 }
 
-// AC-2: A malformed line is stored in malformed_events with a reason and never stops ingestion.
 #[test]
 fn ac02_malformed_line_stored_with_reason_without_stopping_ingestion() {
     let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
@@ -99,7 +94,6 @@ fn ac02_malformed_line_stored_with_reason_without_stopping_ingestion() {
     assert!(mal[0].reason.contains("invalid JSON"));
 }
 
-// AC-3: The same instant written in three timezone formats normalizes to one UTC value.
 #[test]
 fn ac03_three_timezone_formats_normalize_to_single_utc_instant() {
     let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 13, 0, 0).unwrap();
@@ -140,7 +134,6 @@ fn ac03_three_timezone_formats_normalize_to_single_utc_instant() {
     }
 }
 
-// AC-4: A redacted field is marked redacted in search results and the original value is not in the database.
 #[test]
 fn ac04_redacted_secret_is_marked_and_absent_everywhere_in_database_and_exports() {
     let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
@@ -178,7 +171,6 @@ fn ac04_redacted_secret_is_marked_and_absent_everywhere_in_database_and_exports(
     assert!(!csv_export.contains(secret));
 }
 
-// AC-5: A threshold rule fires exactly once for a burst and again only after the window passes.
 #[test]
 fn ac05_threshold_rule_fires_once_for_burst_and_again_after_window() {
     let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
@@ -207,7 +199,6 @@ fn ac05_threshold_rule_fires_once_for_burst_and_again_after_window() {
         .unwrap();
     assert_eq!(s1.alerts_raised, 1);
 
-    // Second burst after 600s (> 120s window and >= 300s suppression)
     let mut burst2 = tempfile::NamedTempFile::new().unwrap();
     for i in 0..5 {
         let ts = (t0 + Duration::seconds(600 + i * 5)).to_rfc3339();
@@ -219,7 +210,6 @@ fn ac05_threshold_rule_fires_once_for_burst_and_again_after_window() {
     }
     burst2.flush().unwrap();
 
-    // Close first alert so suppression check tests fresh firing cleanly
     let open = svc.list_alerts(None).unwrap();
     svc.close_alerts("test", &[open[0].id], "handled").unwrap();
 
@@ -235,13 +225,11 @@ fn ac05_threshold_rule_fires_once_for_burst_and_again_after_window() {
     assert_eq!(s2.alerts_raised, 1);
 }
 
-// AC-6: A sequence rule fires only when the steps occur in order within the window.
 #[test]
 fn ac06_sequence_rule_fires_only_in_order_within_window() {
     let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
     let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
 
-    // Reversed order (success before failure) must NOT trigger "SSH Failure Followed by Success"
     let mut wrong_order = tempfile::NamedTempFile::new().unwrap();
     writeln!(
         wrong_order,
@@ -265,7 +253,6 @@ fn ac06_sequence_rule_fires_only_in_order_within_window() {
     .unwrap();
     assert!(svc.list_alerts(None).unwrap().is_empty());
 
-    // Now supply success after the failure within 10 minutes -> sequence completes and fires
     let mut step2 = tempfile::NamedTempFile::new().unwrap();
     writeln!(
         step2,
@@ -287,7 +274,6 @@ fn ac06_sequence_rule_fires_only_in_order_within_window() {
     assert_eq!(alerts[0].rule_name, "SSH Failure Followed by Success");
 }
 
-// AC-7: With the queue full and the drop policy on, the drop counter equals the number of lines lost.
 #[test]
 fn ac07_full_queue_with_drop_policy_records_exact_lost_lines() {
     let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
@@ -330,7 +316,6 @@ fn ac07_full_queue_with_drop_policy_records_exact_lost_lines() {
     assert_eq!(svc.get_source(src.id).unwrap().dropped_count, 7);
 }
 
-// AC-8: audit verify fails after one audit row is edited by hand.
 #[test]
 fn ac08_audit_verify_fails_after_manual_row_tampering() {
     let dir = tempfile::tempdir().unwrap();
@@ -345,7 +330,6 @@ fn ac08_audit_verify_fails_after_manual_row_tampering() {
         assert_eq!(svc.verify_audit().unwrap(), 2);
     }
 
-    // Tamper directly with row 1 in SQLite outside the application
     {
         let raw_conn = rusqlite::Connection::open(&db_file).unwrap();
         raw_conn
@@ -361,7 +345,6 @@ fn ac08_audit_verify_fails_after_manual_row_tampering() {
     assert!(matches!(err, LogforgeError::AuditBroken { row_id: 1, .. }));
 }
 
-// AC-9: A restart in the middle of a correlation window does not lose the window.
 #[test]
 fn ac09_restart_mid_correlation_window_preserves_window() {
     let dir = tempfile::tempdir().unwrap();
@@ -381,7 +364,6 @@ fn ac09_restart_mid_correlation_window_preserves_window() {
         assert!(svc1.list_alerts(None).unwrap().is_empty());
     }
 
-    // Reopen fresh process/service instance from disk and complete sequence step 2
     let f2 = dir.path().join("part2.log");
     std::fs::write(
         &f2,
@@ -397,7 +379,6 @@ fn ac09_restart_mid_correlation_window_preserves_window() {
     assert_eq!(alerts[0].rule_name, "SSH Failure Followed by Success");
 }
 
-// AC-10: A search query with SQL metacharacters returns results or a parse error and never alters the database.
 #[test]
 fn ac10_search_with_sql_metacharacters_never_alters_database() {
     let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
@@ -421,7 +402,6 @@ fn ac10_search_with_sql_metacharacters_never_alters_database() {
     assert!(svc.verify_audit().is_ok());
 }
 
-// AC-11: A dry-run retention lists exactly the rows that the real run then deletes.
 #[test]
 fn ac11_dry_run_retention_lists_exact_rows_deleted_by_real_run() {
     let t0 = Utc.with_ymd_and_hms(2026, 6, 10, 12, 0, 0).unwrap();
@@ -466,7 +446,6 @@ fn ac11_dry_run_retention_lists_exact_rows_deleted_by_real_run() {
     assert_eq!(svc.overview().unwrap().total_events, 2);
 }
 
-// AC-12: A change made in the GUI service calls is visible through the CLI and the TUI within two seconds.
 #[test]
 fn ac12_gui_service_mutation_is_visible_in_cli_and_tui_under_two_seconds() {
     let dir = tempfile::tempdir().unwrap();
@@ -489,7 +468,6 @@ fn ac12_gui_service_mutation_is_visible_in_cli_and_tui_under_two_seconds() {
         )
         .unwrap();
 
-    // Observe through CLI execution against the same SQLite WAL database
     let cli = Cli::parse_from([
         "logforge",
         "--db",
@@ -505,7 +483,6 @@ fn ac12_gui_service_mutation_is_visible_in_cli_and_tui_under_two_seconds() {
     let cli_text = String::from_utf8(cli_out).unwrap();
     assert!(cli_text.contains("Cross-Frontend Incident Verification"));
 
-    // Observe through TUI screen rendering against a separate service handle on the same database
     let tui_service = LogforgeService::open(&db_path).unwrap();
     let mut tui = TuiApp::new(tui_service, true).unwrap();
     tui.selected_nav = NAV_ITEMS.iter().position(|n| n.id == "cases").unwrap();
@@ -519,7 +496,6 @@ fn ac12_gui_service_mutation_is_visible_in_cli_and_tui_under_two_seconds() {
     );
 }
 
-// Section 3 & 10: Capability matrix test across CLI, TUI, and GUI + case export strict DB fidelity.
 #[test]
 fn capability_matrix_and_case_export_integrity_across_cli_tui_and_gui() {
     let required_screens = [
@@ -552,7 +528,6 @@ fn capability_matrix_and_case_export_integrity_across_cli_tui_and_gui() {
     let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
     svc.load_demo_data("test").unwrap();
 
-    // Render every screen in TUI and GUI to prove real data wiring without panics
     let mut tui = TuiApp::new(svc.clone(), false).unwrap();
     for idx in 0..NAV_ITEMS.len() {
         tui.selected_nav = idx;
@@ -570,7 +545,6 @@ fn capability_matrix_and_case_export_integrity_across_cli_tui_and_gui() {
         }
     }
 
-    // Verify all 4 case export formats contain every timeline entry
     let cases = svc.list_cases().unwrap();
     assert!(!cases.is_empty());
     let case = &cases[0];

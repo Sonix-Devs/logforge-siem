@@ -1,10 +1,6 @@
-//! Custom chart primitives (line, bar, stacked bar, sorted horizontal bar, heatmap, ring for 3..=6 parts)
-//! with frame header, zero baseline for bars, hover crosshair tooltip, threshold lines, and CSV/PNG export.
-
 use crate::canvas::{Canvas, Rect};
 use crate::theme::{CategoricalPalette, Rgba, ThemeTokens};
 
-/// Named data series rendered inside a custom chart frame.
 #[derive(Debug, Clone)]
 pub struct ChartSeries {
     pub name: String,
@@ -13,7 +9,6 @@ pub struct ChartSeries {
     pub highlighted: bool,
 }
 
-/// Formats numbers compactly (`1.2K`, `3.4M`) so axis labels never overlap.
 pub fn format_compact_number(v: f64) -> String {
     let abs = v.abs();
     if abs >= 1_000_000.0 {
@@ -25,7 +20,6 @@ pub fn format_compact_number(v: f64) -> String {
     }
 }
 
-/// Exports chart series data to CSV text.
 pub fn export_chart_csv(labels: &[String], series: &[ChartSeries]) -> String {
     let mut out = String::from("bucket");
     for s in series {
@@ -79,7 +73,6 @@ fn draw_chart_frame(
     )
 }
 
-/// Renders a multi-series line chart with thin gridlines, optional threshold line, and hover crosshair tooltip.
 pub fn render_line_chart(
     canvas: &mut Canvas,
     bounds: Rect,
@@ -159,7 +152,6 @@ pub fn render_line_chart(
     }
 }
 
-/// Renders a zero-baseline vertical bar chart with non-overlapping labels.
 pub fn render_bar_chart(
     canvas: &mut Canvas,
     bounds: Rect,
@@ -207,7 +199,6 @@ pub fn render_bar_chart(
     }
 }
 
-/// Renders a segmented ring proportional display for 3..=6 parts.
 pub fn render_ring_chart(
     canvas: &mut Canvas,
     bounds: Rect,
@@ -229,7 +220,6 @@ pub fn render_ring_chart(
         return;
     }
 
-    // Proportional segmented ring bar + crisp tabular legend
     let ring_y = plot.y + 12;
     let mut cursor_x = plot.x;
     for (_, val, col) in parts.iter().take(6) {

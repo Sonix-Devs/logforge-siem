@@ -1,11 +1,8 @@
-//! Pattern-based secret and payment card redaction applied before events touch disk or FTS5.
-
 use logforge_core::{LogforgeError, ParsedEventDraft, Result};
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-/// Configurable redaction rule specification.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RedactPattern {
     pub name: String,
@@ -20,7 +17,6 @@ struct CompiledRule {
     re: Regex,
 }
 
-/// Redacts tokens, passwords, private keys, and Luhn-validated payment card numbers across raw lines and parsed fields.
 #[derive(Debug, Clone)]
 pub struct Redactor {
     rules: Vec<CompiledRule>,
@@ -82,7 +78,6 @@ impl Redactor {
         Ok(Self { rules })
     }
 
-    /// Redacts a standalone string and reports whether any replacement occurred.
     pub fn scrub_text(&self, input: &str) -> (String, bool) {
         let mut current = input.to_string();
         let mut changed = false;
@@ -114,7 +109,6 @@ impl Redactor {
         (current, changed)
     }
 
-    /// Scrubs `raw_line`, `message`, `user`, `process`, and every string inside `fields`, recording redacted field names.
     pub fn apply_to_draft(&self, draft: &mut ParsedEventDraft) {
         let mut touched = Vec::new();
 
@@ -176,7 +170,6 @@ impl Redactor {
     }
 }
 
-/// Validates a 13..=19 digit candidate using the ISO/IEC 7812 Luhn check.
 pub fn passes_luhn(candidate: &str) -> bool {
     let digits: Vec<u32> = candidate.chars().filter_map(|c| c.to_digit(10)).collect();
     if !(13..=19).contains(&digits.len()) {

@@ -1,13 +1,3 @@
-//! Signature collapsible navigation rail (`src/ui/src/nav_rail.rs`).
-//!
-//! Implements every detail of Section 6.3:
-//! - Expanded width `248 px`, collapsed width `64 px`, animated smoothly between states
-//! - Staggered label entry (`25 ms` stagger per item, sliding in horizontally + fading in) and staggered exit
-//! - Vertical sliding white raised tile (`#FFFFFF` in light, `#18223A` in dark) that glides between items and never jumps
-//! - Exact 14-item ordering across Workspace, Detection, Operations, and System sections
-//! - Open-alert and unread-notification counter badges visible in both expanded and collapsed modes
-//! - Automatic collapse on narrow windows and instant transitions when `reduced_motion` is active
-
 use crate::canvas::{Canvas, Rect};
 use crate::motion::{
     ease_in_cubic, ease_out_cubic, Tween, MOTION_STANDARD_MS, RAIL_LABEL_STAGGER_MS,
@@ -18,7 +8,6 @@ pub const RAIL_EXPANDED_WIDTH: f32 = 248.0;
 pub const RAIL_COLLAPSED_WIDTH: f32 = 64.0;
 pub const NARROW_WINDOW_THRESHOLD: u32 = 960;
 
-/// Logical rail section grouping.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NavSection {
     Workspace,
@@ -38,7 +27,6 @@ impl NavSection {
     }
 }
 
-/// Static definition of one navigation destination in exact Section 6.3 order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct NavItem {
     pub id: &'static str,
@@ -48,7 +36,6 @@ pub struct NavItem {
     pub section: NavSection,
 }
 
-/// Canonical 14 screens in Section 6.3 order.
 pub const NAV_ITEMS: [NavItem; 14] = [
     NavItem {
         id: "overview",
@@ -150,7 +137,6 @@ pub const NAV_ITEMS: [NavItem; 14] = [
     },
 ];
 
-/// Stateful animated controller for the signature collapsible navigation rail.
 #[derive(Debug, Clone)]
 pub struct NavRailState {
     pub expanded: bool,
@@ -200,7 +186,6 @@ impl NavRailState {
         NAV_ITEMS[self.selected_index]
     }
 
-    /// Toggles between expanded (248 px) and collapsed (64 px), restarting the staggered label sequence.
     pub fn toggle(&mut self, reduced_motion: bool) {
         self.expanded = !self.expanded;
         let next_w = if self.expanded {
@@ -215,7 +200,6 @@ impl NavRailState {
         self.stagger_elapsed_ms = if reduced_motion { 1000.0 } else { 0.0 };
     }
 
-    /// Selects a page by index; slides the white tile smoothly from the old item's current position to the new item.
     pub fn select_index(&mut self, index: usize, reduced_motion: bool) {
         let bounded = index.min(NAV_ITEMS.len() - 1);
         if bounded == self.selected_index {
@@ -237,7 +221,6 @@ impl NavRailState {
         }
     }
 
-    /// Advances width, sliding tile, label stagger, and page content crossfade/slide animations.
     pub fn tick(&mut self, dt_ms: f32, reduced_motion: bool) {
         self.width_tween.tick(dt_ms, reduced_motion);
         self.tile_y_tween.tick(dt_ms, reduced_motion);
@@ -259,7 +242,6 @@ impl NavRailState {
         self.tile_y_tween.value(reduced_motion)
     }
 
-    /// Computes `(opacity 0..=1, x_slide_offset_px)` for item `idx` according to the 25 ms per-item stagger.
     pub fn label_stagger_state(&self, idx: usize, reduced_motion: bool) -> (f32, i32) {
         if reduced_motion {
             return if self.expanded { (1.0, 0) } else { (0.0, -8) };
@@ -278,7 +260,6 @@ impl NavRailState {
         }
     }
 
-    /// Content card upward slide offset (`0..=8 px`) during page transitions.
     pub fn content_slide_offset_y(&self, reduced_motion: bool) -> i32 {
         if reduced_motion || self.page_transition_ms >= MOTION_STANDARD_MS {
             return 0;
@@ -311,7 +292,6 @@ impl NavRailState {
         }
     }
 
-    /// Renders the complete navigation rail onto `canvas` using custom primitives only.
     pub fn render(
         &self,
         canvas: &mut Canvas,
@@ -323,7 +303,6 @@ impl NavRailState {
         canvas.fill_rect(Rect::new(0, 0, rail_w, height), theme.rail_sunken);
         canvas.fill_rect(Rect::new(rail_w - 1, 0, 1, height), theme.border);
 
-        // Product mark tile + title
         let mark_rect = Rect::new(12, 12, 36, 36);
         canvas.fill_rounded_rect(mark_rect, 8, theme.brand);
         canvas.draw_text(20, 26, "LF", theme.text_on_brand, 1);
@@ -331,7 +310,6 @@ impl NavRailState {
             canvas.draw_text(58, 24, "LogForge-SIEM", theme.text_on_base, 1);
         }
 
-        // Collapse / Expand row
         let toggle_rect = Rect::new(12, 54, rail_w - 24, 26);
         canvas.stroke_rounded_rect(toggle_rect, 6, theme.border);
         canvas.draw_text(20, 63, "[||]", theme.text_on_base, 1);
@@ -340,11 +318,9 @@ impl NavRailState {
             canvas.draw_text(58, 63, toggle_txt, theme.text_on_base, 1);
         }
 
-        // Sliding white raised tile for selected item
         let tile_y = self.current_tile_y(reduced_motion).round() as i32;
         let tile_rect = Rect::new(8, tile_y, rail_w - 16, 32);
         if !theme.is_dark {
-            // Soft subtle shadow under the raised white tile
             canvas.fill_rounded_rect(
                 Rect::new(tile_rect.x, tile_rect.y + 2, tile_rect.w, tile_rect.h),
                 8,
@@ -409,7 +385,6 @@ impl NavRailState {
             }
         }
 
-        // Collapsed-mode tooltip on hover or keyboard focus
         if !self.expanded {
             if let Some(tip_idx) = self.hovered_index.or(self.focused_index) {
                 let item = NAV_ITEMS[tip_idx.min(NAV_ITEMS.len() - 1)];
@@ -434,7 +409,6 @@ mod tests {
         let mut rail = NavRailState::new(true, "overview", 1280);
         assert_eq!(rail.current_width_px(false), 248);
 
-        // Selecting Alerts (index 6) smoothly animates the white tile rather than jumping
         let start_y = rail.current_tile_y(false);
         rail.select_by_id("alerts", false);
         let mid_t0 = rail.current_tile_y(false);
@@ -445,7 +419,6 @@ mod tests {
         rail.tick(200.0, false);
         assert!((rail.current_tile_y(false) - NavRailState::item_slot_y(6, true)).abs() < 0.5);
 
-        // Collapse then re-open: verify 25ms stagger order across items
         rail.toggle(false);
         rail.tick(240.0, false);
         assert_eq!(rail.current_width_px(false), 64);
@@ -459,12 +432,10 @@ mod tests {
             "earlier rail labels must appear ahead of later items during 25ms stagger"
         );
 
-        // Narrow window starts collapsed automatically
         let narrow = NavRailState::new(true, "overview", 800);
         assert!(!narrow.expanded);
         assert_eq!(narrow.current_width_px(false), 64);
 
-        // Reduced motion switches width and tile instantaneously
         let mut rm = NavRailState::new(true, "overview", 1280);
         rm.toggle(true);
         assert_eq!(rm.current_width_px(true), 64);

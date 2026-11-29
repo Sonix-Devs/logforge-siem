@@ -1,10 +1,3 @@
-//! From-scratch LogForge-SIEM design system (`src/ui`).
-//!
-//! Provides WCAG 2.2 AA colour tokens, 4 px spacing grid, tabular-numeral bitmap typography,
-//! cubic-bezier motion curves with reduced-motion support, collapsible navigation rail state
-//! with staggered label entry and smooth sliding active tile, custom charts, tables, controls,
-//! and a software RGBA/0RGB pixel canvas independent of any stock widget toolkit.
-
 pub mod canvas;
 pub mod charts;
 pub mod motion;

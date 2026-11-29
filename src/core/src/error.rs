@@ -1,12 +1,8 @@
-//! Error types carrying user-actionable remediation messages.
-
 use std::path::PathBuf;
 use thiserror::Error;
 
-/// Result alias using [`LogforgeError`].
 pub type Result<T> = std::result::Result<T, LogforgeError>;
 
-/// Structured application error with context and remediation advice.
 #[derive(Debug, Error)]
 pub enum LogforgeError {
     #[error("storage error: {context}")]
@@ -50,7 +46,6 @@ pub enum LogforgeError {
 }
 
 impl LogforgeError {
-    /// Human-readable guidance explaining how to resolve this error.
     pub fn fix_hint(&self) -> &str {
         match self {
             Self::Storage { fix, .. }
@@ -73,7 +68,6 @@ impl LogforgeError {
         }
     }
 
-    /// Exit code suitable for scriptable CLI usage.
     pub fn exit_code(&self) -> i32 {
         match self {
             Self::Validation { .. } | Self::QuerySyntax { .. } | Self::LoopbackOnly { .. } => 2,

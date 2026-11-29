@@ -1,5 +1,3 @@
-//! Fuzz-corpus and randomized hostile-input harness covering all seven log parsers.
-
 use chrono::Utc;
 use logforge_core::ParserKind;
 use logforge_parse::{parse_and_normalize, ParseContext};

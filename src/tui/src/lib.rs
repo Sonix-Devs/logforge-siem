@@ -1,9 +1,3 @@
-//! Full-screen keyboard-first Terminal UI (`src/tui`).
-//!
-//! Uses `crossterm` solely for raw terminal input/output and cell positioning; every layout,
-//! collapsible navigation rail, table, bar chart, command palette, ANSI/16-colour/`NO_COLOR`/monochrome
-//! theme mapper, and screen state is built directly in LogForge-SIEM over `logforge-service`.
-
 use crossterm::{
     cursor::{Hide, MoveTo, Show},
     event::{self, Event as TermEvent, KeyCode, KeyModifiers},
@@ -23,7 +17,6 @@ use logforge_ui::{ThemeTokens, NAV_ITEMS};
 use std::io::{stdout, Write};
 use std::time::Duration;
 
-/// Capability list supported by the Terminal UI (verified in the capability matrix test).
 pub const TUI_CAPABILITIES: &[&str] = &[
     "overview",
     "search",
@@ -42,7 +35,6 @@ pub const TUI_CAPABILITIES: &[&str] = &[
     "command_palette",
 ];
 
-/// Terminal colour rendering mode (`NO_COLOR`, monochrome, 16-colour ANSI, or RGB truecolour).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TerminalColorMode {
     TrueColor,
@@ -66,7 +58,6 @@ impl TerminalColorMode {
     }
 }
 
-/// Cell in our custom terminal screen buffer.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TermCell {
     pub ch: char,
@@ -84,7 +75,6 @@ impl Default for TermCell {
     }
 }
 
-/// Headless-testable full-screen Terminal UI state machine.
 pub struct TuiApp {
     pub service: LogforgeService,
     pub rail_expanded: bool,
@@ -209,7 +199,6 @@ impl TuiApp {
         }
     }
 
-    /// Renders the full-screen TUI frame into plain lines (suitable both for headless snapshot assertions and terminal output).
     pub fn render_lines(&self, cols: u16, rows: u16) -> Vec<String> {
         let width = cols.max(60) as usize;
         let height = rows.max(20) as usize;
@@ -504,7 +493,6 @@ impl TuiApp {
     }
 }
 
-/// Runs the interactive full-screen Terminal UI loop.
 pub fn run_tui(service: LogforgeService, monochrome: bool) -> Result<()> {
     let mut app = TuiApp::new(service, monochrome)?;
     let cfg = app.service.get_config()?;

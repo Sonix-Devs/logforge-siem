@@ -1,13 +1,7 @@
-//! Custom from-scratch widget library (`src/ui/src/widgets.rs`):
-//! stat tiles, buttons, text inputs, switches, checkboxes, tabs, status/severity chips (always icon + text),
-//! virtual-scrolling sortable/resizable/pinnable data tables with data bars and category colour markers,
-//! command palette (`Ctrl+K`), toast banners, and modal confirmation dialogs.
-
 use crate::canvas::{Canvas, Rect};
 use crate::theme::{Rgba, SeverityPalette, ThemeTokens};
 use logforge_core::Severity;
 
-/// Lifecycle state of any screen surface (Section 6.4).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ScreenLoadState {
     Loading,
@@ -16,7 +10,6 @@ pub enum ScreenLoadState {
     Ready,
 }
 
-/// Interactive button visual state.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ControlState {
     Normal,
@@ -26,7 +19,6 @@ pub enum ControlState {
     Disabled,
 }
 
-/// Draws a rounded stat tile card with a label, large tabular figure, and context subtitle.
 pub fn draw_stat_tile(
     canvas: &mut Canvas,
     rect: Rect,
@@ -54,7 +46,6 @@ pub fn draw_stat_tile(
     canvas.draw_text(rect.x + 16, rect.y + 56, context, theme.text_on_surface, 1);
 }
 
-/// Draws a primary (brand) or secondary (surface) button with visible keyboard focus ring.
 pub fn draw_button(
     canvas: &mut Canvas,
     rect: Rect,
@@ -83,7 +74,6 @@ pub fn draw_button(
     canvas.draw_text(tx, ty, label, fg, 1);
 }
 
-/// Draws a labeled text input box with placeholder/value and focus indicator.
 pub fn draw_text_input(
     canvas: &mut Canvas,
     rect: Rect,
@@ -110,7 +100,6 @@ pub fn draw_text_input(
     );
 }
 
-/// Draws an accessible boolean switch with explicit ON/OFF label (never colour alone).
 pub fn draw_switch(
     canvas: &mut Canvas,
     x: i32,
@@ -144,7 +133,6 @@ pub fn draw_switch(
     );
 }
 
-/// Draws a severity chip always pairing fixed severity colour marker + icon glyph + text label.
 pub fn draw_severity_chip(
     canvas: &mut Canvas,
     x: i32,
@@ -163,7 +151,6 @@ pub fn draw_severity_chip(
     w
 }
 
-/// Column definition for [`DataTableState`].
 #[derive(Debug, Clone)]
 pub struct TableColumn {
     pub key: String,
@@ -174,7 +161,6 @@ pub struct TableColumn {
     pub numeric_max: Option<f64>,
 }
 
-/// Full-featured table state supporting sorting, resizing, reordering, pinning, multi-select, and virtual scrolling.
 #[derive(Debug, Clone)]
 pub struct DataTableState {
     pub columns: Vec<TableColumn>,
@@ -224,7 +210,6 @@ impl DataTableState {
         }
     }
 
-    /// Renders sticky header, virtual-scrolled visible rows, category markers, numeric data bars, and empty state.
     pub fn render(
         &self,
         canvas: &mut Canvas,
@@ -237,7 +222,6 @@ impl DataTableState {
         canvas.fill_rounded_rect(bounds, theme.radius_px, theme.surface);
         canvas.stroke_rounded_rect(bounds, theme.radius_px, theme.border);
 
-        // Sticky brand-colored table header (part of the 30% brand allocation)
         let hdr = Rect::new(bounds.x, bounds.y, bounds.w, 28);
         canvas.fill_rect(hdr, theme.brand);
 
@@ -332,7 +316,6 @@ impl DataTableState {
     }
 }
 
-/// Renders skeleton loading placeholders matching the shape of stat tiles and a table.
 pub fn draw_screen_state_overlay(
     canvas: &mut Canvas,
     bounds: Rect,
@@ -408,7 +391,6 @@ pub fn draw_screen_state_overlay(
     }
 }
 
-/// Renders the `Ctrl+K` command palette modal reaching every screen and action.
 pub fn draw_command_palette(
     canvas: &mut Canvas,
     window_w: i32,

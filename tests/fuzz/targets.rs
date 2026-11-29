@@ -1,6 +1,3 @@
-// cargo-fuzz / libFuzzer entrypoints per parser format (Section 3 & 8).
-// Execute with `cargo fuzz run <target>` or run deterministic corpus tests via `cargo test --test fuzz_parsers`.
-
 use chrono::Utc;
 use logforge_core::ParserKind;
 use logforge_parse::{parse_and_normalize, ParseContext};

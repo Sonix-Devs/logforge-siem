@@ -1,11 +1,7 @@
-//! Timestamp normalization across RFC 3339, numeric offsets, named IANA zones, syslog missing years,
-//! Apache/Nginx CLF timestamps, DST gaps and overlaps, and per-source clock skew calculation.
-
 use chrono::{DateTime, Datelike, LocalResult, NaiveDate, NaiveDateTime, NaiveTime, TimeZone, Utc};
 use chrono_tz::Tz;
 use logforge_core::{LogforgeError, Result};
 
-/// Normalized UTC timestamp with original input text and observed clock skew relative to `reference_now`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NormalizedTimestamp {
     pub utc: DateTime<Utc>,
@@ -13,14 +9,6 @@ pub struct NormalizedTimestamp {
     pub clock_skew_seconds: i64,
 }
 
-/// Normalizes an input timestamp string into UTC.
-///
-/// - Handles explicit numeric offsets (`+02:00`, `-0500`, `Z`)
-/// - Handles named IANA timezone Suffixes (`2026-03-29 03:30:00 Europe/Athens`) or source fallback zone
-/// - Resolves missing years in RFC 3164 syslog (`Oct 11 22:14:15`) against `file_mtime` (or `reference_now`),
-///   rolling back one year if a December log is read in January
-/// - Resolves DST spring-forward gaps by advancing into the post-transition offset without failing,
-///   and resolves autumn overlaps deterministically to the earliest valid occurrence
 pub fn normalize_timestamp(
     raw: &str,
     source_tz: Tz,
@@ -105,7 +93,6 @@ fn try_parse_epoch(s: &str) -> Option<DateTime<Utc>> {
 }
 
 fn try_parse_syslog_no_year(s: &str, tz: Tz, anchor_utc: DateTime<Utc>) -> Option<DateTime<Utc>> {
-    // Example: "Oct 11 22:14:15" or "Oct  2 04:05:06"
     let parts: Vec<&str> = s.split_whitespace().collect();
     if parts.len() != 3 {
         return None;
@@ -153,13 +140,11 @@ fn try_parse_local_naive(s: &str, tz: Tz) -> Option<DateTime<Utc>> {
     None
 }
 
-/// Resolves local wall-clock time across unambiguous, ambiguous (DST fall-back overlap), and non-existent (DST spring-forward gap) instants.
 fn resolve_local_datetime(tz: Tz, naive: NaiveDateTime) -> DateTime<Utc> {
     match tz.from_local_datetime(&naive) {
         LocalResult::Single(dt) => dt.with_timezone(&Utc),
         LocalResult::Ambiguous(earliest, _latest) => earliest.with_timezone(&Utc),
         LocalResult::None => {
-            // Spring-forward DST gap: step forward minute by minute up to 3 hours to land on the valid post-transition instant.
             for mins in 1..=180 {
                 let shifted = naive + chrono::Duration::minutes(mins);
                 match tz.from_local_datetime(&shifted) {
@@ -203,12 +188,10 @@ mod tests {
         let ref_now = Utc.with_ymd_and_hms(2026, 1, 2, 0, 10, 0).unwrap();
         let mtime = Utc.with_ymd_and_hms(2026, 1, 1, 0, 5, 0).unwrap();
 
-        // Missing year in December log read on Jan 1 rolls back to 2025
         let dec =
             normalize_timestamp("Dec 31 23:58:00", chrono_tz::UTC, Some(mtime), ref_now).unwrap();
         assert_eq!(dec.utc.year(), 2025);
 
-        // DST spring-forward gap in Europe/Athens (2026-03-29 03:30 does not exist; clocks jump 03:00 -> 04:00)
         let gap = normalize_timestamp(
             "2026-03-29 03:30:00",
             chrono_tz::Europe::Athens,
@@ -218,7 +201,6 @@ mod tests {
         .unwrap();
         assert_eq!(gap.utc, Utc.with_ymd_and_hms(2026, 3, 29, 1, 0, 0).unwrap());
 
-        // DST fall-back overlap in Europe/Athens (2026-10-25 03:30 occurs twice: EEST +03 then EET +02)
         let overlap = normalize_timestamp(
             "2026-10-25 03:30:00",
             chrono_tz::Europe::Athens,
@@ -231,7 +213,6 @@ mod tests {
             Utc.with_ymd_and_hms(2026, 10, 25, 0, 30, 0).unwrap()
         );
 
-        // Clock skew calculation
         let skewed =
             normalize_timestamp("2026-01-02T01:10:00Z", chrono_tz::UTC, None, ref_now).unwrap();
         assert_eq!(skewed.clock_skew_seconds, 3600);

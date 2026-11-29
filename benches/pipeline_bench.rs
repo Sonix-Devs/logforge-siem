@@ -1,8 +1,3 @@
-//! Criterion & throughput benchmark suite measuring:
-//! 1. Batch parsing/normalization + SQLite ingestion throughput (scaled toward 1,000,000 lines)
-//! 2. Parameterized SQL + FTS5 search latency over stored events
-//! 3. Per-event correlation rule evaluation latency across the starter rule pack
-
 use chrono::{TimeZone, Utc};
 use criterion::{criterion_group, criterion_main, Criterion};
 use logforge_core::*;

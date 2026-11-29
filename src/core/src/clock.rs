@@ -1,14 +1,10 @@
-//! Deterministic and system clock implementations.
-
 use chrono::{DateTime, Duration, Utc};
 use std::sync::{Arc, Mutex};
 
-/// Clock trait allowing deterministic testing of correlation windows and retention policies.
 pub trait Clock: Send + Sync {
     fn now(&self) -> DateTime<Utc>;
 }
 
-/// Production clock backed by `Utc::now()`.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct SystemClock;
 
@@ -18,7 +14,6 @@ impl Clock for SystemClock {
     }
 }
 
-/// Controllable clock for tests.
 #[derive(Debug, Clone)]
 pub struct FixedClock {
     current: Arc<Mutex<DateTime<Utc>>>,

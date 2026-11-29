@@ -1,12 +1,9 @@
-//! Detection engine, persisted correlation state machines, rule packs, dry-run rule tester, and ATT&CK coverage.
-
 use chrono::{DateTime, Utc};
 use logforge_core::{DetectionRule, LogforgeError, NormalizedEvent, Result, RuleKind, Severity};
 use logforge_query::{event_field_str, matches_event, parse_query, Expr};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// Candidate alert emitted when a detection rule fires.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FiredDetection {
     pub rule_id: i64,
@@ -19,20 +16,13 @@ pub struct FiredDetection {
     pub reason: String,
 }
 
-/// Persisted correlation window state serialized into `rule_state.state_json` so restarts never lose open windows.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct PersistedRuleState {
-    /// group_key -> Vec<(event_ts_epoch, event_id)>
     pub buckets: BTreeMap<String, Vec<(i64, i64)>>,
-    /// group_key -> (next_step_idx, started_epoch, matched_event_ids)
     pub sequences: BTreeMap<String, (usize, i64, Vec<i64>)>,
-    /// scope_key -> seen values for FirstSeen
     pub seen_values: BTreeMap<String, BTreeSet<String>>,
-    /// group_key -> Vec<(event_ts_epoch, event_id, distinct_val)>
     pub distinct_windows: BTreeMap<String, Vec<(i64, i64, String)>>,
-    /// group_key -> last_seen_epoch for Absence rules
     pub last_seen_by_key: BTreeMap<String, i64>,
-    /// group_key -> last_fired_epoch (tracks per-window firing cooldown)
     pub last_fired_epoch: BTreeMap<String, i64>,
 }
 
@@ -43,7 +33,6 @@ struct CompiledDetection {
     state: PersistedRuleState,
 }
 
-/// Stateful correlation engine across all six rule types.
 pub struct CorrelationEngine {
     rules: BTreeMap<i64, CompiledDetection>,
 }
@@ -61,7 +50,6 @@ impl CorrelationEngine {
         }
     }
 
-    /// Loads enabled rules and restores any persisted `rule_state` JSON snapshots.
     pub fn load_rules(
         &mut self,
         rules: &[DetectionRule],
@@ -79,7 +67,6 @@ impl CorrelationEngine {
         Ok(())
     }
 
-    /// Exports current in-memory correlation windows as JSON per `rule_id` for database persistence.
     pub fn export_states(&self) -> BTreeMap<i64, String> {
         let mut out = BTreeMap::new();
         for (id, comp) in &self.rules {
@@ -90,7 +77,6 @@ impl CorrelationEngine {
         out
     }
 
-    /// Evaluates a newly ingested event against every active rule in chronological order.
     pub fn evaluate_event(&mut self, event: &NormalizedEvent) -> Vec<FiredDetection> {
         let mut fired = Vec::new();
         for comp in self.rules.values_mut() {
@@ -101,7 +87,6 @@ impl CorrelationEngine {
         fired
     }
 
-    /// Checks absence rules at clock instant `now` to detect sources or hosts that went quiet.
     pub fn check_absences(&mut self, now: DateTime<Utc>) -> Vec<FiredDetection> {
         let mut out = Vec::new();
         let now_epoch = now.timestamp();
@@ -260,7 +245,6 @@ fn evaluate_single(
             let key = event_field_str(event, group_key)?;
             let win = (*window_seconds).max(1);
 
-            // Expire stale partial sequence if window elapsed
             if let Some((_, started, _)) = comp.state.sequences.get(&key) {
                 if ev_epoch - *started > win {
                     comp.state.sequences.remove(&key);
@@ -305,7 +289,6 @@ fn evaluate_single(
                 }
             } else if current_step > 0 && matches_event(&comp.step_exprs[0], event, event.event_ts)
             {
-                // Restart sequence window from fresh step 0 match
                 comp.state
                     .sequences
                     .insert(key, (1, ev_epoch, vec![event.id]));
@@ -460,7 +443,6 @@ fn evaluate_single(
     }
 }
 
-/// Runs a side-effect-free dry run of `rule` over an ordered slice of events and returns all hypothetical firings.
 pub fn dry_run_rule(
     rule: &DetectionRule,
     events: &[NormalizedEvent],
@@ -480,7 +462,6 @@ pub fn dry_run_rule(
     Ok(out)
 }
 
-/// Portable rule pack file format with validation and pre-import diff calculation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RulePack {
     pub pack_name: String,
@@ -488,7 +469,6 @@ pub struct RulePack {
     pub rules: Vec<DetectionRule>,
 }
 
-/// Diff summary computed before importing a [`RulePack`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RulePackDiff {
     pub added: Vec<String>,
@@ -539,8 +519,6 @@ impl RulePack {
     }
 }
 
-/// Bundled starter detection pack covering SSH brute force, SSH compromise sequence, Windows JSON logon failures,
-/// web path traversal / scanning, firewall deny bursts, privilege escalation, and lateral movement across hosts.
 pub fn starter_rule_pack(now: DateTime<Utc>) -> RulePack {
     RulePack {
         pack_name: "logforge-starter-pack".to_string(),
@@ -721,7 +699,6 @@ pub fn starter_rule_pack(now: DateTime<Utc>) -> RulePack {
     }
 }
 
-/// Computes MITRE ATT&CK technique coverage across enabled detection rules.
 pub fn compute_attack_coverage(rules: &[DetectionRule]) -> Vec<(String, Vec<String>)> {
     let mut map: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for rule in rules.iter().filter(|r| r.enabled) {
@@ -811,7 +788,6 @@ mod tests {
         }
         assert_eq!(firings, 1, "must fire exactly once during burst");
 
-        // Advance past the 120s window and send 5 fresh events
         let after = t0 + Duration::seconds(200);
         let mut second_firings = 0;
         for i in 0..5 {
@@ -858,12 +834,10 @@ mod tests {
             .load_rules(std::slice::from_ref(&rule), &BTreeMap::new())
             .unwrap();
 
-        // Out-of-order success first must not fire
         assert!(engine1
             .evaluate_event(&sample_event(1, t0, "203.0.113.7", "ssh_login", "success"))
             .is_empty());
 
-        // Step 1 (failure) arrives prior to restart
         assert!(engine1
             .evaluate_event(&sample_event(
                 2,
@@ -877,7 +851,6 @@ mod tests {
         let snapshot = engine1.export_states();
         drop(engine1);
 
-        // Simulated restart restores state snapshot
         let mut engine2 = CorrelationEngine::new();
         engine2.load_rules(&[rule], &snapshot).unwrap();
 

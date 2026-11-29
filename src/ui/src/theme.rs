@@ -1,9 +1,6 @@
-//! Colour tokens, palettes, data colours, OKLCH stepping, and WCAG 2.2 AA contrast verification.
-
 use logforge_core::{Severity, ThemeChoice};
 use serde::{Deserialize, Serialize};
 
-/// 8-bit sRGB colour with alpha.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Rgba {
     pub r: u8,
@@ -40,7 +37,6 @@ impl Rgba {
         ((self.r as u32) << 16) | ((self.g as u32) << 8) | (self.b as u32)
     }
 
-    /// Relative luminance per WCAG 2.2 formula.
     pub fn relative_luminance(self) -> f64 {
         let chan = |v: u8| -> f64 {
             let s = f64::from(v) / 255.0;
@@ -54,7 +50,6 @@ impl Rgba {
     }
 }
 
-/// WCAG 2.2 contrast ratio (`1.0..=21.0`) between two opaque sRGB colours.
 pub fn contrast_ratio(a: Rgba, b: Rgba) -> f64 {
     let l1 = a.relative_luminance();
     let l2 = b.relative_luminance();
@@ -62,7 +57,6 @@ pub fn contrast_ratio(a: Rgba, b: Rgba) -> f64 {
     (lighter + 0.05) / (darker + 0.05)
 }
 
-/// Spacing scale strictly aligned to the 4 px grid.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SpacingScale;
 
@@ -76,7 +70,6 @@ impl SpacingScale {
     pub const PX_32: i32 = 32;
 }
 
-/// Complete design-system theme tokens adhering to Section 7 (60-30-10 rule, near-black or white text only).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ThemeTokens {
     pub name: &'static str,
@@ -100,7 +93,6 @@ impl ThemeTokens {
     pub const NEAR_BLACK: Rgba = Rgba::rgb(0x0B, 0x0F, 0x14);
     pub const PURE_WHITE: Rgba = Rgba::rgb(0xFF, 0xFF, 0xFF);
 
-    /// Default Light Brand theme (`#1E3A8A` ink blue, `#E0A526` gold highlight).
     pub fn brand_light() -> Self {
         Self {
             name: "Light",
@@ -110,7 +102,6 @@ impl ThemeTokens {
             surface: Self::PURE_WHITE,
             raised: Self::PURE_WHITE,
             border: Rgba::rgb(0xE0, 0xE3, 0xEF),
-            // Interactive component border meets >= 3.0:1 against white surface and base
             component_border: Rgba::rgb(0x6B, 0x74, 0x8B),
             text_on_base: Self::NEAR_BLACK,
             text_on_surface: Self::NEAR_BLACK,
@@ -122,7 +113,6 @@ impl ThemeTokens {
         }
     }
 
-    /// Default Dark Brand theme (`#3A5BC0` adjusted to `#3352B8` for >= 4.5:1 with `#FFFFFF` text and >= 3:1 against `#121A2B`).
     pub fn brand_dark() -> Self {
         Self {
             name: "Dark",
@@ -132,7 +122,6 @@ impl ThemeTokens {
             surface: Rgba::rgb(0x12, 0x1A, 0x2B),
             raised: Rgba::rgb(0x18, 0x22, 0x3A),
             border: Rgba::rgb(0x25, 0x30, 0x4A),
-            // Interactive component border meets >= 3.0:1 against dark surface
             component_border: Rgba::rgb(0x6F, 0x7E, 0xA3),
             text_on_base: Self::PURE_WHITE,
             text_on_surface: Self::PURE_WHITE,
@@ -144,7 +133,6 @@ impl ThemeTokens {
         }
     }
 
-    /// High-contrast WCAG AAA+ theme.
     pub fn high_contrast() -> Self {
         Self {
             name: "High Contrast",
@@ -165,7 +153,6 @@ impl ThemeTokens {
         }
     }
 
-    /// Alternate named palettes required by Section 7 (severity colours remain invariant).
     pub fn named_palette(preset: &str, dark: bool) -> Self {
         let mut base = if dark {
             Self::brand_dark()
@@ -209,7 +196,6 @@ impl ThemeTokens {
             _ => {}
         }
         if dark && contrast_ratio(base.brand, base.surface) < 3.0 {
-            // Lift dark-mode brand slightly while keeping >= 4.5:1 against white text
             base.brand = Rgba::rgb(0x2F, 0x68, 0x89);
         }
         base
@@ -224,7 +210,6 @@ impl ThemeTokens {
     }
 }
 
-/// Eight ordered categorical data colours + "Other" slate from Section 7.
 pub struct CategoricalPalette;
 
 impl CategoricalPalette {
@@ -264,7 +249,6 @@ impl CategoricalPalette {
     }
 }
 
-/// Fixed-meaning severity palette invariant across themes (always paired with icon + text label).
 pub struct SeverityPalette;
 
 impl SeverityPalette {
@@ -289,7 +273,6 @@ impl SeverityPalette {
     }
 }
 
-/// Seven-step sequential magnitude ramp from tinted base to brand colour.
 pub fn sequential_ramp(theme: &ThemeTokens) -> [Rgba; 7] {
     let mut steps = [theme.base; 7];
     for (i, slot) in steps.iter_mut().enumerate() {
@@ -331,7 +314,6 @@ mod tests {
         }
 
         for t in &themes {
-            // Text must be strictly near-black #0B0F14 or pure white #FFFFFF
             for txt in [
                 t.text_on_base,
                 t.text_on_surface,

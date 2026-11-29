@@ -1,13 +1,7 @@
-//! Seeded deterministic synthetic data generator for `logforge demo load`.
-//! Populates realistic hosts, users, sources, brute-force attacks, lateral movement sequences,
-//! web path traversal/scanning bursts, firewall denies, background noise, alerts, and an active case.
-//! Every synthetic record carries `is_demo = true` so `logforge demo clear` removes it cleanly.
-
 use chrono::{DateTime, Duration, Utc};
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 
-/// Seeded synthetic batch per demo source.
 pub struct DemoSourceBatch {
     pub name: &'static str,
     pub location: &'static str,
@@ -15,12 +9,10 @@ pub struct DemoSourceBatch {
     pub lines: Vec<String>,
 }
 
-/// Generates deterministic, seeded synthetic log lines across multiple hosts, users, and attack scenarios.
 pub fn generate_demo_batches(now: DateTime<Utc>, seed: u64) -> Vec<DemoSourceBatch> {
     let mut rng = ChaCha8Rng::seed_from_u64(seed);
     let base = now - Duration::minutes(45);
 
-    // 1. Linux SSH syslog (RFC 5424): background logins + brute-force + compromise sequence + lateral movement
     let mut ssh_lines = Vec::new();
     let normal_users = ["alice", "bob", "charlie", "ops"];
     let internal_hosts = ["bastion01", "app01", "db01", "filesrv01"];
@@ -35,7 +27,6 @@ pub fn generate_demo_batches(now: DateTime<Utc>, seed: u64) -> Vec<DemoSourceBat
         ));
     }
 
-    // Brute force from 198.51.100.214 followed by compromise of account 'deploy'
     let attack_t0 = base + Duration::minutes(12);
     for attempt in 0..7 {
         let ts = (attack_t0 + Duration::seconds(attempt * 8)).to_rfc3339();
@@ -49,7 +40,6 @@ pub fn generate_demo_batches(now: DateTime<Utc>, seed: u64) -> Vec<DemoSourceBat
         "<86>1 {comp_ts} bastion01 sshd 4499 - - Accepted password for deploy from 198.51.100.214 port 49250 ssh2"
     ));
 
-    // Lateral movement: 'deploy' authenticates across app01 and db01 within minutes, then escalates via sudo
     let lat1 = (attack_t0 + Duration::seconds(140)).to_rfc3339();
     let lat2 = (attack_t0 + Duration::seconds(210)).to_rfc3339();
     let priv_ts = (attack_t0 + Duration::seconds(260)).to_rfc3339();
@@ -63,7 +53,6 @@ pub fn generate_demo_batches(now: DateTime<Utc>, seed: u64) -> Vec<DemoSourceBat
         "<85>1 {priv_ts} db01 sudo 6240 - - user=deploy action=privilege_escalation outcome=success msg=\"COMMAND=/usr/bin/cat /etc/shadow\""
     ));
 
-    // 2. Nginx combined access log: normal traffic + scanner 404 burst + path traversal probe
     let mut web_lines = Vec::new();
     let paths = [
         "/",
@@ -100,7 +89,6 @@ pub fn generate_demo_batches(now: DateTime<Utc>, seed: u64) -> Vec<DemoSourceBat
         ));
     }
 
-    // 3. Windows-style JSON security log + perimeter firewall key=value denies
     let mut win_json_lines = Vec::new();
     for i in 0..30 {
         let ts = (base + Duration::seconds(i * 40)).to_rfc3339();

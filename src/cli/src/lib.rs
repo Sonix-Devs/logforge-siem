@@ -1,6 +1,3 @@
-//! Complete CLI definition, `--format table|json|csv` formatters, shell completions, man page generator,
-//! and front-end launchers (`gui` and `tui`) over `logforge-service`.
-
 use chrono::{DateTime, Utc};
 use chrono_tz::Tz;
 use clap::{CommandFactory, Parser, Subcommand, ValueEnum};
@@ -15,7 +12,6 @@ use serde::Serialize;
 use std::io::Write;
 use std::path::PathBuf;
 
-/// Capability list supported by the CLI (verified in the cross-frontend capability matrix test).
 pub const CLI_CAPABILITIES: &[&str] = &[
     "overview",
     "search",
@@ -33,7 +29,6 @@ pub const CLI_CAPABILITIES: &[&str] = &[
     "about",
 ];
 
-/// Scriptable output serialization format.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum OutputFormat {
     Table,
@@ -48,11 +43,9 @@ pub enum OutputFormat {
     about = "Local-first SIEM in one SQLite file: desktop GUI, terminal UI, and scriptable CLI"
 )]
 pub struct Cli {
-    /// Path to the SQLite database file
     #[arg(long, env = "LOGFORGE_DB", global = true)]
     pub db: Option<PathBuf>,
 
-    /// Output format for scriptable commands
     #[arg(long, default_value = "table", global = true)]
     pub format: OutputFormat,
 
@@ -62,27 +55,20 @@ pub struct Cli {
 
 #[derive(Debug, Subcommand)]
 pub enum Commands {
-    /// Launch the desktop GUI
     Gui,
-    /// Launch the full-screen terminal UI
     Tui {
-        /// Force monochrome mode
         #[arg(long)]
         monochrome: bool,
     },
-    /// Manage ingestion sources
     Source {
         #[command(subcommand)]
         action: SourceCmd,
     },
-    /// Ingest files, directories, or view ingestion status
     Ingest {
         #[command(subcommand)]
         action: IngestCmd,
     },
-    /// Search normalized events using the LogForge query language
     Search {
-        /// Query expression (e.g. `host:web01 AND severity:high`)
         query: String,
         #[arg(long)]
         from: Option<String>,
@@ -93,78 +79,61 @@ pub enum Commands {
         #[arg(long, default_value_t = 100)]
         limit: usize,
     },
-    /// Manage saved queries
     Query {
         #[command(subcommand)]
         action: QueryCmd,
     },
-    /// Inspect parsers and schema field mappings
     Schema {
         #[command(subcommand)]
         action: SchemaCmd,
     },
-    /// Manage detection rules, rule tester, and rule packs
     Rule {
         #[command(subcommand)]
         action: RuleCmd,
     },
-    /// Manage raised alerts
     Alert {
         #[command(subcommand)]
         action: AlertCmd,
     },
-    /// Manage investigation cases and timeline exports
     Case {
         #[command(subcommand)]
         action: CaseCmd,
     },
-    /// Manage custom dashboards
     Dashboard {
         #[command(subcommand)]
         action: DashboardCmd,
     },
-    /// Configure and execute retention policies
     Retention {
         #[command(subcommand)]
         action: RetentionCmd,
     },
-    /// Inspect SQLite storage, run VACUUM, or verify integrity
     Storage {
         #[command(subcommand)]
         action: StorageCmd,
     },
-    /// Opt-in per-user notification runner and autostart installer
     Notifier {
         #[command(subcommand)]
         action: NotifierCmd,
     },
-    /// Verify or inspect the SHA-256 hash-chained audit log
     Audit {
         #[command(subcommand)]
         action: AuditCmd,
     },
-    /// Read, update, export, or import settings and themes
     Config {
         #[command(subcommand)]
         action: ConfigCmd,
     },
-    /// Create or restore full SQLite database backups
     Backup {
         #[command(subcommand)]
         action: BackupCmd,
     },
-    /// Load or clear labeled synthetic demo data
     Demo {
         #[command(subcommand)]
         action: DemoCmd,
     },
-    /// Run offline database, audit, and configuration diagnostics
     Doctor,
-    /// Print version and platform metadata
     Version,
-    /// Generate shell completion scripts
     Completions { shell: Shell },
-    /// Render ROFF man page to stdout
     Manpage,
 }
 
@@ -474,7 +443,6 @@ pub enum DemoCmd {
     Clear,
 }
 
-/// Executes a parsed [`Cli`] command, writing formatted output to `out`.
 pub fn execute_cli(cli: Cli, out: &mut impl Write) -> Result<()> {
     match cli.command {
         Commands::Version => {

@@ -1,11 +1,8 @@
-//! Core SIEM domain records shared across storage, detection, search, and UI layers.
-
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
-/// Five-level severity scale with fixed semantics across rules, events, alerts, and cases.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Severity {
@@ -59,7 +56,6 @@ impl Severity {
     }
 }
 
-/// Supported built-in parser formats.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ParserKind {
@@ -109,7 +105,6 @@ impl ParserKind {
     }
 }
 
-/// Ingestion source transport kind.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SourceKind {
@@ -146,7 +141,6 @@ impl SourceKind {
     }
 }
 
-/// Configured log source and its health state.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Source {
     pub id: i64,
@@ -169,7 +163,6 @@ pub struct Source {
     pub created_at: DateTime<Utc>,
 }
 
-/// Normalized event stored in `events` and indexed in `events_fts`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct NormalizedEvent {
     pub id: i64,
@@ -197,7 +190,6 @@ pub struct NormalizedEvent {
     pub is_demo: bool,
 }
 
-/// Candidate event produced by parsing and normalization prior to database insertion.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ParsedEventDraft {
     pub event_ts: DateTime<Utc>,
@@ -220,7 +212,6 @@ pub struct ParsedEventDraft {
     pub redacted_fields: Vec<String>,
 }
 
-/// Malformed input record stored when parsing fails.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct MalformedEvent {
     pub id: i64,
@@ -230,7 +221,6 @@ pub struct MalformedEvent {
     pub raw_line: String,
 }
 
-/// Custom field mapping from raw parser attribute to normalized schema attribute.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FieldMapping {
     pub id: i64,
@@ -239,7 +229,6 @@ pub struct FieldMapping {
     pub target_field: String,
 }
 
-/// Saved search query.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SavedQuery {
     pub id: i64,
@@ -252,7 +241,6 @@ pub struct SavedQuery {
     pub created_at: DateTime<Utc>,
 }
 
-/// Supported detection rule algorithms.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum RuleKind {
@@ -307,7 +295,6 @@ impl RuleKind {
     }
 }
 
-/// Detection rule definition with metadata and ATT&CK mapping.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct DetectionRule {
     pub id: i64,
@@ -325,7 +312,6 @@ pub struct DetectionRule {
     pub updated_at: DateTime<Utc>,
 }
 
-/// Suppression allowlist entry with reason and expiry.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Suppression {
     pub id: i64,
@@ -336,7 +322,6 @@ pub struct Suppression {
     pub created_at: DateTime<Utc>,
 }
 
-/// Lifecycle states of an alert.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AlertStatus {
@@ -367,7 +352,6 @@ impl AlertStatus {
     }
 }
 
-/// Raised detection alert.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Alert {
     pub id: i64,
@@ -386,7 +370,6 @@ pub struct Alert {
     pub is_demo: bool,
 }
 
-/// Analyst note attached to an alert or case.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Note {
     pub id: i64,
@@ -395,7 +378,6 @@ pub struct Note {
     pub created_at: DateTime<Utc>,
 }
 
-/// Investigation case lifecycle state.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CaseStatus {
@@ -426,7 +408,6 @@ impl CaseStatus {
     }
 }
 
-/// Checklist item inside a case.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CaseTask {
     pub id: i64,
@@ -437,7 +418,6 @@ pub struct CaseTask {
     pub completed_at: Option<DateTime<Utc>>,
 }
 
-/// Chronological entry in a case timeline.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TimelineEntry {
     pub timestamp: DateTime<Utc>,
@@ -446,7 +426,6 @@ pub struct TimelineEntry {
     pub summary: String,
 }
 
-/// Investigation case record.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CaseRecord {
     pub id: i64,
@@ -465,7 +444,6 @@ pub struct CaseRecord {
     pub updated_at: DateTime<Utc>,
 }
 
-/// Local enrichment asset inventory row.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Asset {
     pub id: i64,
@@ -477,7 +455,6 @@ pub struct Asset {
     pub tags: Vec<String>,
 }
 
-/// Watchlist or allow/deny list entry.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WatchlistEntry {
     pub id: i64,
@@ -487,7 +464,6 @@ pub struct WatchlistEntry {
     pub created_at: DateTime<Utc>,
 }
 
-/// Retention policy per source group.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RetentionPolicy {
     pub id: i64,
@@ -499,7 +475,6 @@ pub struct RetentionPolicy {
     pub enabled: bool,
 }
 
-/// Result of a retention dry-run or execution.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RetentionReport {
     pub dry_run: bool,
@@ -508,7 +483,6 @@ pub struct RetentionReport {
     pub deleted_count: usize,
 }
 
-/// Custom dashboard panel definition.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DashboardPanel {
     pub id: i64,
@@ -521,7 +495,6 @@ pub struct DashboardPanel {
     pub width_cols: u8,
 }
 
-/// Saved custom dashboard layout.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Dashboard {
     pub id: i64,
@@ -531,7 +504,6 @@ pub struct Dashboard {
     pub updated_at: DateTime<Utc>,
 }
 
-/// In-app and desktop notification item.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct NotificationItem {
     pub id: i64,
@@ -545,7 +517,6 @@ pub struct NotificationItem {
     pub created_at: DateTime<Utc>,
 }
 
-/// Hash-chained audit log record.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AuditEntry {
     pub id: i64,

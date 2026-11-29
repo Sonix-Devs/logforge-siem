@@ -1,6 +1,3 @@
-//! Unified application service layer called by CLI, Terminal UI, and Desktop GUI.
-//! No SQL lives outside `logforge-store`; all mutations record hash-chained audit entries.
-
 pub mod demo;
 
 use chrono::{DateTime, Utc};
@@ -33,7 +30,6 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-/// Summary returned after file, directory, or queue ingestion.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct IngestSummary {
     pub lines_read: u64,
@@ -44,7 +40,6 @@ pub struct IngestSummary {
     pub alerts_raised: u64,
 }
 
-/// Diagnostic health report produced by `logforge doctor` and the About -> Diagnostics screen.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DoctorReport {
     pub version: String,
@@ -59,7 +54,6 @@ pub struct DoctorReport {
     pub network_listeners_active: bool,
 }
 
-/// Complete portable settings bundle for `config export` / `config import`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SettingsBundle {
     pub config: AppConfig,
@@ -68,7 +62,6 @@ pub struct SettingsBundle {
     pub category_colors: Vec<(String, String, String, String)>,
 }
 
-/// Thread-safe application service over a single SQLite writer lock, correlation engine, and bounded intake queue.
 #[derive(Clone)]
 pub struct LogforgeService {
     inner: Arc<Mutex<ServiceState>>,
@@ -86,18 +79,15 @@ struct ServiceState {
 }
 
 impl LogforgeService {
-    /// Opens or initializes a database at `db_path` using the production system clock.
     pub fn open(db_path: impl AsRef<Path>) -> Result<Self> {
         Self::open_with_clock(db_path, Arc::new(SystemClock))
     }
 
-    /// Opens or initializes a database with a custom deterministic [`Clock`].
     pub fn open_with_clock(db_path: impl AsRef<Path>, clock: Arc<dyn Clock>) -> Result<Self> {
         let store = SqliteStore::open(db_path)?;
         Self::from_store(store, clock)
     }
 
-    /// Opens an isolated in-memory instance for tests.
     pub fn in_memory_with_clock(clock: Arc<dyn Clock>) -> Result<Self> {
         let store = SqliteStore::open_in_memory()?;
         Self::from_store(store, clock)
@@ -149,10 +139,6 @@ impl LogforgeService {
     pub fn now(&self) -> DateTime<Utc> {
         self.clock.now()
     }
-
-    // -------------------------------------------------------------------------
-    // Sources & Ingestion
-    // -------------------------------------------------------------------------
 
     #[allow(clippy::too_many_arguments)]
     pub fn add_source(
@@ -242,7 +228,6 @@ impl LogforgeService {
         Ok(())
     }
 
-    /// Tests a source or sample lines and returns format auto-detection plus preview parsed events.
     pub fn test_parser_lines(
         &self,
         parser: Option<ParserKind>,
@@ -263,7 +248,6 @@ impl LogforgeService {
         Ok((guess, previews))
     }
 
-    /// Ingests an entire file in batches, optionally resuming from saved offset when `tail_resume = true`.
     pub fn ingest_file(
         &self,
         actor: &str,
@@ -361,7 +345,6 @@ impl LogforgeService {
         Ok(summary)
     }
 
-    /// Ingests all files matching `glob_pattern` inside `dir`.
     pub fn ingest_directory(
         &self,
         actor: &str,
@@ -383,12 +366,10 @@ impl LogforgeService {
         Ok(total)
     }
 
-    /// Returns a clone of the bounded queue sender for concurrent reader / listener threads and tests.
     pub fn intake_sender(&self) -> Result<IntakeSender> {
         Ok(self.lock()?.intake_tx.clone())
     }
 
-    /// Drains queued items from the bounded intake queue, persisting events, drop counts, and detections.
     pub fn drain_intake_queue(&self) -> Result<IngestSummary> {
         let now = self.now();
         let (items, drops) = {
@@ -538,10 +519,6 @@ impl LogforgeService {
         })
     }
 
-    // -------------------------------------------------------------------------
-    // Search & Saved Queries
-    // -------------------------------------------------------------------------
-
     pub fn search(
         &self,
         query: &str,
@@ -619,10 +596,6 @@ impl LogforgeService {
         Ok(())
     }
 
-    // -------------------------------------------------------------------------
-    // Schema Field Mappings & Malformed Events
-    // -------------------------------------------------------------------------
-
     pub fn list_field_mappings(&self, parser: Option<ParserKind>) -> Result<Vec<FieldMapping>> {
         self.lock()?.store.list_field_mappings(parser)
     }
@@ -651,10 +624,6 @@ impl LogforgeService {
     pub fn list_malformed_events(&self, limit: usize) -> Result<Vec<MalformedEvent>> {
         self.lock()?.store.list_malformed(limit)
     }
-
-    // -------------------------------------------------------------------------
-    // Detection Rules, Tester, Packs, ATT&CK Coverage
-    // -------------------------------------------------------------------------
 
     pub fn upsert_rule(&self, actor: &str, rule: &DetectionRule) -> Result<DetectionRule> {
         let now = self.now();
@@ -800,10 +769,6 @@ impl LogforgeService {
         )?;
         Ok(sup)
     }
-
-    // -------------------------------------------------------------------------
-    // Alerts & Cases
-    // -------------------------------------------------------------------------
 
     pub fn list_alerts(&self, status: Option<AlertStatus>) -> Result<Vec<Alert>> {
         self.lock()?.store.list_alerts(status)
@@ -967,10 +932,6 @@ impl LogforgeService {
         render_case_report(&case, format)
     }
 
-    // -------------------------------------------------------------------------
-    // Dashboards, Overview, Enrichment CSV Import
-    // -------------------------------------------------------------------------
-
     pub fn overview(&self) -> Result<OverviewSnapshot> {
         let now = self.now();
         self.lock()?.store.overview_snapshot(now)
@@ -1057,10 +1018,6 @@ impl LogforgeService {
         )?;
         Ok(count)
     }
-
-    // -------------------------------------------------------------------------
-    // Retention, Storage, Backup, Restore, Config, Audit, Notifier, Demo
-    // -------------------------------------------------------------------------
 
     pub fn set_retention_policy(
         &self,
@@ -1289,7 +1246,6 @@ impl LogforgeService {
         Ok(())
     }
 
-    /// Populates synthetic demo sources, events, alerts, saved queries, dashboards, and an active investigation case.
     pub fn load_demo_data(&self, actor: &str) -> Result<IngestSummary> {
         let now = self.now();
         let batches = demo::generate_demo_batches(now, 0x504E_4958_2026);

@@ -1,5 +1,3 @@
-//! SQLite storage engine, embedded schema migrations, FTS5 search, retention, backup, and audit log.
-
 use chrono::{DateTime, Duration, Utc};
 use chrono_tz::Tz;
 use logforge_core::*;
@@ -19,31 +17,26 @@ use std::time::Duration as StdDuration;
 
 const MIGRATION_0001: &str = include_str!("../migrations/0001_initial.sql");
 
-/// Embedded immutable SQLite schema migrations.
 const MIGRATIONS: &[(u32, &str, &str)] = &[(1, "0001_initial", MIGRATION_0001)];
 
-/// Outcome of inserting a normalized event (new row vs deduplicated increment).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InsertEventOutcome {
     Inserted { id: i64 },
     Deduplicated { id: i64, duplicate_count: u64 },
 }
 
-/// Time-bucketed histogram bin returned by search queries.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HistogramBucket {
     pub bucket_epoch: i64,
     pub count: u64,
 }
 
-/// Top field value count for the search facet sidebar.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FacetCount {
     pub value: String,
     pub count: u64,
 }
 
-/// Search execution parameters.
 #[derive(Debug, Clone)]
 pub struct SearchRequest {
     pub query: String,
@@ -55,7 +48,6 @@ pub struct SearchRequest {
     pub now: DateTime<Utc>,
 }
 
-/// Full search response with matching events, total count, time histogram, and top field values.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SearchResponse {
     pub total_matches: u64,
@@ -67,7 +59,6 @@ pub struct SearchResponse {
     pub top_severities: Vec<FacetCount>,
 }
 
-/// Per-table and per-source storage accounting.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct StorageBreakdown {
     pub database_bytes: u64,
@@ -80,7 +71,6 @@ pub struct StorageBreakdown {
     pub bytes_by_source: Vec<(String, u64, u64)>,
 }
 
-/// Overview dashboard aggregate snapshot.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct OverviewSnapshot {
     pub total_events: u64,
@@ -98,7 +88,6 @@ pub struct OverviewSnapshot {
     pub database_bytes: u64,
 }
 
-/// SQLite repository wrapper enforcing WAL mode, foreign keys, custom scalar functions, and migrations.
 pub struct SqliteStore {
     conn: Connection,
     path: PathBuf,
@@ -116,7 +105,6 @@ impl ToSql for BoundParam {
 }
 
 impl SqliteStore {
-    /// Opens or creates a SQLite database file, enables WAL + foreign keys, registers functions, and runs migrations.
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
         let path_buf = path.as_ref().to_path_buf();
         if let Some(parent) = path_buf.parent() {
@@ -140,7 +128,6 @@ impl SqliteStore {
         Ok(store)
     }
 
-    /// Opens an isolated in-memory database for unit tests.
     pub fn open_in_memory() -> Result<Self> {
         let conn = Connection::open_in_memory().map_err(|e| {
             LogforgeError::storage(
@@ -330,7 +317,6 @@ impl SqliteStore {
         Ok(())
     }
 
-    /// Lists all 29 required application tables present in `sqlite_master`.
     pub fn list_tables(&self) -> Result<Vec<String>> {
         let mut stmt = self
             .conn
@@ -350,11 +336,6 @@ impl SqliteStore {
         Ok(out)
     }
 
-    // -------------------------------------------------------------------------
-    // Hash-chained Audit Log
-    // -------------------------------------------------------------------------
-
-    /// Appends a state-changing action to `audit_log` chained with SHA-256 over the previous row hash.
     pub fn append_audit(
         &self,
         now: DateTime<Utc>,
@@ -405,8 +386,6 @@ impl SqliteStore {
         })
     }
 
-    /// Verifies the entire `audit_log` hash chain and contiguous sequence, returning the count of valid rows
-    /// or `LogforgeError::AuditBroken` naming the first tampered or missing row.
     pub fn verify_audit_chain(&self) -> Result<u64> {
         let mut stmt = self
             .conn
@@ -483,10 +462,6 @@ impl SqliteStore {
             .map_err(map_sql_err)?;
         collect_rows(rows)
     }
-
-    // -------------------------------------------------------------------------
-    // Sources & Offsets
-    // -------------------------------------------------------------------------
 
     #[allow(clippy::too_many_arguments)]
     pub fn create_source(
@@ -683,10 +658,6 @@ impl SqliteStore {
         Ok(())
     }
 
-    // -------------------------------------------------------------------------
-    // Parsers & Field Mappings
-    // -------------------------------------------------------------------------
-
     pub fn list_field_mappings(&self, parser: Option<ParserKind>) -> Result<Vec<FieldMapping>> {
         let mut out = Vec::new();
         if let Some(p) = parser {
@@ -742,15 +713,10 @@ impl SqliteStore {
             .map_err(map_sql_err)
     }
 
-    // -------------------------------------------------------------------------
-    // Events, Deduplication, Malformed Events, Batch Transactions
-    // -------------------------------------------------------------------------
-
     pub fn begin_tx(&mut self) -> Result<rusqlite::Transaction<'_>> {
         self.conn.transaction().map_err(map_sql_err)
     }
 
-    /// Inserts a normalized event or increments `duplicate_count` if `dedup_hash` already exists.
     pub fn insert_or_dedup_event(
         &self,
         source_id: i64,
@@ -873,7 +839,6 @@ impl SqliteStore {
         Ok(InsertEventOutcome::Inserted { id })
     }
 
-    /// Batch inserts/deduplicates many parsed drafts inside a single SQLite transaction for high-throughput file ingestion.
     pub fn insert_batch(
         &mut self,
         source_id: i64,
@@ -1106,10 +1071,6 @@ impl SqliteStore {
         Ok(out)
     }
 
-    // -------------------------------------------------------------------------
-    // Search & Facets
-    // -------------------------------------------------------------------------
-
     pub fn search_events(&self, req: &SearchRequest) -> Result<SearchResponse> {
         let compiled = compile_query(&req.query, req.now, req.timezone)?;
         let mut clauses = vec![compiled.where_sql];
@@ -1229,7 +1190,6 @@ impl SqliteStore {
         collect_rows(rows)
     }
 
-    /// Scans database tables and FTS5 shadow content to verify whether a plaintext secret is absent everywhere.
     pub fn contains_plaintext_anywhere(&self, needle: &str) -> Result<bool> {
         let pattern = format!("%{needle}%");
         let checks = [
@@ -1258,10 +1218,6 @@ impl SqliteStore {
             .unwrap_or(0);
         Ok(fts_hit > 0)
     }
-
-    // -------------------------------------------------------------------------
-    // Saved Queries
-    // -------------------------------------------------------------------------
 
     pub fn save_query(
         &self,
@@ -1340,10 +1296,6 @@ impl SqliteStore {
         }
         Ok(())
     }
-
-    // -------------------------------------------------------------------------
-    // Detection Rules, Versions, Persisted Correlation State, Suppressions
-    // -------------------------------------------------------------------------
 
     pub fn upsert_rule(&self, rule: &DetectionRule, now: DateTime<Utc>) -> Result<DetectionRule> {
         let logic_json =
@@ -1580,10 +1532,6 @@ impl SqliteStore {
             .map_err(map_sql_err)?;
         Ok(found != 0)
     }
-
-    // -------------------------------------------------------------------------
-    // Alerts & Cases
-    // -------------------------------------------------------------------------
 
     #[allow(clippy::too_many_arguments)]
     pub fn raise_or_merge_alert(
@@ -2205,10 +2153,6 @@ impl SqliteStore {
         Ok(out)
     }
 
-    // -------------------------------------------------------------------------
-    // Enrichment: Assets & Watchlists
-    // -------------------------------------------------------------------------
-
     pub fn upsert_asset(&self, asset: &Asset) -> Result<Asset> {
         let tags_json = serde_json::to_string(&asset.tags).unwrap_or_else(|_| "[]".to_string());
         self.conn
@@ -2335,10 +2279,6 @@ impl SqliteStore {
         collect_rows(rows)
     }
 
-    // -------------------------------------------------------------------------
-    // Retention, Storage, Vacuum, Integrity Check, Backup & Restore
-    // -------------------------------------------------------------------------
-
     pub fn upsert_retention_policy(&self, policy: &RetentionPolicy) -> Result<RetentionPolicy> {
         self.conn
             .execute(
@@ -2392,8 +2332,6 @@ impl SqliteStore {
         collect_rows(rows)
     }
 
-    /// Deterministically plans and optionally executes event retention across enabled policies.
-    /// Guarantees that `dry_run = true` lists the exact event IDs deleted when `dry_run = false` at the same clock instant.
     pub fn run_retention(&mut self, now: DateTime<Utc>, dry_run: bool) -> Result<RetentionReport> {
         let policies = self.list_retention_policies()?;
         let mut candidate_ids = std::collections::BTreeSet::new();
@@ -2427,8 +2365,6 @@ impl SqliteStore {
 
             let mut running_bytes: u64 = 0;
 
-            // Rows are ordered newest-first, so we retain newer events up to count/byte caps
-            // unless they exceed max_age_days.
             for (idx, (id, ts_epoch, approx_bytes)) in (1_u64..).zip(rows) {
                 let expired_by_age = age_cutoff.is_some_and(|cut| ts_epoch < cut);
                 running_bytes += approx_bytes;
@@ -2537,7 +2473,6 @@ impl SqliteStore {
             .map_err(map_sql_err)
     }
 
-    /// Creates a consistent online backup of the SQLite database using SQLite's Backup API.
     pub fn backup_to(&self, dest: impl AsRef<Path>) -> Result<()> {
         let dest_path = dest.as_ref();
         if let Some(parent) = dest_path.parent() {
@@ -2552,7 +2487,6 @@ impl SqliteStore {
             .map_err(map_sql_err)
     }
 
-    /// Restores the database from a backup file after running `PRAGMA integrity_check` on the source.
     pub fn restore_from(&mut self, src: impl AsRef<Path>) -> Result<()> {
         let src_conn = Connection::open(src.as_ref()).map_err(map_sql_err)?;
         let check: String = src_conn
@@ -2569,10 +2503,6 @@ impl SqliteStore {
             .run_to_completion(256, StdDuration::from_millis(10), None)
             .map_err(map_sql_err)
     }
-
-    // -------------------------------------------------------------------------
-    // Dashboards, Notifications, Category Colors, Settings, Demo Clear
-    // -------------------------------------------------------------------------
 
     pub fn save_dashboard(
         &self,
@@ -2806,7 +2736,6 @@ impl SqliteStore {
         Ok(())
     }
 
-    /// Assigns a deterministic categorical colour slot on first sight in `category_colors` and preserves it forever.
     pub fn ensure_category_color(
         &self,
         namespace: &str,
@@ -2944,7 +2873,6 @@ impl SqliteStore {
         }
     }
 
-    /// Removes all synthetic records tagged `is_demo = 1` across sources, events, rules, alerts, and cases.
     pub fn clear_demo_data(&mut self) -> Result<u64> {
         let tx = self.conn.transaction().map_err(map_sql_err)?;
         let mut removed: usize = 0;
@@ -3095,7 +3023,6 @@ fn compute_audit_hash(
     hex::encode(hasher.finalize())
 }
 
-/// Generates OKLCH colours stepped by 137.5 degrees beyond slot 8, skipping hues within 15 degrees of brand ink blue (~258 deg).
 pub fn golden_angle_oklch_pair(slot: usize) -> (String, String) {
     let brand_hue_deg = 258.0_f64;
     let mut step = slot;
@@ -3395,7 +3322,6 @@ mod tests {
             .unwrap();
         assert_eq!(store.verify_audit_chain().unwrap(), 3);
 
-        // Tamper with row 2 summary by hand
         store
             .conn
             .execute("UPDATE audit_log SET summary = 'forged' WHERE id = 2", [])
@@ -3406,7 +3332,6 @@ mod tests {
             other => panic!("expected AuditBroken, got {other:?}"),
         }
 
-        // Delete row 2 and check gap detection
         let store2 = SqliteStore::open_in_memory().unwrap();
         store2.append_audit(t0, "cli", "a", "1").unwrap();
         store2.append_audit(t0, "cli", "b", "2").unwrap();

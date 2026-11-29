@@ -1,10 +1,7 @@
-//! Local-only event enrichment from asset inventory, CIDR tags, allow/deny lists, and watchlists.
-
 use logforge_core::{Asset, ParsedEventDraft, WatchlistEntry};
 use serde_json::Value;
 use std::net::IpAddr;
 
-/// Applies asset metadata, CIDR tags, and watchlist hits onto `draft.fields`.
 #[derive(Debug, Default, Clone)]
 pub struct LocalEnricher {
     assets: Vec<Asset>,

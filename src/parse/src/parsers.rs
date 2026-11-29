@@ -1,5 +1,3 @@
-//! Seven built-in log parsers, custom field mapping application, redaction, enrichment, and deduplication hashing.
-
 use crate::enrich::LocalEnricher;
 use crate::redact::Redactor;
 use crate::timestamp::normalize_timestamp;
@@ -10,7 +8,6 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 
-/// Shared context passed into `parse_and_normalize`.
 #[derive(Debug, Clone)]
 pub struct ParseContext {
     pub source_tz: Tz,
@@ -36,7 +33,6 @@ impl ParseContext {
     }
 }
 
-/// Truncates any raw log line safely on a UTF-8 char boundary.
 pub fn truncate_utf8(input: &str, max_bytes: usize) -> String {
     if input.len() <= max_bytes {
         return input.to_string();
@@ -48,8 +44,6 @@ pub fn truncate_utf8(input: &str, max_bytes: usize) -> String {
     input[..end].to_string()
 }
 
-/// Parses one line with `parser`, applies field mappings, redacts sensitive tokens before storage, and enriches locally.
-/// Never panics on arbitrary, truncated, binary-ish, or hostile input.
 pub fn parse_and_normalize(
     parser: ParserKind,
     line: &str,
@@ -80,7 +74,6 @@ pub fn parse_and_normalize(
     Ok(draft)
 }
 
-/// Computes the deterministic SHA-256 deduplication hash from `source_id`, normalized fields, and time bucket.
 pub fn compute_dedup_hash(source_id: i64, draft: &ParsedEventDraft, bucket_seconds: i64) -> String {
     let bucket_span = bucket_seconds.max(1);
     let time_bucket = draft.event_ts.timestamp().div_euclid(bucket_span);
@@ -163,10 +156,6 @@ fn assign_schema_target(draft: &mut ParsedEventDraft, target: &str, value: &str)
     }
 }
 
-// -----------------------------------------------------------------------------
-// 1. JSON Lines Parser
-// -----------------------------------------------------------------------------
-
 fn parse_json_line(line: &str, ctx: &ParseContext) -> Result<ParsedEventDraft> {
     let val: Value = serde_json::from_str(line).map_err(|e| LogforgeError::Parse {
         parser: "json_lines".to_string(),
@@ -241,10 +230,6 @@ fn parse_json_line(line: &str, ctx: &ParseContext) -> Result<ParsedEventDraft> {
     Ok(draft)
 }
 
-// -----------------------------------------------------------------------------
-// 2. RFC 5424 Syslog Parser
-// -----------------------------------------------------------------------------
-
 fn parse_rfc5424(line: &str, ctx: &ParseContext) -> Result<ParsedEventDraft> {
     let (pri, rest) = parse_syslog_pri(line).ok_or_else(|| LogforgeError::Parse {
         parser: "rfc5424".to_string(),
@@ -303,7 +288,6 @@ fn parse_rfc5424(line: &str, ctx: &ParseContext) -> Result<ParsedEventDraft> {
             .insert("msgid".to_string(), Value::String(msgid_tok.to_string()));
     }
 
-    // Structured data: `-` or one or more `[sd_id k="v" ...]` blocks
     rest = rest.trim_start();
     if let Some(after_nil) = rest.strip_prefix('-') {
         rest = after_nil.trim_start();
@@ -348,10 +332,6 @@ fn find_unescaped_bracket(s: &str) -> Option<usize> {
     None
 }
 
-// -----------------------------------------------------------------------------
-// 3. RFC 3164 Syslog Parser
-// -----------------------------------------------------------------------------
-
 fn parse_rfc3164(line: &str, ctx: &ParseContext) -> Result<ParsedEventDraft> {
     let mut draft = empty_draft(line, ctx.reference_now);
     let rest = if let Some((pri, r)) = parse_syslog_pri(line) {
@@ -361,7 +341,6 @@ fn parse_rfc3164(line: &str, ctx: &ParseContext) -> Result<ParsedEventDraft> {
         line
     };
 
-    // Expect Month Day HH:MM:SS Host Tag: Message
     let mut parts = rest.split_whitespace();
     let (Some(mon), Some(day), Some(clock), Some(host)) =
         (parts.next(), parts.next(), parts.next(), parts.next())
@@ -405,10 +384,6 @@ fn parse_rfc3164(line: &str, ctx: &ParseContext) -> Result<ParsedEventDraft> {
     Ok(draft)
 }
 
-// -----------------------------------------------------------------------------
-// 4. CEF (Common Event Format) Parser
-// -----------------------------------------------------------------------------
-
 fn parse_cef(line: &str, ctx: &ParseContext) -> Result<ParsedEventDraft> {
     let cef_pos = line.find("CEF:").ok_or_else(|| LogforgeError::Parse {
         parser: "cef".to_string(),
@@ -451,10 +426,6 @@ fn parse_cef(line: &str, ctx: &ParseContext) -> Result<ParsedEventDraft> {
     Ok(draft)
 }
 
-// -----------------------------------------------------------------------------
-// 5. LEEF (Log Event Extended Format) Parser
-// -----------------------------------------------------------------------------
-
 fn parse_leef(line: &str, ctx: &ParseContext) -> Result<ParsedEventDraft> {
     let leef_pos = line.find("LEEF:").ok_or_else(|| LogforgeError::Parse {
         parser: "leef".to_string(),
@@ -492,12 +463,7 @@ fn parse_leef(line: &str, ctx: &ParseContext) -> Result<ParsedEventDraft> {
     Ok(draft)
 }
 
-// -----------------------------------------------------------------------------
-// 6. Nginx / Apache Combined Log Parser
-// -----------------------------------------------------------------------------
-
 fn parse_web_combined(line: &str, ctx: &ParseContext) -> Result<ParsedEventDraft> {
-    // client_ip ident user [timestamp] "METHOD path proto" status bytes "referer" "ua"
     let (src_ip, rest) = next_ws_token(line).ok_or_else(|| LogforgeError::Parse {
         parser: "web_combined".to_string(),
         reason: "missing client IP".to_string(),
@@ -612,10 +578,6 @@ fn parse_web_combined(line: &str, ctx: &ParseContext) -> Result<ParsedEventDraft
     Ok(draft)
 }
 
-// -----------------------------------------------------------------------------
-// 7. Key=Value Parser
-// -----------------------------------------------------------------------------
-
 fn parse_key_value_line(line: &str, ctx: &ParseContext) -> Result<ParsedEventDraft> {
     let pairs = scan_kv_tokens(line);
     if pairs.is_empty() {
@@ -633,10 +595,6 @@ fn parse_key_value_line(line: &str, ctx: &ParseContext) -> Result<ParsedEventDra
     }
     Ok(draft)
 }
-
-// -----------------------------------------------------------------------------
-// Shared Helpers
-// -----------------------------------------------------------------------------
 
 fn empty_draft(raw_line: &str, now: DateTime<Utc>) -> ParsedEventDraft {
     ParsedEventDraft {
@@ -773,7 +731,7 @@ fn scan_kv_tokens(s: &str) -> Vec<(String, String)> {
             continue;
         }
         let key = s[key_start..i].to_string();
-        i += 1; // skip '='
+        i += 1;
         if i >= bytes.len() {
             break;
         }
@@ -833,7 +791,6 @@ fn apply_kv_attr(key: &str, val: &str, draft: &mut ParsedEventDraft, ctx: &Parse
     }
 }
 
-/// Extracts common SSH / sudo / firewall attributes from unstructured syslog bodies.
 fn extract_common_message_clues(msg: &str, draft: &mut ParsedEventDraft) {
     let lower = msg.to_ascii_lowercase();
     if lower.contains("failed password for ") {
@@ -938,7 +895,6 @@ mod tests {
             assert!(guess.confidence >= 0.85);
         }
 
-        // Hostile / truncated / malformed inputs must never panic
         let hostile = [
             "",
             "\0\0\u{ffff}<<<<>>>>",

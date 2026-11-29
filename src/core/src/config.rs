@@ -1,10 +1,7 @@
-//! Application settings with defaults, validation, and environment override inspection.
-
 use crate::error::{LogforgeError, Result};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
-/// Backpressure behavior when the bounded ingestion queue reaches capacity.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum DropPolicy {
@@ -33,7 +30,6 @@ impl DropPolicy {
     }
 }
 
-/// Active theme mode.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ThemeChoice {
@@ -68,7 +64,6 @@ impl ThemeChoice {
     }
 }
 
-/// Palette preset selection.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PaletteName {
@@ -84,7 +79,6 @@ pub enum PaletteName {
     },
 }
 
-/// Validated runtime settings persisted in the `settings` table and exportable as one file.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AppConfig {
     pub database_path: PathBuf,
@@ -151,7 +145,6 @@ impl Default for AppConfig {
 }
 
 impl AppConfig {
-    /// Validates every configurable parameter before persistence.
     pub fn validate(&self) -> Result<()> {
         if !(100..=200).contains(&self.text_scale_percent) {
             return Err(LogforgeError::validation(
@@ -219,7 +212,6 @@ impl AppConfig {
     }
 }
 
-/// Ensures optional listeners bind strictly to loopback addresses.
 pub fn validate_loopback_bind(field: &str, addr: &str) -> Result<std::net::SocketAddr> {
     let parsed: std::net::SocketAddr = addr.parse().map_err(|_| {
         LogforgeError::validation(

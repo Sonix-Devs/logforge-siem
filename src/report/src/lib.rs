@@ -1,10 +1,6 @@
-//! Investigation case reports, search result exports, and dashboard exports in Markdown, HTML, JSON, and CSV.
-//! Every rendered field originates strictly from normalized database records (already redacted at ingest).
-
 use csv::WriterBuilder;
 use logforge_core::{Alert, CaseRecord, Dashboard, LogforgeError, NormalizedEvent, Result};
 
-/// Supported case report and table export formats.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExportFormat {
     Markdown,
@@ -29,7 +25,6 @@ impl ExportFormat {
     }
 }
 
-/// Renders a complete case report containing every timeline entry and strictly database-backed attributes.
 pub fn render_case_report(case: &CaseRecord, format: ExportFormat) -> Result<String> {
     match format {
         ExportFormat::Json => {
@@ -148,7 +143,6 @@ pub fn render_case_report(case: &CaseRecord, format: ExportFormat) -> Result<Str
     }
 }
 
-/// Exports normalized events as JSON or CSV.
 pub fn export_events(events: &[NormalizedEvent], csv_mode: bool) -> Result<String> {
     if !csv_mode {
         return serde_json::to_string_pretty(events).map_err(|e| LogforgeError::Serialization {
