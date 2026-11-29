@@ -9,6 +9,9 @@
 5. **Absence (`absence`)**: tracks the last event timestamp per `group_key` and fires when silence exceeds `max_silence_seconds`.
 6. **Distinct count (`distinct_count`)**: fires when a single `group_key` appears with `>= threshold` distinct `distinct_field` values inside `window_seconds` (for example lateral movement across hosts).
 
+![CorrelationEngine dispatching to six evaluators, with window state saved to SQLite and fired alerts dispatched](images/detection-rules.svg)
+*`CorrelationEngine` feeds all six evaluators, saves open windows to `rule_state`, and dispatches every fired alert.*
+
 ## Restart persistence
 
 After every ingested batch, `LogforgeService` exports `PersistedRuleState` for every active rule into `rule_state.state_json`. Reopening the database restores open threshold buckets, partial sequence steps, seen sets, and distinct-value windows.

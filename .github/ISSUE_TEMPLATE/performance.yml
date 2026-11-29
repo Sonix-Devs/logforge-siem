@@ -1,0 +1,82 @@
+name: Performance problem
+description: The application is slower or uses more memory than documented
+labels: ["performance", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Remove secrets and personal data from any output before you paste it.
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      description: One line naming the operation that is slow.
+      placeholder: Search over 1,000,000 events takes 4 s
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      description: The number or behaviour you expected, from docs/PERFORMANCE.md if it is listed there.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: The measurement you saw and how you took it.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `logforge version`
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Linux
+        - macOS
+        - Windows
+    validations:
+      required: true
+  - type: dropdown
+    id: front-end
+    attributes:
+      label: Front end
+      options:
+        - GUI
+        - Terminal UI
+        - CLI
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Command output
+      description: The command you ran and its output, with data redacted.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched existing issues
+          required: true
+        - label: I removed secrets and personal data
+          required: true

@@ -2,8 +2,11 @@
 set -euo pipefail
 
 ./scripts/check-no-comments.sh
-python3 -B ./docs/diagrams/generate.py
-git diff --exit-code ./docs/diagrams/logforge-siem.drawio
+./scripts/check-diagrams.sh
+python3 scripts/check-docs.py
+python3 scripts/cli-surface.py --check
+python3 scripts/render-labels.py --check
+python3 scripts/check-text.py
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo check --package logforge-cli --no-default-features

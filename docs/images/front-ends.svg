@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="960" viewBox="0 0 1360 960">
+<defs>
+<filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+<feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0B0F14" flood-opacity="0.10"/>
+</filter>
+</defs>
+<rect x="0" y="0" width="1360" height="960" fill="#FFFFFF"/>
+<text x="40" y="42" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#0B0F14">Three Synchronized Front Ends Over One Service Layer</text>
+<text x="40" y="62" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#0B0F14">Capability parity across Desktop GUI, Terminal UI, and CLI sharing NAV_ITEMS, themes, and SQLite WAL</text>
+<rect x="688" y="20" width="150" height="28" rx="6" fill="#1E3A8A" stroke="#D0D7E6"/>
+<text x="763" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">Three Front Ends</text>
+<rect x="846" y="20" width="150" height="28" rx="6" fill="#E0A526" stroke="#D0D7E6"/>
+<text x="921" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">Focus: Design System</text>
+<rect x="1004" y="20" width="150" height="28" rx="6" fill="#284B63" stroke="#D0D7E6"/>
+<text x="1079" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">Shared Service</text>
+<rect x="1162" y="20" width="150" height="28" rx="6" fill="#1B5E3A" stroke="#D0D7E6"/>
+<text x="1237" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">SQLite WAL Sync</text>
+<rect x="40" y="100" width="1280" height="220" rx="8" fill="#F4F6FB" stroke="#D0D7E6" stroke-width="1.2"/>
+<rect x="40" y="100" width="233" height="36" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2"/>
+<text x="54" y="122" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Analyst Interfaces (CLI, TUI, GUI)</text>
+<rect x="40" y="380" width="1280" height="220" rx="8" fill="#F2F6F9" stroke="#D0D7E6" stroke-width="1.2"/>
+<rect x="40" y="380" width="235" height="36" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2"/>
+<text x="54" y="402" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Shared Design System &amp; Screens</text>
+<rect x="40" y="660" width="1280" height="220" rx="8" fill="#F2F8F5" stroke="#D0D7E6" stroke-width="1.2"/>
+<rect x="40" y="660" width="216" height="36" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2"/>
+<text x="54" y="682" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Service Façade &amp; SQLite WAL</text>
+<rect x="80" y="160" width="340" height="140" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
+<rect x="80" y="160" width="340" height="24" rx="6" fill="#1E3A8A"/>
+<rect x="80" y="172" width="340" height="12" fill="#1E3A8A"/>
+<circle cx="99" cy="172" r="9" fill="#FFFFFF" stroke="#1E3A8A"/>
+<text x="99" y="176" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">1</text>
+<text x="94" y="204" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Desktop GUI (logforge gui)</text>
+<text x="94" y="220" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Custom pixel buffer via winit + softbuffer with file drop,</text>
+<text x="94" y="234" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">pivots, and Ctrl+K palette.</text>
+<text x="94" y="252" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">GuiApp · screens_intake.rs</text>
+<rect x="500" y="160" width="340" height="140" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
+<rect x="500" y="160" width="340" height="24" rx="6" fill="#1E3A8A"/>
+<rect x="500" y="172" width="340" height="12" fill="#1E3A8A"/>
+<circle cx="519" cy="172" r="9" fill="#FFFFFF" stroke="#1E3A8A"/>
+<text x="519" y="176" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">2</text>
+<text x="514" y="204" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Terminal UI (logforge tui)</text>
+<text x="514" y="220" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Full-screen crossterm interface with &#x27;/&#x27;, &#x27;t&#x27;, Ctrl+K, &#x27;a&#x27;/&#x27;c&#x27;</text>
+<text x="514" y="234" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">triage, and --monochrome.</text>
+<text x="514" y="252" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">TuiApp · TrueColor / ANSI-16</text>
+<rect x="920" y="160" width="340" height="140" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
+<rect x="920" y="160" width="340" height="24" rx="6" fill="#1E3A8A"/>
+<rect x="920" y="172" width="340" height="12" fill="#1E3A8A"/>
+<circle cx="939" cy="172" r="9" fill="#FFFFFF" stroke="#1E3A8A"/>
+<text x="939" y="176" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">3</text>
+<text x="934" y="204" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Scriptable CLI (logforge &lt;cmd&gt;)</text>
+<text x="934" y="220" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Non-interactive subcommands with exit codes 0-6,</text>
+<text x="934" y="234" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">table/json/csv, and completions.</text>
+<text x="934" y="252" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">execute_cli · output.rs</text>
+<rect x="80" y="440" width="340" height="140" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
+<rect x="80" y="440" width="340" height="24" rx="6" fill="#E0A526"/>
+<rect x="80" y="452" width="340" height="12" fill="#E0A526"/>
+<circle cx="99" cy="452" r="9" fill="#FFFFFF" stroke="#E0A526"/>
+<text x="99" y="456" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">4</text>
+<text x="94" y="484" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">UI Primitives (logforge-ui)</text>
+<text x="94" y="500" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">ThemeTokens (Light, Dark, High Contrast + 5 palettes),</text>
+<text x="94" y="514" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">DataTableState, and 6 charts.</text>
+<text x="94" y="532" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">Canvas · NavRailState · SeverityPalette</text>
+<rect x="920" y="440" width="340" height="140" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
+<rect x="920" y="440" width="340" height="24" rx="6" fill="#284B63"/>
+<rect x="920" y="452" width="340" height="12" fill="#284B63"/>
+<circle cx="939" cy="452" r="9" fill="#FFFFFF" stroke="#284B63"/>
+<text x="939" y="456" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">5</text>
+<text x="934" y="484" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">14 Shared Screens (NAV_ITEMS)</text>
+<text x="934" y="500" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Overview, Search, Saved Queries, Sources, Schema,</text>
+<text x="934" y="514" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Detections, Alerts, Cases, and Ops.</text>
+<text x="934" y="532" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">NAV_ITEMS · Alt+1..Alt+0</text>
+<rect x="500" y="720" width="340" height="140" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
+<rect x="500" y="720" width="340" height="24" rx="6" fill="#284B63"/>
+<rect x="500" y="732" width="340" height="12" fill="#284B63"/>
+<circle cx="519" cy="732" r="9" fill="#FFFFFF" stroke="#284B63"/>
+<text x="519" y="736" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">6</text>
+<text x="514" y="764" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">LogforgeService Façade</text>
+<text x="514" y="780" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Exposes typed operations to GUI, TUI, and CLI and logs actor</text>
+<text x="514" y="794" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">in audit_log.</text>
+<text x="514" y="812" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">LogforgeService · intake / detections</text>
+<rect x="920" y="720" width="340" height="140" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
+<rect x="920" y="720" width="340" height="24" rx="6" fill="#1B5E3A"/>
+<rect x="920" y="732" width="340" height="12" fill="#1B5E3A"/>
+<circle cx="939" cy="732" r="9" fill="#FFFFFF" stroke="#1B5E3A"/>
+<text x="939" y="736" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">7</text>
+<text x="934" y="764" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Shared SQLite WAL File</text>
+<text x="934" y="780" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Concurrent WAL readers and serialized writer so changes</text>
+<text x="934" y="794" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">appear across UIs &lt; 2s.</text>
+<text x="934" y="812" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">logforge.db · PRAGMA journal_mode = WAL</text>
+<path d="M 335.0 440.0 L 335.0 300.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
+<polygon points="335.0,300.0 339.2,308.0 330.8,308.0" fill="#1E3A8A"/>
+<path d="M 403.0 440.0 L 403.0 360.0 Q 403.0 350.0 413.0 350.0 L 541.0 350.0 Q 551.0 350.0 551.0 340.0 L 551.0 300.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
+<polygon points="551.0,300.0 555.2,308.0 546.8,308.0" fill="#1E3A8A"/>
+<path d="M 954.0 440.0 L 954.0 360.0 Q 954.0 350.0 944.0 350.0 L 799.0 350.0 Q 789.0 350.0 789.0 340.0 L 789.0 300.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
+<polygon points="789.0,300.0 793.2,308.0 784.8,308.0" fill="#1E3A8A"/>
+<path d="M 1090.0 440.0 L 1090.0 300.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
+<polygon points="1090.0,300.0 1094.2,308.0 1085.8,308.0" fill="#1E3A8A"/>
+<path d="M 80.0 230.0 L 30.0 230.0 Q 20.0 230.0 20.0 240.0 L 20.0 780.0 Q 20.0 790.0 30.0 790.0 L 500.0 790.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
+<polygon points="500.0,790.0 492.0,794.2 492.0,785.8" fill="#1E3A8A"/>
+<path d="M 755.0 300.0 L 755.0 720.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
+<polygon points="755.0,720.0 750.8,712.0 759.2,712.0" fill="#1E3A8A"/>
+<path d="M 1260.0 230.0 L 1290.0 230.0 Q 1300.0 230.0 1300.0 240.0 L 1300.0 690.0 Q 1300.0 700.0 1290.0 700.0 L 831.0 700.0 Q 823.0 700.0 823.0 708.0 L 823.0 720.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
+<polygon points="823.0,720.0 818.8,712.0 827.2,712.0" fill="#1E3A8A"/>
+<path d="M 840.0 790.0 L 920.0 790.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
+<polygon points="920.0,790.0 912.0,794.2 912.0,785.8" fill="#1E3A8A"/>
+<rect x="284.0" y="364.0" width="102.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
+<text x="335.0" y="376.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Canvas &amp; widgets</text>
+<rect x="407.5" y="341.0" width="105.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
+<text x="460.0" y="353.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">themes &amp; palettes</text>
+<rect x="837.0" y="341.0" width="104.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
+<text x="889.0" y="353.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">NAV_ITEMS routes</text>
+<rect x="1043.0" y="364.0" width="94.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
+<text x="1090.0" y="376.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">capability parity</text>
+<rect x="52.5" y="781.0" width="95.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
+<text x="100.0" y="793.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">GUI service calls</text>
+<rect x="708.5" y="501.0" width="93.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
+<text x="755.0" y="513.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">TUI service calls</text>
+<rect x="1253.5" y="683.0" width="93.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
+<text x="1300.0" y="695.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">CLI service calls</text>
+<text x="40" y="938" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">LogForge-SIEM  |  Sonix Devs  |  6 Front ends  |  Local-first Rust SIEM over SQLite WAL</text>
+</svg>

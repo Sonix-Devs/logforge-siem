@@ -53,12 +53,16 @@ jobs:
       - name: Check no comments
         shell: bash
         run: ./scripts/ci-run.sh ./scripts/check-no-comments.sh
-      - name: Verify draw.io diagram source
+      - name: Verify diagram geometry and rendered SVG files
+        shell: bash
+        run: ./scripts/ci-run.sh ./scripts/check-diagrams.sh
+      - name: Verify documentation links and command reference
         shell: bash
         run: |
-          set -euo pipefail
-          python3 -B ./docs/diagrams/generate.py
-          git diff --exit-code ./docs/diagrams/logforge-siem.drawio
+          ./scripts/ci-run.sh python3 scripts/check-docs.py
+          ./scripts/ci-run.sh python3 scripts/cli-surface.py --check
+          ./scripts/ci-run.sh python3 scripts/render-labels.py --check
+          ./scripts/ci-run.sh python3 scripts/check-text.py
       - name: Install Linux packages
         run: |
           sudo apt-get update
@@ -173,6 +177,12 @@ jobs:
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Verify documentation links and command reference
+        shell: bash
+        run: |
+          ./scripts/ci-run.sh python3 scripts/check-docs.py
+          ./scripts/ci-run.sh python3 scripts/cli-surface.py --check
+          ./scripts/ci-run.sh python3 scripts/check-text.py
       - name: Build documentation
         shell: bash
         env:

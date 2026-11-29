@@ -9,9 +9,11 @@ The format follows Keep a Changelog and Semantic Versioning.
 ### Added
 
 - Editable 7-page `docs/diagrams/logforge-siem.drawio` diagram workbook and standard-library builder `docs/diagrams/generate.py` with geometry, edge-anchor, and text-fit checks.
+- Seven rendered `docs/images/*.svg` diagrams produced by `docs/diagrams/generate.py`, one per workbook page, checked for drift by `scripts/check-diagrams.sh`.
 
 ### Changed
 
+- Rebuilt all seven diagram pages on a 20 px grid with fixed card sizes, gutter-routed edges and labels placed on their own edge, so nothing overlaps and no text or label is clipped.
 - Streamlined documentation and contributor guide (`CONTRIBUTING.md`, `docs/KNOWN_ISSUES.md`, `docs/INSTALLATION.md`) and consolidated release instructions into `CONTRIBUTING.md`.
 - Updated `README.md`, `Makefile` (`make demo`, `make run`, `make run-tui`), `scripts/demo.sh`, and `docs/TROUBLESHOOTING.md` with step-by-step quick-start workflows across GUI, TUI, and CLI.
 

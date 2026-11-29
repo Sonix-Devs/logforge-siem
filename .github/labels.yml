@@ -1,0 +1,120 @@
+area:alerts:
+  color: "1E3A8A"
+  description: Alerts and triage
+area:cases:
+  color: "1E3A8A"
+  description: Cases and exports
+area:cli:
+  color: "1E3A8A"
+  description: Command line
+area:detections:
+  color: "1E3A8A"
+  description: Rules and correlation
+area:docs:
+  color: "1E3A8A"
+  description: Docs and README
+area:gui:
+  color: "1E3A8A"
+  description: Desktop application
+area:ingest:
+  color: "1E3A8A"
+  description: Sources, queue and listeners
+area:notifications:
+  color: "1E3A8A"
+  description: Notifier and delivery
+area:parsers:
+  color: "1E3A8A"
+  description: Parsing and redaction
+area:search:
+  color: "1E3A8A"
+  description: Query language and search
+area:storage:
+  color: "1E3A8A"
+  description: SQLite and retention
+area:tui:
+  color: "1E3A8A"
+  description: Terminal interface
+area:ui-system:
+  color: "1E3A8A"
+  description: Design system and widgets
+blocked:
+  color: "000000"
+  description: Waiting on something else
+breaking-change:
+  color: "B60205"
+  description: Changes data, flags or settings
+bug:
+  color: "D73A4A"
+  description: Does not work as documented
+chore:
+  color: "E4E669"
+  description: Maintenance
+ci:
+  color: "EDEDED"
+  description: Workflows and build
+dependencies:
+  color: "0366D6"
+  description: Dependency updates
+docs:
+  color: "0075CA"
+  description: Documentation
+duplicate:
+  color: "CFD3D7"
+  description: Already reported
+enhancement:
+  color: "A2EEEF"
+  description: Improvement to a capability
+feature:
+  color: "0E8A16"
+  description: New capability
+good first issue:
+  color: "7057FF"
+  description: Good for a first contribution
+help wanted:
+  color: "008672"
+  description: Contributions welcome
+ignore-for-release:
+  color: "FFFFFF"
+  description: Left out of release notes
+in-progress:
+  color: "5319E7"
+  description: Someone is working on it
+invalid:
+  color: "E4E669"
+  description: Not valid
+needs-info:
+  color: "D876E3"
+  description: Waiting for the reporter
+needs-triage:
+  color: "FEF2C0"
+  description: Waiting for a maintainer
+P0-critical:
+  color: "B60205"
+  description: Blocks use or risks data
+P1-high:
+  color: "D93F0B"
+  description: Plan for the next release
+P2-medium:
+  color: "FBCA04"
+  description: Normal priority
+P3-low:
+  color: "C2E0C6"
+  description: Nice to have
+performance:
+  color: "FBCA04"
+  description: Speed or memory use
+ready:
+  color: "0E8A16"
+  description: Clear and ready to pick up
+refactor:
+  color: "C5DEF5"
+  description: No behavior difference
+security:
+  color: "B60205"
+  description: Security related
+test:
+  color: "BFD4F2"
+  description: Tests and tooling
+wontfix:
+  color: "FFFFFF"
+  description: Will not be worked on

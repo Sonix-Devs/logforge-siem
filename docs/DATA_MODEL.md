@@ -1,6 +1,7 @@
 # Database Schema
 
-![Database schema diagram](images/data-model.svg)
+![Twelve table families in three groups: ingestion and parsers, event store and rules, alerts, cases, and audit](images/data-model.svg)
+*Twelve of the 30 tables, grouped by what writes them; foreign keys and joins between groups are labelled on the arrows.*
 
 All data resides in one SQLite database with `PRAGMA foreign_keys = ON` and `PRAGMA journal_mode = WAL`. Schema migrations live in `src/store/migrations/` (`0001_initial.sql`) and are never edited after release.
 
