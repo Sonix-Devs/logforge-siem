@@ -227,7 +227,10 @@ impl GuiApp {
                     canvas,
                     Rect::new(area.x, area.y + 52, area.w, 128),
                     &format!("Matches Over Time ({} total)", resp.total_matches),
-                    &format!("Brush / filter time window ({})", self.config.default_timezone),
+                    &format!(
+                        "Brush / filter time window ({})",
+                        self.config.default_timezone
+                    ),
                     &bars,
                     None,
                     &self.theme,
@@ -253,13 +256,7 @@ impl GuiApp {
                     if fy + 20 > facet_rect.y + facet_rect.h {
                         break;
                     }
-                    canvas.draw_text(
-                        facet_rect.x + 10,
-                        fy,
-                        hdr,
-                        self.theme.text_on_surface,
-                        1,
-                    );
+                    canvas.draw_text(facet_rect.x + 10, fy, hdr, self.theme.text_on_surface, 1);
                     fy += 16;
                     for item in list.iter().take(4) {
                         if fy + 16 > facet_rect.y + facet_rect.h {

@@ -195,9 +195,7 @@ impl TuiApp {
             KeyCode::Char('c') if self.active_screen() == "alerts" => {
                 if let Ok(alerts) = self.service.list_alerts(None) {
                     if let Some(a) = alerts.get(self.selected_row) {
-                        let _ = self
-                            .service
-                            .close_alerts("tui", &[a.id], "closed from tui");
+                        let _ = self.service.close_alerts("tui", &[a.id], "closed from tui");
                         self.status_line = format!("Closed alert #{}", a.id);
                     }
                 }
@@ -225,8 +223,7 @@ impl TuiApp {
                     if let Some(r) = rules.get(self.selected_row) {
                         let next_enabled = !r.enabled;
                         let _ = self.service.set_rule_enabled("tui", r.id, next_enabled);
-                        self.status_line =
-                            format!("Rule #{} enabled={}", r.id, next_enabled);
+                        self.status_line = format!("Rule #{} enabled={}", r.id, next_enabled);
                     }
                 }
             }

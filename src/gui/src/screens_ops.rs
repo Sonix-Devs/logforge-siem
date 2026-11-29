@@ -148,13 +148,23 @@ impl GuiApp {
             if let Ok((full, evs, notes)) = self.service.get_alert(sel.id) {
                 let info = [
                     format!("Rule: {} (#{})", full.rule_name, full.rule_id),
-                    format!("Status: {} | Hits: {}", full.status.as_str(), full.hit_count),
+                    format!(
+                        "Status: {} | Hits: {}",
+                        full.status.as_str(),
+                        full.hit_count
+                    ),
                     format!(
                         "Assignee: {}",
                         full.assignee.as_deref().unwrap_or("unassigned")
                     ),
-                    format!("First: {}", full.first_seen.format("%Y-%m-%d %H:%M:%S")),
-                    format!("Last:  {}", full.last_seen.format("%Y-%m-%d %H:%M:%S")),
+                    format!(
+                        "First: {}",
+                        full.first_seen_at.format("%Y-%m-%d %H:%M:%S")
+                    ),
+                    format!(
+                        "Last:  {}",
+                        full.last_seen_at.format("%Y-%m-%d %H:%M:%S")
+                    ),
                     format!("Matched Events: {} | Notes: {}", evs.len(), notes.len()),
                     format!("Summary: {}", full.summary),
                 ];

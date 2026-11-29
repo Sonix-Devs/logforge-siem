@@ -148,8 +148,7 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                             {
                                 if let Ok(alerts) = self.app.service.list_alerts(None) {
                                     if let Some(a) = alerts.get(self.app.table.selected_row) {
-                                        let _ =
-                                            self.app.service.acknowledge_alerts("gui", &[a.id]);
+                                        let _ = self.app.service.acknowledge_alerts("gui", &[a.id]);
                                         self.app.status_banner =
                                             format!("Acknowledged alert #{}", a.id);
                                     }

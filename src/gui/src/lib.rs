@@ -101,12 +101,12 @@ impl GuiApp {
     pub fn apply_pivot_filter(&mut self, clause: String) {
         let prev = self.search_input.clone();
         self.undo_stack.push(("search".to_string(), prev));
-        self.search_input = if self.search_input.trim() == "*" || self.search_input.trim().is_empty()
-        {
-            clause
-        } else {
-            format!("({}) AND {clause}", self.search_input)
-        };
+        self.search_input =
+            if self.search_input.trim() == "*" || self.search_input.trim().is_empty() {
+                clause
+            } else {
+                format!("({}) AND {clause}", self.search_input)
+            };
         self.status_banner = format!("Applied filter: {}", self.search_input);
     }
 
