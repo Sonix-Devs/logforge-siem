@@ -9,6 +9,7 @@ The format follows Keep a Changelog and Semantic Versioning.
 ### Changed
 
 - Streamlined documentation and contributor guide (`CONTRIBUTING.md`, `docs/KNOWN_ISSUES.md`, `docs/INSTALLATION.md`) and consolidated release instructions into `CONTRIBUTING.md`.
+- Updated `README.md`, `Makefile` (`make demo`, `make run`, `make run-tui`), `scripts/demo.sh`, and `docs/TROUBLESHOOTING.md` with step-by-step quick-start workflows across GUI, TUI, and CLI.
 
 ## [0.1.0-dev] - 2026-11-28
 

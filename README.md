@@ -8,14 +8,30 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-1E3A8A.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/Sonix-Devs/logforge-siem?include_prereleases)](https://github.com/Sonix-Devs/logforge-siem/releases)
 
-LogForge-SIEM is a local-first security information and event management application built in Rust for solo security analysts, incident responders, detection engineers, educators, and small teams. It runs entirely on the analyst's workstation over one SQLite file in WAL mode, requires no account or external service, and exposes three complete front ends over one service layer: a custom-rendered desktop GUI, a full-screen terminal UI, and a scriptable CLI.
+LogForge-SIEM is a local-first security information and event management application written in Rust for solo security analysts, incident responders, detection engineers, educators, and small teams. It runs offline on your workstation over one SQLite file in WAL mode and provides three front ends over one service layer: a desktop GUI, a full-screen terminal UI, and a scriptable CLI.
+
+**Prerequisites:** Rust `1.89+` via [rustup](https://rustup.rs) (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`). On Linux desktops, install the GUI windowing headers (`sudo apt-get install -y pkg-config libx11-dev libxkbcommon-dev libwayland-dev` on Debian/Ubuntu, `sudo dnf install -y pkgconf-pkg-config libX11-devel libxkbcommon-devel wayland-devel` on Fedora). macOS and Windows need nothing extra beyond Rust and the system C compiler. See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) if a build or display step fails.
+
+```bash
+git clone https://github.com/Sonix-Devs/logforge-siem.git
+cd logforge-siem
+make demo
+make run
+```
+
+Same database in the terminal UI or the CLI:
+
+```bash
+make run-tui
+cargo run --release --package logforge-cli --bin logforge -- search "severity:high OR severity:critical" --limit 20
+```
 
 ## What it does
 
-- Ingests log files in batch, tails rotating files with saved byte offsets, watches directories with globs, and accepts optional loopback-only TCP syslog, UDP syslog, and HTTP JSON lines streams (all network listeners are disabled by default).
+- Ingests log files in batch, tails rotating files with saved byte offsets, watches directories with globs, and accepts optional loopback-only TCP syslog, UDP syslog, and HTTP JSON lines streams (all network listeners are off by default).
 - Parses RFC 3164 syslog, RFC 5424 syslog, JSON lines, ArcSight CEF, QRadar LEEF, Nginx and Apache combined access logs, and key=value logs, with sample-based format auto-detection and custom raw-to-schema field mappings.
-- Redacts passwords, Bearer tokens, private keys, and Luhn-validated payment card numbers before storage so plaintext secrets never enter SQLite tables, FTS5 indexes, or exported reports.
-- Deduplicates repeated log lines within configurable time buckets, enriches events from local CSV asset lists, CIDR ranges, and watchlists, and indexes events for sub-second structured and full-text FTS5 search.
+- Redacts passwords, Bearer tokens, private keys, and Luhn-checked payment card numbers before storage so plaintext secrets never enter SQLite tables, FTS5 indexes, or exported reports.
+- Deduplicates repeated log lines within configurable time buckets, enriches events from local CSV asset lists, CIDR ranges, and watchlists, and indexes events for structured and full-text FTS5 search.
 - Evaluates six correlation rule types (threshold, ordered sequence, rate change, first seen, absence, and distinct count) with persisted window state across restarts, dry-run testing, rule packs, and MITRE ATT&CK technique coverage.
 - Manages deduplicated alerts, investigation cases with chronological timelines, custom dashboards, per-group retention policies with exact dry runs, online SQLite backups, per-user notifications, and a SHA-256 hash-chained audit log.
 
@@ -57,59 +73,77 @@ Optional user autostart file when `logforge notifier install` is run:
 
 ## Download
 
-Prebuilt release archives with GitHub build provenance attestations are published on the [Releases](https://github.com/Sonix-Devs/logforge-siem/releases) page:
+Download a prebuilt archive from the [Releases](https://github.com/Sonix-Devs/logforge-siem/releases) page:
 
-- `logforge-siem-linux-x64.tar.gz`
-- `logforge-siem-macos-arm64.tar.gz`
-- `logforge-siem-windows-x64.exe`
+- Linux (`x86_64`): `logforge-siem-linux-x64.tar.gz`
+- macOS (`arm64`): `logforge-siem-macos-arm64.tar.gz`
+- Windows (`x86_64`): `logforge-siem-windows-x64.exe`
+
+Extract and run on Linux or macOS:
+
+```bash
+tar -xzf logforge-siem-linux-x64.tar.gz
+./logforge version
+```
+
+On Windows (PowerShell):
+
+```powershell
+.\logforge-siem-windows-x64.exe version
+```
 
 ## Install
 
-From source with Rust `1.89` or newer:
+Install `logforge` into `~/.cargo/bin` from a local checkout (ensure `~/.cargo/bin` is on your `PATH`; see [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)):
 
 ```bash
-git clone https://github.com/Sonix-Devs/logforge-siem.git
-cd logforge-siem
-cargo build --release --package logforge-cli --bin logforge
-./target/release/logforge version
+cargo install --path src/cli
+logforge version
 ```
 
-For headless servers without X11 or Wayland libraries:
+On a headless Linux server without X11 or Wayland headers, install the CLI and terminal UI without the desktop GUI feature:
 
 ```bash
-cargo build --release --package logforge-cli --no-default-features --bin logforge
+cargo install --path src/cli --no-default-features
 ```
 
 ## Quick start
 
-Load the seeded synthetic dataset first so every chart, alert queue, and case timeline has realistic data labeled `[DEMO]`:
+Try these first five commands after installing `logforge`:
 
 ```bash
-logforge --db ./quickstart.db demo load
-logforge --db ./quickstart.db search "severity:high OR severity:critical" --limit 20
-logforge --db ./quickstart.db alert list
-logforge --db ./quickstart.db case show 1
-logforge --db ./quickstart.db audit verify
-logforge --db ./quickstart.db tui
+logforge demo load
+logforge search "severity:high OR severity:critical" --limit 20
+logforge alert list
+logforge case show 1
+logforge audit verify
 ```
 
-Remove all synthetic records at any time:
-
-```bash
-logforge --db ./quickstart.db demo clear
-```
-
-## Usage
-
-Launch any of the three front ends against the same database file:
+Open the desktop GUI or the terminal UI on that same database (`make demo` then `make run` or `make run-tui` also work directly from a source checkout without `cargo install`):
 
 ```bash
 logforge gui
 logforge tui
+```
+
+Remove all `[DEMO]` records when you are ready to ingest your own logs:
+
+```bash
+logforge demo clear
+```
+
+If a command fails on your setup, check [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+
+## Usage
+
+Ingest files, search with time windows, acknowledge alerts, and export investigation reports:
+
+```bash
 logforge ingest file examples/logs/ssh_auth.log --parser rfc5424
 logforge search "action:ssh_login AND outcome:failure" --from -24h --tz UTC --format json
 logforge alert ack 1
 logforge case export 1 --report-format markdown --out case-1.md
+logforge backup create logforge-backup.db
 ```
 
 ![Search screen with synthetic demo data](docs/images/screenshot-search.png)
@@ -141,7 +175,7 @@ logforge case export 1 --report-format markdown --out case-1.md
 Six rule kinds run in `src/detect`:
 
 - `threshold`: `N` matching events per optional `group_key` within `window_seconds`.
-- `sequence`:2 or more ordered step queries matching the same `group_key` within `window_seconds`.
+- `sequence`: 2 or more ordered step queries matching the same `group_key` within `window_seconds`.
 - `rate_change`: short-window event rate exceeding `factor` times the prior baseline window.
 - `first_seen`: new value on `value_field` per optional `scope_field` after initial baseline observation.
 - `absence`: `group_key` stops emitting matching events for `max_silence_seconds`.
@@ -172,7 +206,7 @@ Every optional listener (`tcp_syslog_bind`, `udp_syslog_bind`, `http_jsonl_bind`
 - [Storage schema and SQLite tables](docs/DATA_MODEL.md)
 - [Query language specification](docs/QUERY_LANGUAGE.md)
 - [Detection rules and packs](docs/DETECTION_RULES.md)
-- [Installation and platform verification](docs/INSTALLATION.md)
+- [Installation](docs/INSTALLATION.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Security posture](docs/SECURITY_MODEL.md)
 - [Threat analysis](docs/THREAT_MODEL.md)
@@ -182,11 +216,11 @@ Every optional listener (`tcp_syslog_bind`, `udp_syslog_bind`, `http_jsonl_bind`
 
 ## Security
 
-LogForge-SIEM runs offline, stores data locally, binds optional listeners strictly to loopback, compiles queries exclusively to bound SQLite parameters, redacts secrets prior to disk persistence, and verifies state mutations with a SHA-256 hash chain (`logforge audit verify`). Report vulnerabilities privately via [SECURITY.md](SECURITY.md).
+LogForge-SIEM runs offline, stores data locally, binds optional listeners strictly to loopback, compiles queries exclusively to bound SQLite parameters, redacts secrets prior to disk persistence, and checks state mutations with a SHA-256 hash chain (`logforge audit verify`). Report vulnerabilities privately via [SECURITY.md](SECURITY.md).
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before opening a pull request against `dev`. Run `make check` locally to verify formatting, Clippy, headless builds, unit and acceptance tests, and rustdoc.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before opening a pull request against `dev`. Run `make check` locally to check formatting, Clippy, headless builds, unit and acceptance tests, and rustdoc.
 
 ## License
 

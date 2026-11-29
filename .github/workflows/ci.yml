@@ -206,4 +206,25 @@ jobs:
           ./scripts/ci-run.sh "$BIN" version
           ./scripts/ci-run.sh "$BIN" --db ./smoke.db demo load
           ./scripts/ci-run.sh "$BIN" --db ./smoke.db search "severity:high OR severity:critical" --limit 10 --format json
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db alert list
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db case show 1
           ./scripts/ci-run.sh "$BIN" --db ./smoke.db audit verify
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db ingest file examples/logs/ssh_auth.log --parser rfc5424
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db search "action:ssh_login AND outcome:failure" --from -24h --tz UTC --format json
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db alert ack 1
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db case export 1 --report-format markdown --out ./smoke-case-1.md
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db backup create ./smoke-backup.db
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db config list
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db config set drop_policy drop_newest
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db config set queue_capacity 16384
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db config theme dark
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db config export ./smoke-settings.json
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db demo clear
+      - name: Verify Makefile demo and cargo install on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          LOGFORGE_DB=./make-demo.db make demo
+          cargo install --path src/cli --root ./tmp-install --locked
+          ./tmp-install/bin/logforge version
