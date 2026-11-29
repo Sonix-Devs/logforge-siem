@@ -2,12 +2,9 @@ use chrono::{DateTime, Utc};
 use chrono_tz::Tz;
 use clap::CommandFactory;
 use logforge_core::*;
-use logforge_detect::RulePack;
 use logforge_query::parse_time_expr;
-use logforge_report::ExportFormat;
-use logforge_service::{LogforgeService, SettingsBundle};
+use logforge_service::LogforgeService;
 use std::io::Write;
-use std::path::PathBuf;
 
 mod admin;
 mod args;

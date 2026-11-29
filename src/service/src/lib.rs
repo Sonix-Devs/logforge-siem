@@ -34,7 +34,7 @@ mod admin;
 mod detections;
 mod intake;
 
-use intake::reload_engine;
+use intake::{handle_fired_detection, reload_engine};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct IngestSummary {

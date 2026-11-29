@@ -1,4 +1,6 @@
 use super::*;
+use logforge_service::SettingsBundle;
+use std::path::PathBuf;
 
 pub(crate) fn handle_dashboard_cmd(
     service: &LogforgeService,

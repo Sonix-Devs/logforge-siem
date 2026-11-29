@@ -1,4 +1,6 @@
 use super::*;
+use logforge_detect::RulePack;
+use logforge_report::ExportFormat;
 
 pub(crate) fn handle_rule_cmd(
     service: &LogforgeService,
