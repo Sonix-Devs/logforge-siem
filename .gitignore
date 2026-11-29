@@ -6,6 +6,7 @@
 *.sqlite
 *.sqlite3
 *.log
+!examples/logs/*.log
 .env
 .env.*
 .DS_Store

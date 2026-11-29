@@ -1,0 +1,342 @@
+use logforge_core::*;
+use logforge_report::{render_case_report, ExportFormat};
+use logforge_service::LogforgeService;
+use logforge_ui::*;
+use std::path::Path;
+
+const OFFLINE_USAGE_DOC: &str = include_str!("../../../docs/USAGE.md");
+
+mod screens_intake;
+mod screens_ops;
+mod window;
+
+pub use window::{run_desktop_gui, try_load_png_rgba};
+
+pub const GUI_CAPABILITIES: &[&str] = &[
+    "overview",
+    "search",
+    "saved_queries",
+    "sources",
+    "schema",
+    "detections",
+    "alerts",
+    "cases",
+    "dashboards",
+    "retention",
+    "notifications",
+    "audit",
+    "settings",
+    "about",
+    "command_palette",
+    "drag_drop_ingest",
+];
+
+pub struct GuiApp {
+    pub service: LogforgeService,
+    pub config: AppConfig,
+    pub theme: ThemeTokens,
+    pub rail: NavRailState,
+    pub search_input: String,
+    pub search_editing: bool,
+    pub command_palette_open: bool,
+    pub command_query: String,
+    pub command_selected: usize,
+    pub table: DataTableState,
+    pub about_tab: usize,
+    pub about_search: String,
+    pub settings_section: usize,
+    pub settings_search: String,
+    pub external_url_dialog: Option<(String, String)>,
+    pub undo_stack: Vec<(String, String)>,
+    pub status_banner: String,
+    brand_logo: Option<(u32, u32, Vec<u8>)>,
+}
+
+impl GuiApp {
+    pub fn new(service: LogforgeService, width: u32) -> Result<Self> {
+        let config = service.get_config()?;
+        let theme = ThemeTokens::from_choice(config.theme);
+        let rail = NavRailState::new(config.rail_expanded, &config.last_screen, width);
+        let table = DataTableState::new(default_columns());
+        let brand_logo = try_load_png_rgba(Path::new("assets/brand/sonix-devs.png"));
+
+        Ok(Self {
+            service,
+            config,
+            theme,
+            rail,
+            search_input: "*".to_string(),
+            search_editing: false,
+            command_palette_open: false,
+            command_query: String::new(),
+            command_selected: 0,
+            table,
+            about_tab: 0,
+            about_search: String::new(),
+            settings_section: 0,
+            settings_search: String::new(),
+            external_url_dialog: None,
+            undo_stack: Vec::new(),
+            status_banner: "Ready (offline SQLite WAL mode)".to_string(),
+            brand_logo,
+        })
+    }
+
+    pub fn active_screen(&self) -> &'static str {
+        self.rail.current_item().id
+    }
+
+    pub fn select_screen(&mut self, id: &str) {
+        let prev = self.active_screen().to_string();
+        if prev != id {
+            self.undo_stack.push(("screen".to_string(), prev));
+        }
+        self.rail.select_by_id(id, self.config.reduced_motion);
+        self.config.last_screen = id.to_string();
+        let _ = self.service.update_config("gui", self.config.clone());
+        self.table.selected_row = 0;
+        self.table.scroll_row = 0;
+    }
+
+    pub fn apply_pivot_filter(&mut self, clause: String) {
+        let prev = self.search_input.clone();
+        self.undo_stack.push(("search".to_string(), prev));
+        self.search_input =
+            if self.search_input.trim() == "*" || self.search_input.trim().is_empty() {
+                clause
+            } else {
+                format!("({}) AND {clause}", self.search_input)
+            };
+        self.status_banner = format!("Applied filter: {}", self.search_input);
+    }
+
+    pub fn undo_last(&mut self) -> bool {
+        let Some((kind, prev)) = self.undo_stack.pop() else {
+            self.status_banner = "Nothing to undo".to_string();
+            return false;
+        };
+        match kind.as_str() {
+            "search" => {
+                self.search_input = prev;
+                self.status_banner = format!("Restored query: {}", self.search_input);
+                true
+            }
+            "screen" => {
+                self.rail.select_by_id(&prev, self.config.reduced_motion);
+                self.status_banner = format!("Returned to {prev}");
+                true
+            }
+            _ => false,
+        }
+    }
+
+    pub fn toggle_rail(&mut self) {
+        self.rail.toggle(self.config.reduced_motion);
+        self.config.rail_expanded = self.rail.expanded;
+        let _ = self.service.update_config("gui", self.config.clone());
+    }
+
+    pub fn handle_dropped_file(&mut self, path: &Path) {
+        match self
+            .service
+            .ingest_file("gui-drop", path, None, None, false)
+        {
+            Ok(sum) => {
+                self.status_banner = format!(
+                    "Ingested {}: {} inserted, {} duplicates, {} alerts",
+                    path.display(),
+                    sum.inserted_events,
+                    sum.duplicate_events,
+                    sum.alerts_raised
+                );
+            }
+            Err(e) => {
+                self.status_banner = format!("Ingest error: {e} ({})", e.fix_hint());
+            }
+        }
+    }
+
+    pub fn request_github_link(&mut self, is_bug_report: bool) {
+        if is_bug_report {
+            let preview = match self.service.doctor() {
+                Ok(doc) => format!(
+                    "Version={} OS={} Arch={} ListenersOff={}",
+                    doc.version, doc.os, doc.arch, !doc.network_listeners_active
+                ),
+                Err(_) => "Diagnostics unavailable".to_string(),
+            };
+            self.external_url_dialog = Some((
+                "https://github.com/Sonix-Devs/logforge-siem/issues/new/choose".to_string(),
+                format!("Sanitized preview included: {preview}"),
+            ));
+        } else {
+            self.external_url_dialog = Some((
+                "https://github.com/Sonix-Devs/logforge-siem".to_string(),
+                "Opens repository page in default browser only if confirmed.".to_string(),
+            ));
+        }
+    }
+
+    pub fn render_frame(&mut self, canvas: &mut Canvas, dt_ms: f32) {
+        self.rail.tick(dt_ms, self.config.reduced_motion);
+        if let Ok(ov) = self.service.overview() {
+            self.rail.open_alerts_badge = ov.open_alerts;
+            self.rail.unread_notifications_badge = ov.unread_notifications;
+        }
+
+        canvas.clear(self.theme.base);
+        let win_w = canvas.width() as i32;
+        let win_h = canvas.height() as i32;
+
+        self.rail
+            .render(canvas, win_h, &self.theme, self.config.reduced_motion);
+
+        let rail_w = self.rail.current_width_px(self.config.reduced_motion);
+        let slide_y = self.rail.content_slide_offset_y(self.config.reduced_motion);
+
+        let cmd_bar = Rect::new(rail_w + 16, 12, (win_w - rail_w - 32).max(200), 44);
+        canvas.fill_rounded_rect(cmd_bar, 8, self.theme.surface);
+        canvas.stroke_rounded_rect(cmd_bar, 8, self.theme.border);
+
+        let item = self.rail.current_item();
+        canvas.draw_text(
+            cmd_bar.x + 16,
+            cmd_bar.y + 10,
+            item.label,
+            self.theme.text_on_surface,
+            2,
+        );
+        let bell = format!(
+            "[Ctrl+K Palette]  [Bell: {}]  {}",
+            self.rail.unread_notifications_badge, self.status_banner
+        );
+        canvas.draw_text_clipped(
+            cmd_bar.x + 260,
+            cmd_bar.y + 18,
+            &bell,
+            self.theme.text_on_surface,
+            1,
+            Rect::new(cmd_bar.x + 256, cmd_bar.y + 4, cmd_bar.w - 268, 36),
+        );
+
+        let content_rect = Rect::new(
+            rail_w + 16,
+            68 + slide_y,
+            (win_w - rail_w - 32).max(200),
+            (win_h - 84).max(160),
+        );
+
+        match item.id {
+            "overview" => self.render_overview(canvas, content_rect),
+            "search" => self.render_search(canvas, content_rect),
+            "saved_queries" => self.render_saved_queries(canvas, content_rect),
+            "sources" => self.render_sources(canvas, content_rect),
+            "schema" => self.render_schema(canvas, content_rect),
+            "detections" => self.render_detections(canvas, content_rect),
+            "alerts" => self.render_alerts(canvas, content_rect),
+            "cases" => self.render_cases(canvas, content_rect),
+            "dashboards" => self.render_dashboards(canvas, content_rect),
+            "retention" => self.render_retention(canvas, content_rect),
+            "notifications" => self.render_notifications(canvas, content_rect),
+            "audit" => self.render_audit(canvas, content_rect),
+            "settings" => self.render_settings(canvas, content_rect),
+            "about" => self.render_about(canvas, content_rect),
+            _ => self.render_overview(canvas, content_rect),
+        }
+
+        if self.command_palette_open {
+            let entries: Vec<(&str, &str)> = NAV_ITEMS
+                .iter()
+                .filter(|n| {
+                    self.command_query.is_empty()
+                        || n.label
+                            .to_ascii_lowercase()
+                            .contains(&self.command_query.to_ascii_lowercase())
+                })
+                .map(|n| (n.label, n.shortcut))
+                .collect();
+            draw_command_palette(
+                canvas,
+                win_w,
+                &self.command_query,
+                &entries,
+                self.command_selected,
+                &self.theme,
+            );
+        }
+
+        if let Some((url, preview)) = &self.external_url_dialog {
+            let dlg = Rect::new((win_w - 560) / 2, (win_h - 180) / 2, 560, 180);
+            canvas.fill_rounded_rect(dlg, 10, self.theme.raised);
+            canvas.stroke_rounded_rect(dlg, 10, self.theme.brand);
+            canvas.draw_text(
+                dlg.x + 20,
+                dlg.y + 20,
+                "Confirm External URL",
+                self.theme.text_on_surface,
+                2,
+            );
+            canvas.draw_text(dlg.x + 20, dlg.y + 56, url, self.theme.text_on_surface, 1);
+            canvas.draw_text(
+                dlg.x + 20,
+                dlg.y + 80,
+                preview,
+                self.theme.text_on_surface,
+                1,
+            );
+            draw_button(
+                canvas,
+                Rect::new(dlg.x + 20, dlg.y + 124, 140, 32),
+                "Cancel (Esc)",
+                false,
+                ControlState::Focused,
+                &self.theme,
+            );
+        }
+    }
+}
+
+fn default_columns() -> Vec<TableColumn> {
+    vec![
+        TableColumn {
+            key: "c0".to_string(),
+            title: "Time / ID".to_string(),
+            width_px: 120,
+            visible: true,
+            pinned: true,
+            numeric_max: None,
+        },
+        TableColumn {
+            key: "c1".to_string(),
+            title: "Severity / Kind".to_string(),
+            width_px: 128,
+            visible: true,
+            pinned: false,
+            numeric_max: None,
+        },
+        TableColumn {
+            key: "c2".to_string(),
+            title: "Host / Status".to_string(),
+            width_px: 132,
+            visible: true,
+            pinned: false,
+            numeric_max: None,
+        },
+        TableColumn {
+            key: "c3".to_string(),
+            title: "User / Key".to_string(),
+            width_px: 132,
+            visible: true,
+            pinned: false,
+            numeric_max: None,
+        },
+        TableColumn {
+            key: "c4".to_string(),
+            title: "Summary / Message".to_string(),
+            width_px: 420,
+            visible: true,
+            pinned: false,
+            numeric_max: None,
+        },
+    ]
+}

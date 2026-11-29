@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to LogForge-SIEM are documented in this file.
+
+The format follows Keep a Changelog and Semantic Versioning.
+
+## [Unreleased]
+
+### Added
+
+- Editable 7-page `docs/diagrams/logforge-siem.drawio` diagram workbook and standard-library builder `docs/diagrams/generate.py` with geometry, edge-anchor, and text-fit checks.
+
+### Changed
+
+- Streamlined documentation and contributor guide (`CONTRIBUTING.md`, `docs/KNOWN_ISSUES.md`, `docs/INSTALLATION.md`) and consolidated release instructions into `CONTRIBUTING.md`.
+- Updated `README.md`, `Makefile` (`make demo`, `make run`, `make run-tui`), `scripts/demo.sh`, and `docs/TROUBLESHOOTING.md` with step-by-step quick-start workflows across GUI, TUI, and CLI.
+
+## [0.1.0-dev] - 2026-11-28
+
+### Added
+
+- 13-crate Rust workspace (`core`, `store`, `ingest`, `parse`, `detect`, `service`, `query`, `report`, `notify`, `ui`, `gui`, `tui`, `cli`).
+- SQLite WAL storage engine with embedded migration `0001_initial.sql`, FTS5 full-text index, online backup/restore, retention dry-run and execution, and SHA-256 hash-chained `audit_log`.
+- Seven built-in parsers (RFC 3164, RFC 5424, JSON lines, CEF, LEEF, Nginx/Apache combined, key=value), sample format auto-detection, UTC timestamp normalization, secret/Luhn redaction, deduplication, and local asset/CIDR/watchlist enrichment.
+- Bounded intake queue (`block_reader` and `drop_newest` policies), resume-offset file tailing with rotation detection, directory glob ingestion, and opt-in loopback-only TCP/UDP/HTTP listeners.
+- Parameterized query language compiler supporting boolean logic, wildcards, ranges, relative/explicit timestamps, IPv4/IPv6 CIDR matching, `exists:field`, and FTS5 `MATCH`.
+- Stateful correlation engine across six rule types with SQLite window persistence across restarts, dry-run rule tester, starter rule pack, and MITRE ATT&CK coverage reporting.
+- Custom from-scratch design system (`src/ui`) with `ui-gallery`, WCAG 2.2 AA contrast verification, custom charts and tables, and animated collapsible navigation rail (`248 px` / `64 px`, `25 ms` label stagger, smooth sliding active tile).
+- Desktop GUI (`src/gui`), full-screen Terminal UI (`src/tui`), and scriptable CLI (`src/cli`) with `--format table|json|csv`, shell completions, man page generation, and seeded demo dataset (`demo load` / `demo clear`).

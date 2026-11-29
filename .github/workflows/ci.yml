@@ -1,0 +1,236 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev]
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  format:
+    name: format
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: rustfmt
+      - name: Check formatting
+        shell: bash
+        run: |
+          if ! cargo fmt --all -- --check; then
+            cargo fmt --all
+            git diff > /tmp/rustfmt.diff
+            python3 - <<'PY'
+          with open("/tmp/rustfmt.diff", "r", encoding="utf-8", errors="replace") as fh:
+              diff = fh.read()
+          chunk_size = 3800
+          for i in range(0, min(len(diff), chunk_size * 9), chunk_size):
+              part = diff[i:i+chunk_size].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              print(f"::error title=rustfmt diff part {i // chunk_size + 1}::{part}")
+          PY
+            exit 1
+          fi
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check no comments
+        shell: bash
+        run: ./scripts/ci-run.sh ./scripts/check-no-comments.sh
+      - name: Verify draw.io diagram source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B ./docs/diagrams/generate.py
+          git diff --exit-code ./docs/diagrams/logforge-siem.drawio
+      - name: Install Linux packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libx11-dev libxkbcommon-dev libwayland-dev
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: clippy
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Run Clippy
+        shell: bash
+        run: ./scripts/ci-run.sh cargo clippy --workspace --all-targets -- -D warnings
+
+  test:
+    name: test
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libx11-dev libxkbcommon-dev libwayland-dev
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Run workspace tests
+        shell: bash
+        run: ./scripts/ci-run.sh cargo test --workspace --all-targets
+
+  build-no-gui:
+    name: build-no-gui
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build CLI without GUI feature
+        shell: bash
+        run: ./scripts/ci-run.sh cargo build --package logforge-cli --no-default-features
+
+  sql-tests:
+    name: sql-tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Run SQL and store tests
+        shell: bash
+        run: ./scripts/ci-run.sh cargo test --package logforge-store --all-targets
+
+  deny:
+    name: deny
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Install cargo-deny
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.2/cargo-deny-0.22.2-x86_64-unknown-linux-musl.tar.gz \
+            | tar -xz -C "$HOME/.cargo/bin" --strip-components=1 cargo-deny-0.22.2-x86_64-unknown-linux-musl/cargo-deny
+      - name: Generate lockfile if needed
+        shell: bash
+        run: ./scripts/ci-run.sh cargo generate-lockfile
+      - name: Check licenses, bans, advisories and sources
+        shell: bash
+        run: |
+          if ! cargo deny --all-features check > /tmp/deny.log 2>&1; then
+            cat /tmp/deny.log
+            python3 - <<'PY'
+          with open("/tmp/deny.log", "r", encoding="utf-8", errors="replace") as fh:
+              txt = fh.read()
+          chunk = 3800
+          for i in range(0, min(len(txt), chunk * 6), chunk):
+              part = txt[i:i+chunk].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              print(f"::error title=cargo deny part {i // chunk + 1}::{part}")
+          PY
+            exit 1
+          fi
+
+  docs:
+    name: docs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Linux packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libx11-dev libxkbcommon-dev libwayland-dev
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build documentation
+        shell: bash
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: ./scripts/ci-run.sh cargo doc --workspace --no-deps
+
+  smoke:
+    name: smoke
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libx11-dev libxkbcommon-dev libwayland-dev
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build CLI binary
+        shell: bash
+        run: ./scripts/ci-run.sh cargo build --package logforge-cli --bin logforge
+      - name: Run smoke commands
+        shell: bash
+        run: |
+          set -euo pipefail
+          BIN="./target/debug/logforge"
+          if [ -f "./target/debug/logforge.exe" ]; then
+            BIN="./target/debug/logforge.exe"
+          fi
+          ./scripts/ci-run.sh "$BIN" version
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db demo load
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db search "severity:high OR severity:critical" --limit 10 --format json
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db alert list
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db case show 1
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db audit verify
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db ingest file examples/logs/ssh_auth.log --parser rfc5424
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db search "action:ssh_login AND outcome:failure" --from -24h --tz UTC --format json
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db alert ack 1
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db case export 1 --report-format markdown --out ./smoke-case-1.md
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db backup create ./smoke-backup.db
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db config list
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db config set drop_policy drop_newest
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db config set queue_capacity 16384
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db config theme dark
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db config export ./smoke-settings.json
+          ./scripts/ci-run.sh "$BIN" --db ./smoke.db demo clear
+      - name: Verify Makefile demo and cargo install on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          LOGFORGE_DB=./make-demo.db make demo
+          cargo install --path src/cli --root ./tmp-install --locked
+          ./tmp-install/bin/logforge version

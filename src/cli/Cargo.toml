@@ -1,0 +1,49 @@
+[package]
+name = "logforge-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "logforge"
+path = "src/main.rs"
+
+[[bench]]
+name = "pipeline_bench"
+path = "../../benches/pipeline_bench.rs"
+harness = false
+
+[features]
+default = ["gui"]
+gui = ["dep:logforge-gui"]
+
+[dependencies]
+chrono.workspace = true
+chrono-tz.workspace = true
+clap.workspace = true
+clap_complete.workspace = true
+clap_mangen.workspace = true
+csv.workspace = true
+logforge-core.workspace = true
+logforge-detect.workspace = true
+logforge-gui = { workspace = true, optional = true }
+logforge-notify.workspace = true
+logforge-parse.workspace = true
+logforge-query.workspace = true
+logforge-report.workspace = true
+logforge-service.workspace = true
+logforge-tui.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+logforge-ingest.workspace = true
+logforge-store.workspace = true
+logforge-ui.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+rusqlite.workspace = true
+tempfile.workspace = true

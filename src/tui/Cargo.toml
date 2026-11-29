@@ -1,0 +1,14 @@
+[package]
+name = "logforge-tui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+crossterm.workspace = true
+logforge-core.workspace = true
+logforge-report.workspace = true
+logforge-service.workspace = true
+logforge-ui.workspace = true
