@@ -133,7 +133,9 @@ pub enum Commands {
     },
     Doctor,
     Version,
-    Completions { shell: Shell },
+    Completions {
+        shell: Shell,
+    },
     Manpage,
 }
 
