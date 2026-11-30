@@ -1,4 +1,5 @@
 use super::*;
+use crate::search_summary::{Summary, SummaryRow};
 
 impl SqliteStore {
     pub fn begin_tx(&mut self) -> Result<rusqlite::Transaction<'_>> {
@@ -374,53 +375,7 @@ impl SqliteStore {
         }
         let full_where = clauses.join(" AND ");
 
-        let count_sql = format!("SELECT COUNT(*) FROM events e WHERE {full_where}");
-        let total_matches: i64 = self
-            .conn
-            .query_row(&count_sql, params_from_iter(sql_params.iter()), |r| {
-                r.get(0)
-            })
-            .map_err(map_sql_err)?;
-
-        let hist_sql = format!(
-            "SELECT (e.event_ts_epoch / 300) * 300 AS b, COUNT(*)
-             FROM events e WHERE {full_where}
-             GROUP BY b ORDER BY b ASC LIMIT 288"
-        );
-        let histogram = {
-            let mut stmt = self.conn.prepare(&hist_sql).map_err(map_sql_err)?;
-            let rows = stmt
-                .query_map(params_from_iter(sql_params.iter()), |r| {
-                    Ok(HistogramBucket {
-                        bucket_epoch: r.get(0)?,
-                        count: r.get::<_, i64>(1)? as u64,
-                    })
-                })
-                .map_err(map_sql_err)?;
-            collect_rows(rows)?
-        };
-
-        let top_hosts = self.query_facet(&full_where, &sql_params, "COALESCE(e.host, '(none)')")?;
-        let top_users = self.query_facet(&full_where, &sql_params, "COALESCE(e.user, '(none)')")?;
-        let top_severities = self.query_facet(&full_where, &sql_params, "e.severity")?;
-        let top_sources = {
-            let sql = format!(
-                "SELECT s.name, COUNT(*) AS c
-                 FROM events e JOIN sources s ON s.id = e.source_id
-                 WHERE {full_where}
-                 GROUP BY s.name ORDER BY c DESC, s.name ASC LIMIT 8"
-            );
-            let mut stmt = self.conn.prepare(&sql).map_err(map_sql_err)?;
-            let rows = stmt
-                .query_map(params_from_iter(sql_params.iter()), |r| {
-                    Ok(FacetCount {
-                        value: r.get(0)?,
-                        count: r.get::<_, i64>(1)? as u64,
-                    })
-                })
-                .map_err(map_sql_err)?;
-            collect_rows(rows)?
-        };
+        let summary = self.scan_summary(&full_where, &sql_params)?;
 
         let mut page_params = sql_params;
         page_params.push(BoundParam(SqlParam::Int(req.limit as i64)));
@@ -444,38 +399,47 @@ impl SqliteStore {
         let events = collect_rows(rows)?;
 
         Ok(SearchResponse {
-            total_matches: total_matches.max(0) as u64,
+            total_matches: summary.total,
             events,
-            histogram,
-            top_hosts,
-            top_users,
-            top_sources,
-            top_severities,
+            histogram: summary.histogram,
+            top_hosts: summary.hosts,
+            top_users: summary.users,
+            top_sources: summary.sources,
+            top_severities: summary.severities,
         })
     }
 
-    fn query_facet(
-        &self,
-        where_clause: &str,
-        sql_params: &[BoundParam],
-        expr: &str,
-    ) -> Result<Vec<FacetCount>> {
+    fn scan_summary(&self, full_where: &str, sql_params: &[BoundParam]) -> Result<Summary> {
         let sql = format!(
-            "SELECT {expr} AS val, COUNT(*) AS c
-             FROM events e
-             WHERE {where_clause}
-             GROUP BY val ORDER BY c DESC, val ASC LIMIT 8"
+            "SELECT e.event_ts_epoch / 300 AS bucket,
+                    COALESCE(e.host, '(none)') AS host,
+                    COALESCE(e.user, '(none)') AS user,
+                    e.severity AS severity,
+                    COALESCE(s.name, '(none)') AS source,
+                    COUNT(*) AS c
+             FROM events e LEFT JOIN sources s ON s.id = e.source_id
+             WHERE {full_where}
+             GROUP BY bucket, host, user, severity, source"
         );
         let mut stmt = self.conn.prepare(&sql).map_err(map_sql_err)?;
         let rows = stmt
-            .query_map(params_from_iter(sql_params.iter()), |r| {
-                Ok(FacetCount {
-                    value: r.get(0)?,
-                    count: r.get::<_, i64>(1)? as u64,
+            .query_map(params_from_iter(sql_params.iter()), |row| {
+                Ok(SummaryRow {
+                    bucket: row.get(0)?,
+                    host: row.get(1)?,
+                    user: row.get(2)?,
+                    severity: row.get(3)?,
+                    source: row.get(4)?,
+                    count: row.get::<_, i64>(5)? as u64,
                 })
             })
             .map_err(map_sql_err)?;
-        collect_rows(rows)
+        let mut summary = Summary::default();
+        for row in rows {
+            summary.add(row?);
+        }
+        summary.finish();
+        Ok(summary)
     }
 
     pub fn contains_plaintext_anywhere(&self, needle: &str) -> Result<bool> {

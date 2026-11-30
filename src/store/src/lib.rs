@@ -22,6 +22,7 @@ mod events;
 mod helpers;
 mod retention;
 mod rules;
+mod search_summary;
 mod settings;
 mod sources;
 
