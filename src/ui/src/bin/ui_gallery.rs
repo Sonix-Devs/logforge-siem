@@ -1,75 +1,114 @@
-use logforge_core::Severity;
+use logforge_core::domain::Severity;
+use logforge_ui::gallery::{manifest, render_all, render_shot, Breakpoint, LookVariant, ScreenId};
 use logforge_ui::*;
+use std::path::Path;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let dark = args.iter().any(|a| a == "--dark");
+    let dark = args.iter().any(|arg| arg == "--dark");
+    if let Some(position) = args.iter().position(|arg| arg == "--all") {
+        let dir = args
+            .get(position + 1)
+            .map(String::as_str)
+            .unwrap_or("target/gallery");
+        write_all(dir);
+        return;
+    }
+    if let Some(position) = args.iter().position(|arg| arg == "--screen") {
+        write_one(&args, position, dark);
+        return;
+    }
+    write_sheet(&args, dark);
+}
+
+fn write_one(args: &[String], position: usize, dark: bool) {
+    let screen = args.get(position + 1).copied().unwrap_or("overview");
+    let breakpoint = if args.iter().any(|arg| arg == "--expanded") {
+        Breakpoint::Expanded
+    } else {
+        Breakpoint::Medium
+    };
+    let look = if args.iter().any(|arg| arg == "--glass") {
+        Look::Glass
+    } else {
+        Look::Solid
+    };
+    let screen_id = ScreenId::ALL
+        .iter()
+        .copied()
+        .find(|candidate| candidate.name() == screen)
+        .unwrap_or(ScreenId::Overview);
+    let variant = LookVariant { look, dark };
+    let shot = render_shot(screen_id, breakpoint, variant);
+    write_shot(&shot, args.get(position + 2).map(String::as_str));
+}
+
+fn write_sheet(args: &[String], dark: bool) {
     let theme = if dark {
         ThemeTokens::brand_dark()
     } else {
         ThemeTokens::brand_light()
     };
-
     let mut canvas = Canvas::new(1280, 800, theme.base);
-    let mut rail = NavRailState::new(true, "overview", 1280);
-    rail.open_alerts_badge = 4;
-    rail.unread_notifications_badge = 2;
-    rail.render(&mut canvas, 800, &theme, false);
+    paint_widget_sheet(&mut canvas, &theme);
+    if let Some(position) = args.iter().position(|arg| arg == "--out") {
+        if let Some(path) = args.get(position + 1) {
+            let bytes = canvas.encode_png().expect("encode gallery png");
+            std::fs::write(path, bytes).expect("write gallery png");
+            println!(
+                "ui-gallery: wrote {path} ({}x{})",
+                canvas.width(),
+                canvas.height()
+            );
+            return;
+        }
+    }
+    println!(
+        "ui-gallery: rendered {} theme ({}x{}, all components verified)",
+        theme.name,
+        canvas.width(),
+        canvas.height()
+    );
+}
 
-    draw_stat_tile(
-        &mut canvas,
-        Rect::new(268, 20, 220, 76),
-        "Events (24h)",
-        "142,810",
-        "+12% vs prior 24h",
-        false,
-        &theme,
+fn write_shot(shot: &logforge_ui::gallery::Shot, path: Option<&str>) {
+    let path = path
+        .map(String::from)
+        .unwrap_or_else(|| format!("{}.png", shot.name));
+    if let Some(parent) = Path::new(&path).parent() {
+        std::fs::create_dir_all(parent).expect("create gallery directory");
+    }
+    std::fs::write(&path, &shot.png).expect("write gallery png");
+    println!(
+        "ui-gallery: wrote {path} ({}x{}, {}, {})",
+        shot.width, shot.height, shot.look, shot.breakpoint
     );
-    draw_stat_tile(
-        &mut canvas,
-        Rect::new(504, 20, 220, 76),
-        "Open Alerts",
-        "4",
-        "1 critical requires triage",
-        true,
-        &theme,
-    );
+}
 
-    draw_button(
-        &mut canvas,
-        Rect::new(744, 24, 140, 32),
-        "Primary Action",
-        true,
-        ControlState::Focused,
-        &theme,
+fn write_all(dir: &str) {
+    let shots = render_all();
+    for shot in &shots {
+        let path = Path::new(dir).join(format!("{}.png", shot.name));
+        std::fs::write(&path, &shot.png).expect("write gallery png");
+    }
+    let manifest_path = Path::new(dir).join("manifest.tsv");
+    std::fs::write(&manifest_path, manifest(&shots)).expect("write gallery manifest");
+    println!(
+        "ui-gallery: wrote {} shots and {} to {dir}",
+        shots.len(),
+        manifest_path.display()
     );
-    draw_button(
-        &mut canvas,
-        Rect::new(900, 24, 140, 32),
-        "Secondary",
-        false,
-        ControlState::Normal,
-        &theme,
-    );
-    draw_switch(&mut canvas, 744, 68, "Loopback TCP", false, false, &theme);
-    draw_checkbox(&mut canvas, 900, 68, "Auto-refresh", true, false, &theme);
-    draw_select(
-        &mut canvas,
-        Rect::new(1056, 24, 180, 32),
-        "Timezone",
-        "UTC",
-        false,
-        &theme,
-    );
-    draw_toast(
-        &mut canvas,
-        1056,
-        64,
-        "Saved search query",
-        Severity::Informational,
-        &theme,
-    );
+}
 
+fn paint_widget_sheet(canvas: &mut Canvas, theme: &ThemeTokens) {
+    paint_rail(canvas, theme);
+    paint_controls(canvas, theme);
+    paint_charts(canvas, theme);
+    paint_tables(canvas, theme);
+    paint_bars(canvas, theme);
+}
+
+fn paint_severities(canvas: &mut Canvas, theme: &ThemeTokens) {
     let mut cx = 268;
     for sev in [
         Severity::Critical,
@@ -78,9 +117,77 @@ fn main() {
         Severity::Low,
         Severity::Informational,
     ] {
-        cx += draw_severity_chip(&mut canvas, cx, 112, sev, &theme) + 8;
+        cx += draw_severity_chip(canvas, cx, 112, sev, theme) + 8;
     }
+}
 
+fn paint_rail(canvas: &mut Canvas, theme: &ThemeTokens) {
+    let mut rail = NavRailState::new(true, "overview", 1280);
+    rail.open_alerts_badge = 4;
+    rail.unread_notifications_badge = 2;
+    rail.render(canvas, 800, theme, false);
+}
+
+fn paint_controls(canvas: &mut Canvas, theme: &ThemeTokens) {
+    draw_stat_tile(
+        canvas,
+        Rect::new(268, 20, 220, 76),
+        "Events (24h)",
+        "142,810",
+        "+12% vs the prior day",
+        false,
+        theme,
+    );
+    draw_stat_tile(
+        canvas,
+        Rect::new(504, 20, 220, 76),
+        "Open alerts",
+        "4",
+        "1 critical needs triage",
+        true,
+        theme,
+    );
+
+    draw_button(
+        canvas,
+        Rect::new(744, 24, 140, 32),
+        "Save view",
+        true,
+        ControlState::Focused,
+        theme,
+    );
+    draw_button(
+        canvas,
+        Rect::new(900, 24, 140, 32),
+        "Cancel",
+        false,
+        ControlState::Normal,
+        theme,
+    );
+    draw_switch(canvas, 744, 68, "Loopback TCP", false, false, theme);
+    draw_checkbox(canvas, 900, 68, "Auto-refresh", true, false, theme);
+    draw_select(
+        canvas,
+        Rect::new(1056, 40, 180, 32),
+        "Timezone",
+        "UTC",
+        false,
+        theme,
+    );
+    draw_toast(
+        canvas,
+        1056,
+        88,
+        "Saved the alert view.",
+        Severity::Informational,
+        theme,
+    );
+
+    paint_severities(canvas, theme);
+
+}
+
+fn paint_charts(canvas: &mut Canvas, theme: &ThemeTokens) {
     let series = vec![ChartSeries {
         name: "Events/5m".to_string(),
         values: vec![18.0, 24.0, 42.0, 95.0, 61.0, 38.0, 44.0],
@@ -88,17 +195,17 @@ fn main() {
         highlighted: false,
     }];
     render_line_chart(
-        &mut canvas,
+        canvas,
         Rect::new(268, 148, 480, 240),
-        "Events Over Time",
+        "Events over time",
         "events / 5 min (UTC)",
         &series,
         Some(80.0),
         Some(3),
-        &theme,
+        theme,
     );
 
-    let ring_parts = vec![
+    let ring_parts: Vec<(String, u64, Rgba)> = vec![
         (
             "Critical".to_string(),
             1,
@@ -116,14 +223,17 @@ fn main() {
         ),
     ];
     render_ring_chart(
-        &mut canvas,
+        canvas,
         Rect::new(764, 148, 490, 240),
-        "Alerts by Severity",
+        "Alerts by severity",
         "Open alerts",
         &ring_parts,
-        &theme,
+        theme,
     );
 
+}
+
+fn paint_tables(canvas: &mut Canvas, theme: &ThemeTokens) {
     let table = DataTableState::new(vec![
         TableColumn {
             key: "host".to_string(),
@@ -144,7 +254,7 @@ fn main() {
         TableColumn {
             key: "role".to_string(),
             title: "Role".to_string(),
-            width_px: 260,
+            width_px: 220,
             visible: true,
             pinned: false,
             numeric_max: None,
@@ -154,7 +264,7 @@ fn main() {
         vec![
             "bastion01".to_string(),
             "840".to_string(),
-            "SSH Jump Host".to_string(),
+            "SSH jump host".to_string(),
         ],
         vec![
             "db01".to_string(),
@@ -163,7 +273,7 @@ fn main() {
         ],
     ];
     table.render(
-        &mut canvas,
+        canvas,
         Rect::new(268, 408, 560, 360),
         &rows,
         &[
@@ -171,48 +281,30 @@ fn main() {
             Some(CategoricalPalette::color_at(1, theme.is_dark)),
         ],
         "No rows",
-        &theme,
+        theme,
     );
+}
 
+fn paint_bars(canvas: &mut Canvas, theme: &ThemeTokens) {
     render_sorted_horizontal_bar_chart(
-        &mut canvas,
+        canvas,
         Rect::new(844, 408, 410, 172),
-        "Top Sources",
+        "Top sources",
         "events / host",
         &[
             ("bastion01".to_string(), 840, None),
             ("db01".to_string(), 412, None),
         ],
-        &theme,
+        theme,
     );
     render_heatmap_chart(
-        &mut canvas,
+        canvas,
         Rect::new(844, 592, 410, 176),
-        "MITRE ATT&CK Coverage",
+        "MITRE ATT&CK coverage",
         "Active rules by tactic",
         &["Creds".to_string(), "Lateral".to_string()],
         &["T1110".to_string(), "T1021".to_string()],
         &[vec![3, 1], vec![0, 2]],
-        &theme,
-    );
-
-    if let Some(pos) = args.iter().position(|a| a == "--out") {
-        if let Some(path) = args.get(pos + 1) {
-            let bytes = canvas.encode_png().expect("encode gallery png");
-            std::fs::write(path, bytes).expect("write gallery png");
-            println!(
-                "ui-gallery: wrote {} ({}x{})",
-                path,
-                canvas.width(),
-                canvas.height()
-            );
-            return;
-        }
-    }
-    println!(
-        "ui-gallery: rendered {} theme ({}x{}, all components verified)",
-        theme.name,
-        canvas.width(),
-        canvas.height()
+        theme,
     );
 }

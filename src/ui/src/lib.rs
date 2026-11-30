@@ -1,5 +1,8 @@
 pub mod canvas;
 pub mod charts;
+pub mod gallery;
+mod gallery_scene;
+mod gallery_screens;
 pub mod material;
 pub mod motion;
 pub mod nav_rail;
@@ -9,6 +12,9 @@ pub mod theme;
 pub mod widgets;
 
 pub use canvas::{Canvas, Rect};
+pub use gallery::{
+    collection, manifest, render_all, render_shot, Breakpoint, LookVariant, ScreenId, Shot,
+};
 pub use charts::{
     export_chart_csv, format_compact_number, render_bar_chart, render_heatmap_chart,
     render_line_chart, render_ring_chart, render_sorted_horizontal_bar_chart,
