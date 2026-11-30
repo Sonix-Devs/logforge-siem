@@ -436,7 +436,7 @@ impl SqliteStore {
             .map_err(map_sql_err)?;
         let mut summary = Summary::default();
         for row in rows {
-            summary.add(row?);
+            summary.add(row.map_err(map_sql_err)?);
         }
         summary.finish();
         Ok(summary)
