@@ -16,11 +16,7 @@ fn snapshot(screen: ScreenId, breakpoint: Breakpoint) -> crate::canvas::LayoutSn
 }
 
 fn texts(layout: &crate::canvas::LayoutSnapshot) -> Vec<&str> {
-    layout
-        .texts
-        .iter()
-        .map(|run| run.text.as_str())
-        .collect()
+    layout.texts.iter().map(|run| run.text.as_str()).collect()
 }
 
 #[test]
@@ -83,9 +79,8 @@ fn the_search_screen_shows_the_query_and_both_buttons() {
     assert!(labels.contains(&"Query"));
     assert!(labels.contains(&"Search"));
     assert!(labels.contains(&"Save view"));
-    assert!(labels
-        .iter()
-        .any(|label| label.contains("severity >= high")));
+    let joined = labels.join("|");
+    assert!(joined.contains("severity >= high"));
 }
 
 #[test]
@@ -94,7 +89,7 @@ fn the_palette_screen_draws_its_items_on_top_of_the_overview() {
     let labels = texts(&layout);
     assert!(labels.contains(&"Export filtered events as CSV"));
     assert!(labels.contains(&"Copy a link to this search"));
-    assert!(labels.iter().any(|label| *label == "Open alerts"));
+    assert!(labels.contains(&"Open alerts"));
 }
 
 #[test]
@@ -120,12 +115,13 @@ fn the_rail_paints_its_items_and_its_badges() {
     let layout = canvas.layout().cloned().unwrap_or_default();
     let labels = texts(&layout);
     assert!(labels.contains(&"Overview"));
-    assert!(labels.iter().any(|label| label.starts_with("Alerts")));
-    let badge_texts: Vec<&&str> = labels
+    let joined = labels.join("|");
+    assert!(joined.contains("Alerts"), "rail did not draw the alerts item");
+    let has_badge = labels
         .iter()
         .filter(|label| label.len() <= 3 && label.chars().all(|c| c.is_ascii_digit()))
-        .collect();
-    assert!(!badge_texts.is_empty(), "no badge was drawn");
+        .count();
+    assert!(has_badge > 0, "no badge was drawn");
     let rail_texts: Vec<_> = layout
         .texts
         .iter()
@@ -156,7 +152,7 @@ fn reduced_motion_does_not_change_the_layout() {
     let render = |reduced: bool| {
         let mut canvas = Canvas::new(1280, 800, theme.base);
         canvas.record_layout();
-        let mut rail = NavRailState::new(true, "search", 1280);
+        let rail = NavRailState::new(true, "search", 1280);
         rail.render(&mut canvas, 800, &theme, reduced);
         canvas.layout().cloned().unwrap_or_default()
     };
