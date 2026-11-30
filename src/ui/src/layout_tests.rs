@@ -116,7 +116,10 @@ fn the_rail_paints_its_items_and_its_badges() {
     let labels = texts(&layout);
     assert!(labels.contains(&"Overview"));
     let joined = labels.join("|");
-    assert!(joined.contains("Alerts"), "rail did not draw the alerts item");
+    assert!(
+        joined.contains("Alerts"),
+        "rail did not draw the alerts item"
+    );
     let has_badge = labels
         .iter()
         .filter(|label| label.len() <= 3 && label.chars().all(|c| c.is_ascii_digit()))
