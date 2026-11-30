@@ -188,6 +188,18 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
         run: ./scripts/ci-run.sh cargo doc --workspace --no-deps
+      - name: Render the gallery, the screenshots and the social preview
+        shell: bash
+        run: |
+          ./scripts/ci-run.sh cargo run --release --package logforge-ui --bin ui-gallery -- --all target/gallery
+          ./scripts/ci-run.sh python3 scripts/render-social-preview.py target/gallery/social-preview.png
+          ./scripts/ci-run.sh bash scripts/check-image-sizes.sh
+      - name: Upload the rendered screenshots
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gallery
+          path: target/gallery
+          if-no-files-found: error
 
   smoke:
     name: smoke
