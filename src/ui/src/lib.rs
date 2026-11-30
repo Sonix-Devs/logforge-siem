@@ -5,7 +5,10 @@ mod gallery_scene;
 mod gallery_screens;
 pub mod material;
 pub mod motion;
+pub mod nav_items;
 pub mod nav_rail;
+pub mod rail_input;
+mod rail_paint;
 pub mod spring;
 pub mod squircle;
 pub mod theme;
@@ -26,6 +29,7 @@ pub use material::{
 };
 pub use motion::{ease_in_cubic, ease_out_cubic, Tween};
 pub use nav_rail::{NavItem, NavRailState, NavSection, NAV_ITEMS};
+pub use rail_input::{accessible_name, RailInput, RailKey};
 pub use spring::{
     project, projected_target, relative_velocity, rubberband, SpringConfig, SpringState,
 };
