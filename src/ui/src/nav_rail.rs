@@ -44,8 +44,6 @@ impl NavItem {
     }
 }
 
-
-
 #[derive(Debug, Clone)]
 pub struct NavRailState {
     pub expanded: bool,
