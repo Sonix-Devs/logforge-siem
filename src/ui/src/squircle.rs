@@ -40,13 +40,6 @@ impl Squircle {
     pub fn sample(&self, steps_per_corner: usize) -> Vec<(f32, f32)> {
         let steps = steps_per_corner.clamp(4, 256);
         let radius = self.radius;
-        let mut points = Vec::with_capacity(steps * 4 + 8);
-        let corners = [
-            (self.width - radius, radius, 0.0),
-            (self.width - radius, self.height - radius, std::f32::consts::FRAC_PI_2),
-            (radius, self.height - radius, std::f32::consts::PI),
-            (radius, radius, std::f32::consts::PI + std::f32::consts::FRAC_PI_2),
-        ];
         if radius <= 0.01 {
             return vec![
                 (0.0, 0.0),
@@ -55,18 +48,28 @@ impl Squircle {
                 (0.0, self.height),
             ];
         }
+        let (w, h) = (self.width, self.height);
+        let corners = [
+            (w - radius, radius, -std::f32::consts::FRAC_PI_2),
+            (w - radius, h - radius, 0.0),
+            (radius, h - radius, std::f32::consts::FRAC_PI_2),
+            (radius, radius, std::f32::consts::PI),
+        ];
         let exponent = self.exponent();
+        let mut points = Vec::with_capacity(steps * 4 + 2);
         for (cx, cy, start) in corners {
             for step in 0..=steps {
                 let angle = start + std::f32::consts::FRAC_PI_2 * (step as f32 / steps as f32);
                 let (sin, cos) = angle.sin_cos();
                 let unit_x = cos.abs().powf(2.0 / exponent);
                 let unit_y = sin.abs().powf(2.0 / exponent);
-                points.push((
-                    cx + radius * unit_x * cos.signum(),
-                    cy + radius * unit_y * sin.signum(),
-                ));
+                let x = cx + radius * unit_x * snap_sign(cos);
+                let y = cy + radius * unit_y * snap_sign(sin);
+                points.push((x, y));
             }
+        }
+        if let Some(first) = points.first().copied() {
+            points.push(first);
         }
         points
     }
@@ -85,6 +88,14 @@ impl Squircle {
             self.radius,
             self.smoothing,
         ) <= 0.0
+    }
+}
+
+fn snap_sign(value: f32) -> f32 {
+    if value >= 0.0 {
+        1.0
+    } else {
+        -1.0
     }
 }
 
