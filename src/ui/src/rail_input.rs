@@ -267,9 +267,7 @@ mod tests {
             input.tick(&mut rail, 16.0, false);
         }
         assert!((input.lens_scale_y(false) - 1.0).abs() < 0.001);
-        assert!(
-            (input.lens_y(&rail, false) - NavRailState::item_slot_y(9, false)).abs() < 0.5
-        );
+        assert!((input.lens_y(&rail, false) - NavRailState::item_slot_y(9, false)).abs() < 0.5);
     }
 
     #[test]
@@ -282,15 +280,21 @@ mod tests {
         assert!(mid > NavRailState::item_slot_y(0, false));
         rail.select_index(2, false);
         let after = input.lens_y(&rail, false);
-        assert!((after - mid).abs() < 1e-6, "lens jumped instead of redirecting");
+        assert!(
+            (after - mid).abs() < 1e-6,
+            "lens jumped instead of redirecting"
+        );
     }
 
     #[test]
     fn reduced_motion_puts_the_lens_on_the_selection_at_once() {
         let mut rail = rail();
-        let mut input = RailInput::with_lens(0.0);
+        let input = RailInput::with_lens(0.0);
         rail.select_index(5, false);
-        assert_eq!(input.lens_y(&rail, true), NavRailState::item_slot_y(5, false));
+        assert_eq!(
+            input.lens_y(&rail, true),
+            NavRailState::item_slot_y(5, false)
+        );
         assert_eq!(input.lens_scale_y(true), 1.0);
     }
 

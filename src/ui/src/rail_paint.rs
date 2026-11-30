@@ -22,11 +22,7 @@ pub(crate) fn paint_items(
         }
 
         if rail.focused_index == Some(idx) {
-            canvas.stroke_rounded_rect(
-                Rect::new(6, item_y - 2, rail_w - 12, 36),
-                8,
-                theme.brand,
-            );
+            canvas.stroke_rounded_rect(Rect::new(6, item_y - 2, rail_w - 12, 36), 8, theme.brand);
         }
 
         let text_col = if idx == rail.selected_index {
@@ -63,8 +59,6 @@ pub(crate) fn paint_items(
             canvas.draw_text(bx + 4, item_y + 12, &badge_str, theme.text_on_highlight, 1);
         }
     }
-
-
 }
 
 pub(crate) fn paint_tooltip(

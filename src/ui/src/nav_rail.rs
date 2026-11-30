@@ -1,9 +1,10 @@
 use crate::canvas::{Canvas, Rect};
-pub use crate::nav_items::NAV_ITEMS;
 use crate::motion::{
     ease_in_cubic, ease_out_cubic, Tween, MOTION_STANDARD_MS, RAIL_LABEL_STAGGER_MS,
 };
 use crate::theme::ThemeTokens;
+
+pub use crate::nav_items::NAV_ITEMS;
 
 pub const RAIL_EXPANDED_WIDTH: f32 = 248.0;
 pub const RAIL_COLLAPSED_WIDTH: f32 = 64.0;
