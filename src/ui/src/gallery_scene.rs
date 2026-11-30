@@ -12,7 +12,6 @@ pub(super) struct Scene<'a> {
     pub(super) theme: &'a ThemeTokens,
     pub(super) body: Rect,
     pub(super) width: i32,
-    pub(super) height: i32,
 }
 
 impl Scene<'_> {
@@ -79,7 +78,6 @@ pub(super) fn paint_scene(
         theme,
         body,
         width,
-        height,
     };
     match screen {
         ScreenId::Overview => crate::gallery_screens::paint_overview(canvas, &scene),

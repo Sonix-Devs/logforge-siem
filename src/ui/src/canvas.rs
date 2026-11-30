@@ -349,7 +349,12 @@ mod tests {
     #[test]
     fn squircle_fill_clips_to_the_canvas() {
         let mut canvas = Canvas::new(40, 40, Rgba::rgb(0, 0, 0));
-        canvas.fill_squircle(Rect::new(-20, -20, 80, 80), 12, 0.6, Rgba::rgb(255, 255, 255));
+        canvas.fill_squircle(
+            Rect::new(-20, -20, 80, 80),
+            12,
+            0.6,
+            Rgba::rgb(255, 255, 255),
+        );
         assert!(painted(&canvas, 20, 20));
     }
 

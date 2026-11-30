@@ -22,7 +22,10 @@ fn main() {
 }
 
 fn write_one(args: &[String], position: usize, dark: bool) {
-    let screen = args.get(position + 1).copied().unwrap_or("overview");
+    let screen = args
+        .get(position + 1)
+        .map(String::as_str)
+        .unwrap_or("overview");
     let breakpoint = if args.iter().any(|arg| arg == "--expanded") {
         Breakpoint::Expanded
     } else {
