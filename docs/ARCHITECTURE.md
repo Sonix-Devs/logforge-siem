@@ -1,6 +1,6 @@
 # Architecture
 
-![Three interfaces over one service facade, the shared design system, and a single SQLite WAL file](images/front-ends.svg)
+![The three front ends above the shared design system, the service facade and one SQLite WAL file](images/front-ends.svg)
 *GUI, TUI, and CLI share `NAV_ITEMS`, themes, and one `LogforgeService` façade over a single SQLite WAL file.*
 
 ## Workspace layout and inward dependency rule
@@ -41,7 +41,7 @@ Front ends (`logforge-gui`, `logforge-tui`, `logforge-cli`) never import `rusqli
 
 ## Concurrency, SQLite WAL, and memory bounds
 
-![Producers feeding a bounded queue, the two backpressure policies, and the single-pass batch writer that saves offsets](images/ingestion.svg)
+![Producers feeding a bounded queue, both full-queue policies, and the writer that saves byte offsets](images/ingestion.svg)
 *Producers, the bounded queue, both backpressure policies, and the writer that commits one WAL batch before saving offsets.*
 
 - **Single serialized writer per process:** `LogforgeService` guards `ServiceState` (`SqliteStore` + `CorrelationEngine` + `AppConfig`) behind `Arc<Mutex<ServiceState>>`.

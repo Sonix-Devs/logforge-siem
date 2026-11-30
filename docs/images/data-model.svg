@@ -1,174 +1,121 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="980" viewBox="0 0 1480 980">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="2628" viewBox="0 0 720 2628" role="img" aria-label="Tables and how they relate">
 <defs>
-<filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
-<feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0B0F14" flood-opacity="0.10"/>
+<pattern id="minor" width="8" height="8" patternUnits="userSpaceOnUse">
+<path d="M8 0H0V8" fill="none" stroke="#141B25" stroke-width="0.5"/>
+</pattern>
+<pattern id="major" width="40" height="40" patternUnits="userSpaceOnUse">
+<rect width="40" height="40" fill="url(#minor)"/>
+<path d="M40 0H0V40" fill="none" stroke="#1D2735" stroke-width="0.8"/>
+</pattern>
+<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#1C2637"/>
+<stop offset="1" stop-color="#121A26"/>
+</linearGradient>
+<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0.5"/>
+<stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.05"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="0.2"/>
+</linearGradient>
+<filter id="soft" x="-10%" y="-10%" width="120%" height="125%">
+<feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.5"/>
 </filter>
 </defs>
-<rect x="0" y="0" width="1480" height="980" fill="#FFFFFF"/>
-<text x="40" y="42" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#0B0F14">SQLite WAL Database Schema (30 Application Tables)</text>
-<text x="40" y="62" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#0B0F14">Single-file database (0001_initial.sql) with foreign keys, FTS5 full-text triggers, and hash-chained audit_log</text>
-<rect x="808" y="20" width="150" height="28" rx="6" fill="#115E67" stroke="#D0D7E6"/>
-<text x="883" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">Intake &amp; Schema</text>
-<rect x="966" y="20" width="150" height="28" rx="6" fill="#E0A526" stroke="#D0D7E6"/>
-<text x="1041" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">Focus: Events &amp; FTS5</text>
-<rect x="1124" y="20" width="150" height="28" rx="6" fill="#1E3A8A" stroke="#D0D7E6"/>
-<text x="1199" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">Alerts &amp; Cases</text>
-<rect x="1282" y="20" width="150" height="28" rx="6" fill="#5B2C6F" stroke="#D0D7E6"/>
-<text x="1357" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">Ops &amp; Audit</text>
-<rect x="40" y="100" width="360" height="800" rx="8" fill="#F1F8F8" stroke="#D0D7E6" stroke-width="1.2"/>
-<rect x="40" y="100" width="142" height="36" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2"/>
-<text x="54" y="122" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Sources &amp; Parsers</text>
-<rect x="540" y="100" width="360" height="800" rx="8" fill="#F2F8F5" stroke="#D0D7E6" stroke-width="1.2"/>
-<rect x="540" y="100" width="153" height="36" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2"/>
-<text x="554" y="122" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Event Store &amp; Rules</text>
-<rect x="1040" y="100" width="360" height="800" rx="8" fill="#F4F6FB" stroke="#D0D7E6" stroke-width="1.2"/>
-<rect x="1040" y="100" width="160" height="36" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2"/>
-<text x="1054" y="122" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Alerts, Cases &amp; Audit</text>
-<rect x="60" y="160" width="320" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="60" y="160" width="320" height="24" rx="6" fill="#115E67"/>
-<rect x="60" y="172" width="320" height="12" fill="#115E67"/>
-<circle cx="79" cy="172" r="9" fill="#FFFFFF" stroke="#115E67"/>
-<text x="79" y="176" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">1</text>
-<text x="74" y="204" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Sources &amp; Offsets</text>
-<text x="74" y="220" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Tracks configured log inputs, rotation-safe byte offsets,</text>
-<text x="74" y="234" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">and minute counters.</text>
-<text x="74" y="252" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">sources · source_offsets · ingest_stats</text>
-<rect x="60" y="340" width="320" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="60" y="340" width="320" height="24" rx="6" fill="#115E67"/>
-<rect x="60" y="352" width="320" height="12" fill="#115E67"/>
-<circle cx="79" cy="352" r="9" fill="#FFFFFF" stroke="#115E67"/>
-<text x="79" y="356" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">2</text>
-<text x="74" y="384" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Parser Catalog &amp; Mappings</text>
-<text x="74" y="400" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Stores 7 built-in parser definitions and custom</text>
-<text x="74" y="414" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">raw-to-schema field mappings.</text>
-<text x="74" y="432" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">parsers · field_mappings</text>
-<rect x="60" y="520" width="320" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="60" y="520" width="320" height="24" rx="6" fill="#115E67"/>
-<rect x="60" y="532" width="320" height="12" fill="#115E67"/>
-<circle cx="79" cy="532" r="9" fill="#FFFFFF" stroke="#115E67"/>
-<text x="79" y="536" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">3</text>
-<text x="74" y="564" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Offline Enrichment Tables</text>
-<text x="74" y="580" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Holds local host criticality, owners, and IP, CIDR, and user</text>
-<text x="74" y="594" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">watchlists.</text>
-<text x="74" y="612" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">assets · watchlists</text>
-<rect x="60" y="700" width="320" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="60" y="700" width="320" height="24" rx="6" fill="#115E67"/>
-<rect x="60" y="712" width="320" height="12" fill="#115E67"/>
-<circle cx="79" cy="712" r="9" fill="#FFFFFF" stroke="#115E67"/>
-<text x="79" y="716" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">4</text>
-<text x="74" y="744" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Quarantine &amp; Saved Queries</text>
-<text x="74" y="760" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Stores scrubbed unparsable lines with error reasons and</text>
-<text x="74" y="774" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">saved search queries.</text>
-<text x="74" y="792" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">malformed_events · saved_queries</text>
-<rect x="560" y="160" width="320" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="560" y="160" width="320" height="24" rx="6" fill="#E0A526"/>
-<rect x="560" y="172" width="320" height="12" fill="#E0A526"/>
-<circle cx="579" cy="172" r="9" fill="#FFFFFF" stroke="#E0A526"/>
-<text x="579" y="176" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">5</text>
-<text x="574" y="204" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Events &amp; FTS5 Index</text>
-<text x="574" y="220" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Normalized events with dedup_hash, duplicate_count,</text>
-<text x="574" y="234" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">and trigger-synced events_fts.</text>
-<text x="574" y="252" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">events · events_fts</text>
-<rect x="560" y="520" width="320" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="560" y="520" width="320" height="24" rx="6" fill="#1B5E3A"/>
-<rect x="560" y="532" width="320" height="12" fill="#1B5E3A"/>
-<circle cx="579" cy="532" r="9" fill="#FFFFFF" stroke="#1B5E3A"/>
-<text x="579" y="536" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">7</text>
-<text x="574" y="564" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Detection Rules &amp; State</text>
-<text x="574" y="580" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Stores correlation rules, immutable edit versions,</text>
-<text x="574" y="594" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">rule_state, and suppressions.</text>
-<text x="574" y="612" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">rules · rule_versions · rule_state</text>
-<rect x="560" y="340" width="320" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="560" y="340" width="320" height="24" rx="6" fill="#1B5E3A"/>
-<rect x="560" y="352" width="320" height="12" fill="#1B5E3A"/>
-<circle cx="579" cy="352" r="9" fill="#FFFFFF" stroke="#1B5E3A"/>
-<text x="579" y="356" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">6</text>
-<text x="574" y="384" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Retention &amp; Dashboards</text>
-<text x="574" y="400" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Defines per-group age, count, and byte limits plus</text>
-<text x="574" y="414" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">custom query dashboards.</text>
-<text x="574" y="432" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">retention_policies · dashboards</text>
-<rect x="560" y="700" width="320" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="560" y="700" width="320" height="24" rx="6" fill="#1B5E3A"/>
-<rect x="560" y="712" width="320" height="12" fill="#1B5E3A"/>
-<circle cx="579" cy="712" r="9" fill="#FFFFFF" stroke="#1B5E3A"/>
-<text x="579" y="716" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">8</text>
-<text x="574" y="744" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Settings &amp; Entity Colors</text>
-<text x="574" y="760" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Stores validated JSON AppConfig and persistent OKLCH</text>
-<text x="574" y="774" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">entity color assignments.</text>
-<text x="574" y="792" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">settings · category_colors</text>
-<rect x="1060" y="160" width="320" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="1060" y="160" width="320" height="24" rx="6" fill="#1E3A8A"/>
-<rect x="1060" y="172" width="320" height="12" fill="#1E3A8A"/>
-<circle cx="1079" cy="172" r="9" fill="#FFFFFF" stroke="#1E3A8A"/>
-<text x="1079" y="176" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">9</text>
-<text x="1074" y="204" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Alerts &amp; Linked Events</text>
-<text x="1074" y="220" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Deduplicated alerts joined many-to-many with triggering</text>
-<text x="1074" y="234" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">events and triage notes.</text>
-<text x="1074" y="252" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">alerts · alert_events · alert_notes</text>
-<rect x="1060" y="340" width="320" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="1060" y="340" width="320" height="24" rx="6" fill="#1E3A8A"/>
-<rect x="1060" y="352" width="320" height="12" fill="#1E3A8A"/>
-<circle cx="1079" cy="352" r="9" fill="#FFFFFF" stroke="#1E3A8A"/>
-<text x="1079" y="356" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">10</text>
-<text x="1074" y="384" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Investigation Cases</text>
-<text x="1074" y="400" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Groups related alerts with status history, analyst notes,</text>
-<text x="1074" y="414" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">and checklist tasks.</text>
-<text x="1074" y="432" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">cases · case_alerts · case_tasks</text>
-<rect x="1060" y="520" width="320" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="1060" y="520" width="320" height="24" rx="6" fill="#1E3A8A"/>
-<rect x="1060" y="532" width="320" height="12" fill="#1E3A8A"/>
-<circle cx="1079" cy="532" r="9" fill="#FFFFFF" stroke="#1E3A8A"/>
-<text x="1079" y="536" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">11</text>
-<text x="1074" y="564" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Notifications &amp; Rules</text>
-<text x="1074" y="580" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Queues unread in-app and desktop notifications filtered</text>
-<text x="1074" y="594" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">by severity thresholds.</text>
-<text x="1074" y="612" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">notifications · notification_rules</text>
-<rect x="1060" y="700" width="320" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="1060" y="700" width="320" height="24" rx="6" fill="#5B2C6F"/>
-<rect x="1060" y="712" width="320" height="12" fill="#5B2C6F"/>
-<circle cx="1079" cy="712" r="9" fill="#FFFFFF" stroke="#5B2C6F"/>
-<text x="1079" y="716" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">12</text>
-<text x="1074" y="744" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Tamper-Evident Audit Log</text>
-<text x="1074" y="760" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Appends SHA-256 prev_hash and row_hash digests for</text>
-<text x="1074" y="774" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">every state-changing action.</text>
-<text x="1074" y="792" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">audit_log · verify_audit</text>
-<path d="M 380.0 202.0 L 560.0 202.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
-<polygon points="560.0,202.0 552.0,206.2 552.0,197.8" fill="#1E3A8A"/>
-<path d="M 220.0 340.0 L 220.0 280.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
-<polygon points="220.0,280.0 224.2,288.0 215.8,288.0" fill="#1E3A8A"/>
-<path d="M 380.0 562.0 L 440.0 562.0 Q 450.0 562.0 450.0 552.0 L 450.0 260.0 Q 450.0 250.0 460.0 250.0 L 560.0 250.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
-<polygon points="560.0,250.0 552.0,254.2 552.0,245.8" fill="#1E3A8A"/>
-<path d="M 60.0 220.0 L 30.0 220.0 Q 20.0 220.0 20.0 230.0 L 20.0 750.0 Q 20.0 760.0 30.0 760.0 L 60.0 760.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
-<polygon points="60.0,760.0 52.0,764.2 52.0,755.8" fill="#1E3A8A"/>
-<path d="M 880.0 220.0 L 1060.0 220.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
-<polygon points="1060.0,220.0 1052.0,224.2 1052.0,215.8" fill="#1E3A8A"/>
-<path d="M 880.0 580.0 L 920.0 580.0 Q 930.0 580.0 930.0 570.0 L 930.0 254.0 Q 930.0 244.0 940.0 244.0 L 1060.0 244.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
-<polygon points="1060.0,244.0 1052.0,248.2 1052.0,239.8" fill="#1E3A8A"/>
-<path d="M 720.0 340.0 L 720.0 280.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
-<polygon points="720.0,280.0 724.2,288.0 715.8,288.0" fill="#1E3A8A"/>
-<path d="M 1220.0 280.0 L 1220.0 340.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
-<polygon points="1220.0,340.0 1215.8,332.0 1224.2,332.0" fill="#1E3A8A"/>
-<path d="M 1380.0 220.0 L 1430.0 220.0 Q 1440.0 220.0 1440.0 230.0 L 1440.0 570.0 Q 1440.0 580.0 1430.0 580.0 L 1380.0 580.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
-<polygon points="1380.0,580.0 1388.0,575.8 1388.0,584.2" fill="#1E3A8A"/>
-<path d="M 1060.0 436.0 L 1030.0 436.0 Q 1020.0 436.0 1020.0 446.0 L 1020.0 750.0 Q 1020.0 760.0 1030.0 760.0 L 1060.0 760.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
-<polygon points="1060.0,760.0 1052.0,764.2 1052.0,755.8" fill="#1E3A8A"/>
-<rect x="414.0" y="193.0" width="112.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
-<text x="470.0" y="205.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">events.source_id FK</text>
-<rect x="177.0" y="298.0" width="86.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
-<text x="220.0" y="310.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">sources.parser</text>
-<rect x="405.0" y="377.0" width="90.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
-<text x="450.0" y="389.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">fields_json tags</text>
-<rect x="922.5" y="211.0" width="95.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
-<text x="970.0" y="223.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">alert_events join</text>
-<rect x="883.5" y="363.0" width="93.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
-<text x="930.0" y="375.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">alerts.rule_id FK</text>
-<rect x="662.5" y="298.0" width="115.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
-<text x="720.0" y="310.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">prunes expired rows</text>
-<rect x="1175.0" y="304.0" width="90.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
-<text x="1220.0" y="316.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">case_alerts join</text>
-<rect x="1383.0" y="211.0" width="76.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
-<text x="1421.0" y="223.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">alert queued</text>
-<rect x="953.5" y="645.0" width="133.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
-<text x="1020.0" y="657.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">hash-chained mutations</text>
-<text x="40" y="958" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">LogForge-SIEM  |  Sonix Devs  |  3 Data model  |  Local-first Rust SIEM over SQLite WAL</text>
+<rect width="720" height="2628" fill="#0A0E14"/>
+<rect width="720" height="2628" fill="url(#major)"/>
+<text x="40" y="58" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="34" font-weight="700" fill="#F3F6FB">Tables and how they relate</text>
+<text x="40" y="96" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">Thirty tables in one database. Twelve of them carry most</text>
+<text x="40" y="126" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">of the joins.</text>
+<path d="M 60.0 190.0L 660.0 190.0C 671.0 190.0 680.0 199.0 680.0 210.0L 680.0 926.0C 680.0 937.0 671.0 946.0 660.0 946.0L 60.0 946.0C 49.0 946.0 40.0 937.0 40.0 926.0L 40.0 210.0C 40.0 199.0 49.0 190.0 60.0 190.0Z" fill="url(#glass)" stroke="#3C4A5F" stroke-width="1.2" filter="url(#soft)"/>
+<path d="M 60.0 190.0L 660.0 190.0C 671.0 190.0 680.0 199.0 680.0 210.0L 680.0 234.0C 680.0 245.0 671.0 254.0 660.0 254.0L 60.0 254.0C 49.0 254.0 40.0 245.0 40.0 234.0L 40.0 210.0C 40.0 199.0 49.0 190.0 60.0 190.0Z" fill="#38A6AC" fill-opacity="0.22"/>
+<path d="M 60.0 190.0L 660.0 190.0C 671.0 190.0 680.0 199.0 680.0 210.0L 680.0 234.0C 680.0 245.0 671.0 254.0 660.0 254.0L 60.0 254.0C 49.0 254.0 40.0 245.0 40.0 234.0L 40.0 210.0C 40.0 199.0 49.0 190.0 60.0 190.0Z" fill="none" stroke="#38A6AC" stroke-width="1.2" stroke-opacity="0.7"/>
+<text x="60" y="231" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#F3F6FB">Ingestion and parsing</text>
+<path d="M 60.0 986.0L 660.0 986.0C 671.0 986.0 680.0 995.0 680.0 1006.0L 680.0 1722.0C 680.0 1733.0 671.0 1742.0 660.0 1742.0L 60.0 1742.0C 49.0 1742.0 40.0 1733.0 40.0 1722.0L 40.0 1006.0C 40.0 995.0 49.0 986.0 60.0 986.0Z" fill="url(#glass)" stroke="#3C4A5F" stroke-width="1.2" filter="url(#soft)"/>
+<path d="M 60.0 986.0L 660.0 986.0C 671.0 986.0 680.0 995.0 680.0 1006.0L 680.0 1030.0C 680.0 1041.0 671.0 1050.0 660.0 1050.0L 60.0 1050.0C 49.0 1050.0 40.0 1041.0 40.0 1030.0L 40.0 1006.0C 40.0 995.0 49.0 986.0 60.0 986.0Z" fill="#4FA97A" fill-opacity="0.22"/>
+<path d="M 60.0 986.0L 660.0 986.0C 671.0 986.0 680.0 995.0 680.0 1006.0L 680.0 1030.0C 680.0 1041.0 671.0 1050.0 660.0 1050.0L 60.0 1050.0C 49.0 1050.0 40.0 1041.0 40.0 1030.0L 40.0 1006.0C 40.0 995.0 49.0 986.0 60.0 986.0Z" fill="none" stroke="#4FA97A" stroke-width="1.2" stroke-opacity="0.7"/>
+<text x="60" y="1027" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#F3F6FB">Events and rules</text>
+<path d="M 60.0 1782.0L 660.0 1782.0C 671.0 1782.0 680.0 1791.0 680.0 1802.0L 680.0 2518.0C 680.0 2529.0 671.0 2538.0 660.0 2538.0L 60.0 2538.0C 49.0 2538.0 40.0 2529.0 40.0 2518.0L 40.0 1802.0C 40.0 1791.0 49.0 1782.0 60.0 1782.0Z" fill="url(#glass)" stroke="#3C4A5F" stroke-width="1.2" filter="url(#soft)"/>
+<path d="M 60.0 1782.0L 660.0 1782.0C 671.0 1782.0 680.0 1791.0 680.0 1802.0L 680.0 1826.0C 680.0 1837.0 671.0 1846.0 660.0 1846.0L 60.0 1846.0C 49.0 1846.0 40.0 1837.0 40.0 1826.0L 40.0 1802.0C 40.0 1791.0 49.0 1782.0 60.0 1782.0Z" fill="#E0A526" fill-opacity="0.22"/>
+<path d="M 60.0 1782.0L 660.0 1782.0C 671.0 1782.0 680.0 1791.0 680.0 1802.0L 680.0 1826.0C 680.0 1837.0 671.0 1846.0 660.0 1846.0L 60.0 1846.0C 49.0 1846.0 40.0 1837.0 40.0 1826.0L 40.0 1802.0C 40.0 1791.0 49.0 1782.0 60.0 1782.0Z" fill="none" stroke="#E0A526" stroke-width="1.2" stroke-opacity="0.7"/>
+<text x="60" y="1823" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#F3F6FB">Alerts, cases and audit</text>
+<path d="M 74.0 262.0L 646.0 262.0C 653.7 262.0 660.0 268.3 660.0 276.0L 660.0 448.0C 660.0 455.7 653.7 462.0 646.0 462.0L 74.0 462.0C 66.3 462.0 60.0 455.7 60.0 448.0L 60.0 276.0C 60.0 268.3 66.3 262.0 74.0 262.0Z" fill="url(#glass)" stroke="#3C4A5F" stroke-width="1"/>
+<path d="M 74.0 262.0L 646.0 262.0C 653.7 262.0 660.0 268.3 660.0 276.0L 660.0 448.0C 660.0 455.7 653.7 462.0 646.0 462.0L 74.0 462.0C 66.3 462.0 60.0 455.7 60.0 448.0L 60.0 276.0C 60.0 268.3 66.3 262.0 74.0 262.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
+<rect x="61" y="263" width="598" height="4" rx="2" fill="#38A6AC" fill-opacity="0.9"/>
+<circle cx="94" cy="306" r="16" fill="#38A6AC" fill-opacity="0.25" stroke="#38A6AC"/>
+<text x="94" y="313" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#F3F6FB">1</text>
+<text x="120" y="314" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#F3F6FB">sources · source_offsets</text>
+<text x="88" y="354" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">One row per configured input, one row per saved</text>
+<text x="88" y="384" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">read position.</text>
+<text x="88" y="420" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#8795AA">FK: events.source_id</text>
+<path d="M 74.0 494.0L 646.0 494.0C 653.7 494.0 660.0 500.3 660.0 508.0L 660.0 680.0C 660.0 687.7 653.7 694.0 646.0 694.0L 74.0 694.0C 66.3 694.0 60.0 687.7 60.0 680.0L 60.0 508.0C 60.0 500.3 66.3 494.0 74.0 494.0Z" fill="url(#glass)" stroke="#3C4A5F" stroke-width="1"/>
+<path d="M 74.0 494.0L 646.0 494.0C 653.7 494.0 660.0 500.3 660.0 508.0L 660.0 680.0C 660.0 687.7 653.7 694.0 646.0 694.0L 74.0 694.0C 66.3 694.0 60.0 687.7 60.0 680.0L 60.0 508.0C 60.0 500.3 66.3 494.0 74.0 494.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
+<rect x="61" y="495" width="598" height="4" rx="2" fill="#38A6AC" fill-opacity="0.9"/>
+<circle cx="94" cy="538" r="16" fill="#38A6AC" fill-opacity="0.25" stroke="#38A6AC"/>
+<text x="94" y="545" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#F3F6FB">2</text>
+<text x="120" y="546" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#F3F6FB">parsers · field_mappings</text>
+<text x="88" y="586" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">Built-in parser metadata and raw-to-schema field</text>
+<text x="88" y="616" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">maps.</text>
+<text x="88" y="652" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#8795AA">FK: sources.parser</text>
+<path d="M 74.0 726.0L 646.0 726.0C 653.7 726.0 660.0 732.3 660.0 740.0L 660.0 912.0C 660.0 919.7 653.7 926.0 646.0 926.0L 74.0 926.0C 66.3 926.0 60.0 919.7 60.0 912.0L 60.0 740.0C 60.0 732.3 66.3 726.0 74.0 726.0Z" fill="url(#glass)" stroke="#3C4A5F" stroke-width="1"/>
+<path d="M 74.0 726.0L 646.0 726.0C 653.7 726.0 660.0 732.3 660.0 740.0L 660.0 912.0C 660.0 919.7 653.7 926.0 646.0 926.0L 74.0 926.0C 66.3 926.0 60.0 919.7 60.0 912.0L 60.0 740.0C 60.0 732.3 66.3 726.0 74.0 726.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
+<rect x="61" y="727" width="598" height="4" rx="2" fill="#38A6AC" fill-opacity="0.9"/>
+<circle cx="94" cy="770" r="16" fill="#38A6AC" fill-opacity="0.25" stroke="#38A6AC"/>
+<text x="94" y="777" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#F3F6FB">3</text>
+<text x="120" y="778" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#F3F6FB">assets · watchlists</text>
+<text x="88" y="818" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">Offline enrichment inputs: owners, CIDR ranges,</text>
+<text x="88" y="848" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">names to watch.</text>
+<text x="88" y="884" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#8795AA">join on host, src_ip</text>
+<path d="M 74.0 1058.0L 646.0 1058.0C 653.7 1058.0 660.0 1064.3 660.0 1072.0L 660.0 1244.0C 660.0 1251.7 653.7 1258.0 646.0 1258.0L 74.0 1258.0C 66.3 1258.0 60.0 1251.7 60.0 1244.0L 60.0 1072.0C 60.0 1064.3 66.3 1058.0 74.0 1058.0Z" fill="url(#glass)" stroke="#3C4A5F" stroke-width="1"/>
+<path d="M 74.0 1058.0L 646.0 1058.0C 653.7 1058.0 660.0 1064.3 660.0 1072.0L 660.0 1244.0C 660.0 1251.7 653.7 1258.0 646.0 1258.0L 74.0 1258.0C 66.3 1258.0 60.0 1251.7 60.0 1244.0L 60.0 1072.0C 60.0 1064.3 66.3 1058.0 74.0 1058.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
+<rect x="61" y="1059" width="598" height="4" rx="2" fill="#4FA97A" fill-opacity="0.9"/>
+<circle cx="94" cy="1102" r="16" fill="#4FA97A" fill-opacity="0.25" stroke="#4FA97A"/>
+<text x="94" y="1109" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#F3F6FB">4</text>
+<text x="120" y="1110" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#F3F6FB">events · events_fts</text>
+<text x="88" y="1150" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">Normalised rows plus the FTS5 index kept in</text>
+<text x="88" y="1180" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">step by triggers.</text>
+<text x="88" y="1216" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#8795AA">FK: rules → alerts</text>
+<path d="M 74.0 1290.0L 646.0 1290.0C 653.7 1290.0 660.0 1296.3 660.0 1304.0L 660.0 1476.0C 660.0 1483.7 653.7 1490.0 646.0 1490.0L 74.0 1490.0C 66.3 1490.0 60.0 1483.7 60.0 1476.0L 60.0 1304.0C 60.0 1296.3 66.3 1290.0 74.0 1290.0Z" fill="url(#glass)" stroke="#3C4A5F" stroke-width="1"/>
+<path d="M 74.0 1290.0L 646.0 1290.0C 653.7 1290.0 660.0 1296.3 660.0 1304.0L 660.0 1476.0C 660.0 1483.7 653.7 1490.0 646.0 1490.0L 74.0 1490.0C 66.3 1490.0 60.0 1483.7 60.0 1476.0L 60.0 1304.0C 60.0 1296.3 66.3 1290.0 74.0 1290.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
+<rect x="61" y="1291" width="598" height="4" rx="2" fill="#4FA97A" fill-opacity="0.9"/>
+<circle cx="94" cy="1334" r="16" fill="#4FA97A" fill-opacity="0.25" stroke="#4FA97A"/>
+<text x="94" y="1341" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#F3F6FB">5</text>
+<text x="120" y="1342" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#F3F6FB">rules · rule_state</text>
+<text x="88" y="1382" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">Rule definitions, immutable versions, and open</text>
+<text x="88" y="1412" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">window state.</text>
+<text x="88" y="1448" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#8795AA">persisted every batch</text>
+<path d="M 74.0 1522.0L 646.0 1522.0C 653.7 1522.0 660.0 1528.3 660.0 1536.0L 660.0 1708.0C 660.0 1715.7 653.7 1722.0 646.0 1722.0L 74.0 1722.0C 66.3 1722.0 60.0 1715.7 60.0 1708.0L 60.0 1536.0C 60.0 1528.3 66.3 1522.0 74.0 1522.0Z" fill="url(#glass)" stroke="#3C4A5F" stroke-width="1"/>
+<path d="M 74.0 1522.0L 646.0 1522.0C 653.7 1522.0 660.0 1528.3 660.0 1536.0L 660.0 1708.0C 660.0 1715.7 653.7 1722.0 646.0 1722.0L 74.0 1722.0C 66.3 1722.0 60.0 1715.7 60.0 1708.0L 60.0 1536.0C 60.0 1528.3 66.3 1522.0 74.0 1522.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
+<rect x="61" y="1523" width="598" height="4" rx="2" fill="#4FA97A" fill-opacity="0.9"/>
+<circle cx="94" cy="1566" r="16" fill="#4FA97A" fill-opacity="0.25" stroke="#4FA97A"/>
+<text x="94" y="1573" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#F3F6FB">6</text>
+<text x="120" y="1574" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#F3F6FB">retention_policies</text>
+<text x="88" y="1614" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">Per-group age, count and byte limits with a dry</text>
+<text x="88" y="1644" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">run.</text>
+<text x="88" y="1680" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#8795AA">prunes expired rows</text>
+<path d="M 74.0 1854.0L 646.0 1854.0C 653.7 1854.0 660.0 1860.3 660.0 1868.0L 660.0 2040.0C 660.0 2047.7 653.7 2054.0 646.0 2054.0L 74.0 2054.0C 66.3 2054.0 60.0 2047.7 60.0 2040.0L 60.0 1868.0C 60.0 1860.3 66.3 1854.0 74.0 1854.0Z" fill="url(#glass)" stroke="#3C4A5F" stroke-width="1"/>
+<path d="M 74.0 1854.0L 646.0 1854.0C 653.7 1854.0 660.0 1860.3 660.0 1868.0L 660.0 2040.0C 660.0 2047.7 653.7 2054.0 646.0 2054.0L 74.0 2054.0C 66.3 2054.0 60.0 2047.7 60.0 2040.0L 60.0 1868.0C 60.0 1860.3 66.3 1854.0 74.0 1854.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
+<rect x="61" y="1855" width="598" height="4" rx="2" fill="#E0A526" fill-opacity="0.9"/>
+<circle cx="94" cy="1898" r="16" fill="#E0A526" fill-opacity="0.25" stroke="#E0A526"/>
+<text x="94" y="1905" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#F3F6FB">7</text>
+<text x="120" y="1906" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#F3F6FB">alerts · alert_events</text>
+<text x="88" y="1946" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">Deduplicated alerts joined many-to-many with</text>
+<text x="88" y="1976" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">the events that fired them.</text>
+<text x="88" y="2012" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#8795AA">join: alert_events</text>
+<path d="M 74.0 2086.0L 646.0 2086.0C 653.7 2086.0 660.0 2092.3 660.0 2100.0L 660.0 2272.0C 660.0 2279.7 653.7 2286.0 646.0 2286.0L 74.0 2286.0C 66.3 2286.0 60.0 2279.7 60.0 2272.0L 60.0 2100.0C 60.0 2092.3 66.3 2086.0 74.0 2086.0Z" fill="url(#glass)" stroke="#3C4A5F" stroke-width="1"/>
+<path d="M 74.0 2086.0L 646.0 2086.0C 653.7 2086.0 660.0 2092.3 660.0 2100.0L 660.0 2272.0C 660.0 2279.7 653.7 2286.0 646.0 2286.0L 74.0 2286.0C 66.3 2286.0 60.0 2279.7 60.0 2272.0L 60.0 2100.0C 60.0 2092.3 66.3 2086.0 74.0 2086.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
+<rect x="61" y="2087" width="598" height="4" rx="2" fill="#E0A526" fill-opacity="0.9"/>
+<circle cx="94" cy="2130" r="16" fill="#E0A526" fill-opacity="0.25" stroke="#E0A526"/>
+<text x="94" y="2137" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#F3F6FB">8</text>
+<text x="120" y="2138" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#F3F6FB">cases · case_alerts</text>
+<text x="88" y="2178" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">Cases with status history, notes, tasks and</text>
+<text x="88" y="2208" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">linked alerts.</text>
+<text x="88" y="2244" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#8795AA">join: case_alerts</text>
+<path d="M 74.0 2318.0L 646.0 2318.0C 653.7 2318.0 660.0 2324.3 660.0 2332.0L 660.0 2504.0C 660.0 2511.7 653.7 2518.0 646.0 2518.0L 74.0 2518.0C 66.3 2518.0 60.0 2511.7 60.0 2504.0L 60.0 2332.0C 60.0 2324.3 66.3 2318.0 74.0 2318.0Z" fill="url(#glass)" stroke="#3C4A5F" stroke-width="1"/>
+<path d="M 74.0 2318.0L 646.0 2318.0C 653.7 2318.0 660.0 2324.3 660.0 2332.0L 660.0 2504.0C 660.0 2511.7 653.7 2518.0 646.0 2518.0L 74.0 2518.0C 66.3 2518.0 60.0 2511.7 60.0 2504.0L 60.0 2332.0C 60.0 2324.3 66.3 2318.0 74.0 2318.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
+<rect x="61" y="2319" width="598" height="4" rx="2" fill="#A674C9" fill-opacity="0.9"/>
+<circle cx="94" cy="2362" r="16" fill="#A674C9" fill-opacity="0.25" stroke="#A674C9"/>
+<text x="94" y="2369" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#F3F6FB">9</text>
+<text x="120" y="2370" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#F3F6FB">audit_log</text>
+<text x="88" y="2410" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">Append-only rows with previous hash and row</text>
+<text x="88" y="2440" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">hash.</text>
+<text x="88" y="2476" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#8795AA">prev_hash · row_hash</text>
 </svg>

@@ -36,7 +36,7 @@ logforge query run "Bastion Failures"
 
 ## 4. Triage alerts and work cases
 
-![Rule match, suppression gate, then the four alert statuses new, acknowledged, linked_to_case, and closed](images/alert-states.svg)
+![The alert lifecycle from fired to new, acknowledged, linked to a case and closed, with the command for each step](images/alert-states.svg)
 *How one rule match becomes an alert, and which CLI command moves it to the next status.*
 
 ```bash
