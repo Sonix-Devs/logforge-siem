@@ -47,3 +47,30 @@ Front ends (`logforge-gui`, `logforge-tui`, `logforge-cli`) never import `rusqli
 - **Single serialized writer per process:** `LogforgeService` guards `ServiceState` (`SqliteStore` + `CorrelationEngine` + `AppConfig`) behind `Arc<Mutex<ServiceState>>`.
 - **Cross-process visibility:** SQLite connections enable `PRAGMA journal_mode = WAL`, `PRAGMA synchronous = NORMAL`, `PRAGMA foreign_keys = ON`, and `busy_timeout = 5000 ms`. Concurrent CLI queries, TUI sessions, and GUI mutations against the same `.db` file observe committed state immediately.
 - **Strict memory ceilings:** Intake queues have fixed capacity (`1..=1_000_000`), lines cap at `raw_line_limit_bytes`, correlation state prunes expired window entries on every evaluation, and GUI/TUI tables render only visible viewport slices.
+
+## Interface rendering: one shader backend, one CPU fallback
+
+The windowed build draws the interface with a single GPU pass; the CPU canvas
+in `src/ui` draws the same widgets for the gallery, the screenshots and the
+tests.
+
+- **One backend for materials.** `src/ui/src/material.rs` decides whether a
+  surface is Solid or Glass and returns the recipe: tint, blur radius,
+  downsample factor, edge highlight, inner shadow, specular strength and
+  shadow size. The windowed renderer uploads a screenshot of the frame behind
+  the surface, blurs the downsampled copy in the fragment shader, and reads
+  the same recipe fields. `docs/DESIGN.md` lists the numbers.
+- **Glass never stacks.** `material_for` refuses Glass on a Glass parent, and
+  a backdrop is always Solid. The window is one glass layer over the desktop
+  at most, which keeps the blur sampling bounded.
+- **Fallbacks are decided in Rust, not in the shader.** Reduced
+  transparency, high contrast and an over-budget blur all return Solid from
+  `choose_look`, so the renderer has one path per surface and no branch on a
+  platform capability.
+- **The CPU canvas stays Solid.** It has no shader and does not fake a blur.
+  `Canvas::fill_squircle` uses the closed-form scanline in
+  `src/ui/src/squircle.rs`, one loop per row, so the geometry matches the GPU
+  path exactly while the material does not.
+- **Motion runs before the draw.** `src/ui/src/spring.rs` steps springs in
+  fixed real-time deltas and settles to the target; the renderer reads the
+  current presentation value. Nothing in the frame loop allocates.

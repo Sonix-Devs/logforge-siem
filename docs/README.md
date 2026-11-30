@@ -13,6 +13,7 @@ the product, then pick the page for your question.
 | [DETECTION_RULES.md](DETECTION_RULES.md) | The six rule types, their parameters, and how window state survives a restart. |
 | [DATA_MODEL.md](DATA_MODEL.md) | The tables, their relationships, and which code writes them. |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | The 13 crates, the dependency direction, and the concurrency model. |
+| [DESIGN.md](DESIGN.md) | The interface decisions: colour, type, radii, spacing, Solid and Glass, motion, icons and wording. |
 | [PERFORMANCE.md](PERFORMANCE.md) | Measured numbers with the machine they were taken on, and how to reproduce them. |
 | [SECURITY_MODEL.md](SECURITY_MODEL.md) | The controls the product relies on and what each one protects. |
 | [THREAT_MODEL.md](THREAT_MODEL.md) | The trust boundaries and the inputs treated as hostile. |

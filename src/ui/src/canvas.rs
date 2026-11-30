@@ -117,6 +117,71 @@ impl Canvas {
         }
     }
 
+    pub fn fill_squircle(&mut self, rect: Rect, radius: i32, smoothing: f32, color: Rgba) {
+        if rect.w <= 0 || rect.h <= 0 {
+            return;
+        }
+        let shape = crate::squircle::Squircle::new(
+            rect.w as f32,
+            rect.h as f32,
+            radius as f32,
+            smoothing,
+        );
+        let val = color.to_u32_0rgb();
+        let stride = self.width as usize;
+        let half_w = rect.w as f32 / 2.0;
+        let y0 = rect.y.max(0);
+        let y1 = (rect.y + rect.h).min(self.height as i32);
+        for py in y0..y1 {
+            let local_y = (py - rect.y) as f32 + 0.5;
+            let half = shape.half_width_at(local_y);
+            let left = rect.x + (half_w - half).round() as i32;
+            let right = rect.x + (half_w + half).round() as i32;
+            let x0 = left.max(0);
+            let x1 = right.min(self.width as i32);
+            if x1 <= x0 {
+                continue;
+            }
+            let start = py as usize * stride + x0 as usize;
+            let row = &mut self.pixels[start..start + (x1 - x0) as usize];
+            row.fill(val);
+        }
+    }
+
+    pub fn stroke_squircle(&mut self, rect: Rect, radius: i32, smoothing: f32, color: Rgba) {
+        if rect.w <= 0 || rect.h <= 0 {
+            return;
+        }
+        let shape = crate::squircle::Squircle::new(
+            rect.w as f32,
+            rect.h as f32,
+            radius as f32,
+            smoothing,
+        );
+        let half_w = rect.w as f32 / 2.0;
+        let y0 = rect.y.max(0);
+        let y1 = (rect.y + rect.h).min(self.height as i32);
+        for py in y0..y1 {
+            let local_y = (py - rect.y) as f32 + 0.5;
+            let half = shape.half_width_at(local_y);
+            let left = rect.x + (half_w - half).round() as i32;
+            let right = rect.x + (half_w + half).round() as i32 - 1;
+            self.set_pixel(left, py, color);
+            self.set_pixel(right, py, color);
+        }
+        let top = rect.y;
+        let bottom = rect.y + rect.h - 1;
+        for px in rect.x..rect.x + rect.w {
+            let local_x = (px - rect.x) as f32 + 0.5;
+            if shape.contains(local_x, 0.5) {
+                self.set_pixel(px, top, color);
+            }
+            if shape.contains(local_x, rect.h as f32 - 0.5) {
+                self.set_pixel(px, bottom, color);
+            }
+        }
+    }
+
     pub fn stroke_rounded_rect(&mut self, rect: Rect, radius: i32, color: Rgba) {
         let r = radius.clamp(0, (rect.w.min(rect.h)) / 2);
         if r <= 1 {
@@ -252,4 +317,62 @@ fn corner_inset(radius: i32, dist_from_center: i32) -> i32 {
     let d2 = (dist_from_center * dist_from_center) as f64;
     let dx = (r2 - d2).max(0.0).sqrt();
     (radius as f64 - dx).round().max(0.0) as i32
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn painted(canvas: &Canvas, x: i32, y: i32) -> bool {
+        canvas.pixels()[y as usize * canvas.width() as usize + x as usize] != 0
+    }
+
+    #[test]
+    fn squircle_fill_covers_the_centre_and_spares_the_corner() {
+        let mut canvas = Canvas::new(120, 80, Rgba::rgb(0, 0, 0));
+        canvas.fill_squircle(Rect::new(0, 0, 120, 80), 20, 0.8, Rgba::rgb(255, 255, 255));
+        assert!(painted(&canvas, 60, 40));
+        assert!(!painted(&canvas, 1, 1));
+        assert!(painted(&canvas, 60, 1));
+        assert!(painted(&canvas, 1, 40));
+    }
+
+    #[test]
+    fn smooth_squircle_fills_more_of_the_corner_than_a_quarter_circle() {
+        let mut round = Canvas::new(100, 100, Rgba::rgb(0, 0, 0));
+        round.fill_squircle(Rect::new(0, 0, 100, 100), 30, 0.0, Rgba::rgb(255, 255, 255));
+        let mut smooth = Canvas::new(100, 100, Rgba::rgb(0, 0, 0));
+        smooth.fill_squircle(Rect::new(0, 0, 100, 100), 30, 1.0, Rgba::rgb(255, 255, 255));
+        let mut round_corner = 0;
+        let mut smooth_corner = 0;
+        for y in 0..12 {
+            for x in 0..12 {
+                round_corner += painted(&round, x, y) as i32;
+                smooth_corner += painted(&smooth, x, y) as i32;
+            }
+        }
+        assert!(smooth_corner > round_corner);
+    }
+
+    #[test]
+    fn squircle_fill_clips_to_the_canvas() {
+        let mut canvas = Canvas::new(40, 40, Rgba::rgb(0, 0, 0));
+        canvas.fill_squircle(Rect::new(-20, -20, 80, 80), 12, 0.6, Rgba::rgb(255, 255, 255));
+        assert!(painted(&canvas, 20, 20));
+    }
+
+    #[test]
+    fn stroke_squircle_marks_the_border_not_the_middle() {
+        let mut canvas = Canvas::new(100, 60, Rgba::rgb(0, 0, 0));
+        canvas.stroke_squircle(Rect::new(0, 0, 100, 60), 16, 0.7, Rgba::rgb(255, 255, 255));
+        assert!(!painted(&canvas, 50, 30));
+        assert!(painted(&canvas, 50, 0));
+    }
+
+    #[test]
+    fn empty_rect_draws_nothing() {
+        let mut canvas = Canvas::new(10, 10, Rgba::rgb(0, 0, 0));
+        canvas.fill_squircle(Rect::new(0, 0, 0, 0), 4, 0.5, Rgba::rgb(255, 255, 255));
+        assert!(canvas.pixels().iter().all(|pixel| *pixel == 0));
+    }
 }

@@ -13,6 +13,27 @@ Numbers below were recorded with `cargo bench --package logforge-cli --bench pip
 | Rule evaluation (`evaluate_event`) | Per-event evaluation across the 8-rule starter correlation pack (`threshold`, `sequence`, `distinct_count`, `first_seen`, `rate_change`, `absence`) | `108.61 µs` mean (`[101.38 µs .. 114.76 µs]` 95% CI; `~9,207` events/sec across all 8 rules) | `ubuntu-latest` (`x86_64`, Criterion) |
 | Single-line parse + redaction (`parse_rfc5424_line`) | RFC 5424 syslog parse, UTC timestamp normalization, and multi-regex secret redaction scan | `769.23 µs` mean (`[768.41 µs .. 770.01 µs]` 95% CI) | `ubuntu-latest` (`x86_64`, Criterion) |
 
+## Interface frame budget
+
+The windowed interface targets 8 ms per frame at 120 Hz. The only expensive
+effect is the glass blur, and its cost is bounded before it is allowed:
+
+| Surface | Blur radius | Downsample | 1440×900 window | 3840×2160 window |
+| --- | --- | --- | --- | --- |
+| Backdrop | 16 | 4 | 0.41 ms | 2.59 ms |
+| Panel | 20 | 4 | 0.41 ms | 2.59 ms |
+| Card | 24 | 4 | 0.41 ms | 2.59 ms |
+| Floating | 32 | 5 | 0.26 ms | 1.66 ms |
+
+The estimate is `GlassRecipe::frame_cost_ms`: two separable blur passes over
+the downsampled area at 2.5 ms per megapixel, multiplied by a machine cost
+ratio. The constant is bandwidth-bound rather than arithmetic-bound, which is
+why the radius does not appear in it: the number of pixels touched dominates.
+`choose_look` compares it against half of the frame budget, so Automatic picks
+Solid before the blur can push a frame past 8 ms on a slower GPU. The numbers
+in the table are the pre-blur estimate, not a measurement; the measured frame
+time comes from the benchmark job once the windowed build runs in CI.
+
 ## Reproducing locally
 
 ```bash
