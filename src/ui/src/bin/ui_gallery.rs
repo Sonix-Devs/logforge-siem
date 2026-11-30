@@ -89,6 +89,7 @@ fn write_shot(shot: &logforge_ui::gallery::Shot, path: Option<&str>) {
 }
 
 fn write_all(dir: &str) {
+    std::fs::create_dir_all(dir).expect("create gallery directory");
     let shots = render_all();
     for shot in &shots {
         let path = Path::new(dir).join(format!("{}.png", shot.name));
