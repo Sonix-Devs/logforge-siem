@@ -3,6 +3,8 @@ pub mod charts;
 pub mod gallery;
 mod gallery_scene;
 mod gallery_screens;
+#[cfg(test)]
+mod layout_tests;
 pub mod material;
 pub mod motion;
 pub mod nav_items;

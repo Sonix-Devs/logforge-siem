@@ -19,11 +19,26 @@ impl Rect {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TextRun {
+    pub x: i32,
+    pub y: i32,
+    pub text: String,
+    pub scale: i32,
+}
+
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct LayoutSnapshot {
+    pub rects: Vec<Rect>,
+    pub texts: Vec<TextRun>,
+}
+
 #[derive(Clone)]
 pub struct Canvas {
     width: u32,
     height: u32,
     pixels: Vec<u32>,
+    layout: Option<LayoutSnapshot>,
 }
 
 impl Canvas {
@@ -33,7 +48,16 @@ impl Canvas {
             width,
             height,
             pixels: vec![clear.to_u32_0rgb(); len],
+            layout: None,
         }
+    }
+
+    pub fn record_layout(&mut self) {
+        self.layout = Some(LayoutSnapshot::default());
+    }
+
+    pub fn layout(&self) -> Option<&LayoutSnapshot> {
+        self.layout.as_ref()
     }
 
     pub fn width(&self) -> u32 {
@@ -62,6 +86,25 @@ impl Canvas {
         self.pixels.fill(color.to_u32_0rgb());
     }
 
+    fn note_rect(&mut self, rect: Rect) {
+        if let Some(layout) = self.layout.as_mut() {
+            if !layout.rects.contains(&rect) {
+                layout.rects.push(rect);
+            }
+        }
+    }
+
+    fn note_text(&mut self, x: i32, y: i32, text: &str, scale: i32) {
+        if let Some(layout) = self.layout.as_mut() {
+            layout.texts.push(TextRun {
+                x,
+                y,
+                text: text.to_string(),
+                scale,
+            });
+        }
+    }
+
     #[inline]
     pub fn set_pixel(&mut self, x: i32, y: i32, color: Rgba) {
         if x < 0 || y < 0 || x >= self.width as i32 || y >= self.height as i32 {
@@ -72,6 +115,7 @@ impl Canvas {
     }
 
     pub fn fill_rect(&mut self, rect: Rect, color: Rgba) {
+        self.note_rect(rect);
         let x0 = rect.x.max(0);
         let y0 = rect.y.max(0);
         let x1 = (rect.x + rect.w).min(self.width as i32);
@@ -236,6 +280,7 @@ impl Canvas {
         scale: i32,
         clip: Rect,
     ) {
+        self.note_text(x, y, text, scale);
         let s = scale.clamp(1, 4);
         let mut cursor_x = x;
         for ch in text.chars() {
