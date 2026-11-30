@@ -101,8 +101,7 @@ pub fn squircle_signed_distance(
     let inner_h = half_h - radius;
     let qx = x.abs() - inner_w;
     let qy = y.abs() - inner_h;
-    let outside = (qx.max(0.0).powf(exponent) + qy.max(0.0).powf(exponent))
-        .powf(1.0 / exponent);
+    let outside = (qx.max(0.0).powf(exponent) + qy.max(0.0).powf(exponent)).powf(1.0 / exponent);
     outside + qx.max(qy).min(0.0) - radius
 }
 

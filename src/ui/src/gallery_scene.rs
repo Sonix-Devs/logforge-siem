@@ -1,7 +1,9 @@
-use super::*;
-use crate::material::{material_for, SurfaceRequest};
+use super::gallery::{Breakpoint, LookVariant, ScreenId};
+use crate::canvas::{Canvas, Rect};
+use crate::material::{material_for, Layer, RenderingBudget, SurfaceRequest};
 use crate::nav_rail::NavRailState;
-use crate::theme::{Rgba, SeverityPalette};
+use crate::squircle::Squircle;
+use crate::theme::{Rgba, SeverityPalette, ThemeTokens};
 use crate::widgets::*;
 use logforge_core::domain::Severity;
 
@@ -16,7 +18,7 @@ pub(super) struct Scene<'a> {
 impl Scene<'_> {
     pub(super) fn panel(&self, canvas: &mut Canvas, rect: Rect, radius: i32) {
         let request = SurfaceRequest {
-            layer: crate::material::Layer::Floating,
+            layer: Layer::Floating,
             dark: self.theme.is_dark,
             parent: None,
             preference: self.variant.preference(),
@@ -30,7 +32,7 @@ impl Scene<'_> {
             border: self.theme.border,
         };
         let material = material_for(request);
-        let smoothing = crate::squircle::Squircle::from_radius(radius as f32);
+        let smoothing = Squircle::from_radius(radius as f32);
         match material.glass {
             Some(recipe) => {
                 canvas.fill_squircle(rect, radius, smoothing, material.solid_fill);
@@ -127,7 +129,7 @@ fn paint_chrome(
     rail_w
 }
 
-fn stat_row(canvas: &mut Canvas, scene: &Scene) {
+pub(super) fn stat_row(canvas: &mut Canvas, scene: &Scene) {
     let gap = 16;
     let tile_w = (scene.body.w - 3 * gap) / 4;
     let tiles = [
@@ -154,7 +156,7 @@ fn stat_row(canvas: &mut Canvas, scene: &Scene) {
     }
 }
 
-fn column(key: &str, title: &str, width_px: i32, pinned: bool) -> TableColumn {
+pub(super) fn column(key: &str, title: &str, width_px: i32, pinned: bool) -> TableColumn {
     TableColumn {
         key: key.to_string(),
         title: title.to_string(),
@@ -214,4 +216,3 @@ pub(super) fn event_rows(
     ];
     (table, rows, event_markers(theme))
 }
-

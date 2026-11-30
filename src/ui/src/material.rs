@@ -167,7 +167,10 @@ pub struct SurfaceRequest {
 pub fn material_for(request: SurfaceRequest) -> Material {
     let layered_on_glass = matches!(
         (request.layer, request.parent),
-        (Layer::Panel | Layer::Card | Layer::Floating, Some(Look::Glass))
+        (
+            Layer::Panel | Layer::Card | Layer::Floating,
+            Some(Look::Glass),
+        )
     );
     let look = if request.layer != Layer::Backdrop && !layered_on_glass {
         choose_look(request.preference, request.budget, request.pixel_area)
@@ -209,13 +212,7 @@ impl RadiusScale {
     }
 
     pub fn values(self) -> [i32; 5] {
-        [
-            self.small,
-            self.medium,
-            self.large,
-            self.xlarge,
-            self.panel,
-        ]
+        [self.small, self.medium, self.large, self.xlarge, self.panel]
     }
 }
 
@@ -262,7 +259,11 @@ mod tests {
     #[test]
     fn automatic_gives_glass_when_it_is_cheap() {
         assert_eq!(
-            choose_look(LookPreference::Automatic, RenderingBudget::default(), 200_000.0),
+            choose_look(
+                LookPreference::Automatic,
+                RenderingBudget::default(),
+                200_000.0
+            ),
             Look::Glass
         );
     }

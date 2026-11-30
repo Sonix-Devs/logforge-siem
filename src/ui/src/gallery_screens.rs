@@ -1,4 +1,5 @@
 use super::gallery_scene::{column, event_rows, stat_row, Scene};
+use crate::canvas::{Canvas, Rect};
 use crate::theme::SeverityPalette;
 use crate::widgets::*;
 use logforge_core::domain::Severity;
@@ -172,13 +173,44 @@ pub(super) fn paint_cases(canvas: &mut Canvas, scene: &Scene) {
 pub(super) fn paint_settings(canvas: &mut Canvas, scene: &Scene) {
     let body = scene.body;
     let mut y = body.y + 8;
-    draw_switch(canvas, body.x, y, "Loopback TCP listener", false, false, scene.theme);
+    draw_switch(
+        canvas,
+        body.x,
+        y,
+        "Loopback TCP listener",
+        false,
+        false,
+        scene.theme,
+    );
     y += 32;
-    draw_checkbox(canvas, body.x, y, "Redact secrets before writing", true, false, scene.theme);
+    draw_checkbox(
+        canvas,
+        body.x,
+        y,
+        "Redact secrets before writing",
+        true,
+        false,
+        scene.theme,
+    );
     y += 32;
-    draw_checkbox(canvas, body.x, y, "Follow the system theme", true, false, scene.theme);
+    draw_checkbox(
+        canvas,
+        body.x,
+        y,
+        "Follow the system theme",
+        true,
+        false,
+        scene.theme,
+    );
     y += 40;
-    draw_select(canvas, Rect::new(body.x, y, 260, 32), "Timezone", "UTC", true, scene.theme);
+    draw_select(
+        canvas,
+        Rect::new(body.x, y, 260, 32),
+        "Timezone",
+        "UTC",
+        true,
+        scene.theme,
+    );
     draw_select(
         canvas,
         Rect::new(body.x + 292, y, 260, 32),
@@ -235,7 +267,7 @@ pub(super) fn paint_empty(canvas: &mut Canvas, scene: &Scene) {
         canvas,
         Rect::new(scene.body.x, scene.body.y + 300, scene.body.w, 200),
         &crate::widgets::ScreenLoadState::Empty {
-            next_step: "Run logforge demo load, then search host:bastion01.",
+            next_step: "Run logforge demo load, then search host:bastion01.".to_string(),
         },
         scene.theme,
     );

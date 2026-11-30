@@ -184,7 +184,6 @@ fn paint_controls(canvas: &mut Canvas, theme: &ThemeTokens) {
     );
 
     paint_severities(canvas, theme);
-
 }
 
 fn paint_charts(canvas: &mut Canvas, theme: &ThemeTokens) {
@@ -230,7 +229,6 @@ fn paint_charts(canvas: &mut Canvas, theme: &ThemeTokens) {
         &ring_parts,
         theme,
     );
-
 }
 
 fn paint_tables(canvas: &mut Canvas, theme: &ThemeTokens) {
