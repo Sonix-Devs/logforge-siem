@@ -322,12 +322,7 @@ mod tests {
     #[test]
     fn squircle_fill_covers_the_centre_and_spares_the_corner() {
         let mut canvas = Canvas::new(120, 80, Rgba::rgb(0, 0, 0));
-        canvas.fill_squircle(
-            Rect::new(0, 0, 120, 80),
-            20,
-            0.8,
-            Rgba::rgb(255, 255, 255),
-        );
+        canvas.fill_squircle(Rect::new(0, 0, 120, 80), 20, 0.8, Rgba::rgb(255, 255, 255));
         assert!(painted(&canvas, 60, 40));
         assert!(!painted(&canvas, 1, 1));
         assert!(painted(&canvas, 60, 1));
@@ -337,19 +332,9 @@ mod tests {
     #[test]
     fn smooth_squircle_fills_more_of_the_corner_than_a_quarter_circle() {
         let mut round = Canvas::new(100, 100, Rgba::rgb(0, 0, 0));
-        round.fill_squircle(
-            Rect::new(0, 0, 100, 100),
-            30,
-            0.0,
-            Rgba::rgb(255, 255, 255),
-        );
+        round.fill_squircle(Rect::new(0, 0, 100, 100), 30, 0.0, Rgba::rgb(255, 255, 255));
         let mut smooth = Canvas::new(100, 100, Rgba::rgb(0, 0, 0));
-        smooth.fill_squircle(
-            Rect::new(0, 0, 100, 100),
-            30,
-            1.0,
-            Rgba::rgb(255, 255, 255),
-        );
+        smooth.fill_squircle(Rect::new(0, 0, 100, 100), 30, 1.0, Rgba::rgb(255, 255, 255));
         let mut round_corner = 0;
         let mut smooth_corner = 0;
         for y in 0..12 {
@@ -364,24 +349,14 @@ mod tests {
     #[test]
     fn squircle_fill_clips_to_the_canvas() {
         let mut canvas = Canvas::new(40, 40, Rgba::rgb(0, 0, 0));
-        canvas.fill_squircle(
-            Rect::new(-20, -20, 80, 80),
-            12,
-            0.6,
-            Rgba::rgb(255, 255, 255),
-        );
+        canvas.fill_squircle(Rect::new(-20, -20, 80, 80), 12, 0.6, Rgba::rgb(255, 255, 255));
         assert!(painted(&canvas, 20, 20));
     }
 
     #[test]
     fn stroke_squircle_marks_the_border_not_the_middle() {
         let mut canvas = Canvas::new(100, 60, Rgba::rgb(0, 0, 0));
-        canvas.stroke_squircle(
-            Rect::new(0, 0, 100, 60),
-            16,
-            0.7,
-            Rgba::rgb(255, 255, 255),
-        );
+        canvas.stroke_squircle(Rect::new(0, 0, 100, 60), 16, 0.7, Rgba::rgb(255, 255, 255));
         assert!(!painted(&canvas, 50, 30));
         assert!(painted(&canvas, 50, 0));
     }

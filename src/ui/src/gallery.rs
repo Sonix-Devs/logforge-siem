@@ -1,4 +1,6 @@
-use crate::material::Look;
+use crate::canvas::Canvas;
+use crate::material::{Look, LookPreference};
+use crate::nav_rail::{RAIL_COLLAPSED_WIDTH, RAIL_EXPANDED_WIDTH};
 use crate::theme::ThemeTokens;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
