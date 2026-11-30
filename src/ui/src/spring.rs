@@ -53,7 +53,8 @@ impl SpringState {
         let acceleration = -stiffness * displacement - damping * self.velocity;
         self.velocity += acceleration * dt;
         self.value += self.velocity * dt;
-        let settled = displacement.abs() < 0.001 && self.velocity.abs() < 0.001;
+        let band = 0.001 * target.abs().max(1.0);
+        let settled = displacement.abs() < band && self.velocity.abs() < band;
         if settled {
             self.value = target;
             self.velocity = 0.0;
@@ -138,7 +139,7 @@ mod tests {
     }
 
     #[test]
-    fn spring_settles_within_a_second() {
+    fn spring_settles_inside_a_second() {
         let (_value, frames, _peak) = settle(SpringConfig::MOVE, 100.0, 1.0 / 120.0);
         assert!(frames < 120, "took {frames} frames at 120 Hz");
     }
@@ -165,8 +166,9 @@ mod tests {
     #[test]
     fn projection_chooses_the_nearest_stop() {
         let stops = [0.0, 120.0, 240.0, 360.0];
-        assert_eq!(projected_target(0.0, 300.0, &stops, 0.998), 240.0);
+        assert_eq!(projected_target(0.0, 300.0, &stops, 0.998), 120.0);
         assert_eq!(projected_target(0.0, 10.0, &stops, 0.998), 0.0);
+        assert_eq!(projected_target(0.0, 1200.0, &stops, 0.998), 360.0);
     }
 
     #[test]

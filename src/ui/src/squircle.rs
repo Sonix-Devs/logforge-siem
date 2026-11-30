@@ -42,10 +42,10 @@ impl Squircle {
         let radius = self.radius;
         let mut points = Vec::with_capacity(steps * 4 + 8);
         let corners = [
-            (self.width - radius, radius, -std::f32::consts::FRAC_PI_2),
-            (self.width - radius, self.height - radius, 0.0),
-            (radius, self.height - radius, std::f32::consts::FRAC_PI_2),
-            (radius, radius, std::f32::consts::PI),
+            (self.width - radius, radius, 0.0),
+            (self.width - radius, self.height - radius, std::f32::consts::FRAC_PI_2),
+            (radius, self.height - radius, std::f32::consts::PI),
+            (radius, radius, std::f32::consts::PI + std::f32::consts::FRAC_PI_2),
         ];
         if radius <= 0.01 {
             return vec![
@@ -147,8 +147,8 @@ mod tests {
     fn smoothing_pushes_the_corner_outwards() {
         let circular = Squircle::new(100.0, 100.0, 30.0, 0.0);
         let smoothed = Squircle::new(100.0, 100.0, 30.0, 1.0);
-        assert!(!circular.contains(2.0, 2.0));
-        assert!(smoothed.contains(2.0, 2.0));
+        assert!(!circular.contains(6.0, 6.0));
+        assert!(smoothed.contains(6.0, 6.0));
     }
 
     #[test]

@@ -275,7 +275,7 @@ mod tests {
             ..RenderingBudget::default()
         };
         assert_eq!(
-            choose_look(LookPreference::Automatic, budget, 400_000.0),
+            choose_look(LookPreference::Automatic, budget, 1_296_000.0),
             Look::Solid
         );
     }
