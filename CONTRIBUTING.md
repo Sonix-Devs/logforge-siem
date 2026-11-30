@@ -239,6 +239,10 @@ python3 docs/diagrams/generate.py
 | 6 | Front ends and shared layers | `docs/images/front-ends.svg` | `docs/ARCHITECTURE.md` |
 | 7 | Ingestion and backpressure | `docs/images/ingestion.svg` | `docs/ARCHITECTURE.md` |
 
+The interface decisions behind the screenshots and the widgets live in
+`docs/DESIGN.md`; every number there has a matching constant or test in
+`src/ui`.
+
 `scripts/check-diagram-render.py` verifies that each rendered file keeps its
 text as text, uses no external resource and no `foreignObject`, stays under
 760 units wide, and uses no font below 20 units.

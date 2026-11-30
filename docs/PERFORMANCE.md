@@ -34,6 +34,19 @@ Solid before the blur can push a frame past 8 ms on a slower GPU. The numbers
 in the table are the pre-blur estimate, not a measurement; the measured frame
 time comes from the benchmark job once the windowed build runs in CI.
 
+## Search pass count
+
+A search used to run the same predicate six times: one `COUNT`, one
+histogram `GROUP BY`, three facet `GROUP BY`s, a sources join and the page
+query. On a match set covering most of the table that is six scans per
+screen. `search_events` now runs one aggregate grouped by bucket, host, user,
+severity and source and folds it in memory (`src/store/src/search_summary.rs`),
+then reads the page. That is two passes instead of seven.
+
+This is a structural change, not a measurement. The `912.19 ms` figure above
+is from the earlier implementation; the new number has to come from the bench
+job on the same machine before it replaces this note.
+
 ## Reproducing locally
 
 ```bash
