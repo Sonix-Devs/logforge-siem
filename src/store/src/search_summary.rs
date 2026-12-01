@@ -30,6 +30,13 @@ pub struct Summary {
 }
 
 impl Summary {
+    pub fn counted(total: u64) -> Self {
+        Self {
+            total,
+            ..Self::default()
+        }
+    }
+
     pub fn add(&mut self, row: SummaryRow) {
         self.total += row.count;
         *self.buckets.entry(row.bucket).or_insert(0) += row.count;

@@ -419,10 +419,7 @@ impl SqliteStore {
             .conn
             .query_row(&sql, params_from_iter(sql_params.iter()), |row| row.get(0))
             .map_err(map_sql_err)?;
-        Ok(Summary {
-            total: total.max(0) as u64,
-            ..Summary::default()
-        })
+        Ok(Summary::counted(total.max(0) as u64))
     }
 
     fn scan_summary(&self, full_where: &str, sql_params: &[BoundParam]) -> Result<Summary> {
