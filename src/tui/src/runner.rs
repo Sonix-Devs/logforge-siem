@@ -80,7 +80,7 @@ pub fn render_frames_headless(
     monochrome: bool,
     frames: u32,
 ) -> Result<()> {
-    let mut app = TuiApp::new(service, monochrome)?;
+    let app = TuiApp::new(service, monochrome)?;
     let started = std::time::Instant::now();
     let mut last_len = 0;
     for _ in 0..frames.max(1) {

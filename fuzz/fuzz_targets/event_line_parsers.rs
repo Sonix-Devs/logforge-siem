@@ -2,7 +2,8 @@
 
 use chrono::{TimeZone, Utc};
 use libfuzzer_sys::fuzz_target;
-use logforge_parse::{parse_and_normalize, ParseContext, ParserKind};
+use logforge_core::ParserKind;
+use logforge_parse::{parse_and_normalize, ParseContext};
 
 fuzz_target!(|data: &[u8]| {
     let Ok(text) = std::str::from_utf8(data) else {

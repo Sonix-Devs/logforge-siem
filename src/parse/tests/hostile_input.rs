@@ -1,5 +1,6 @@
 use chrono::{TimeZone, Utc};
-use logforge_parse::{parse_and_normalize, ParseContext, ParserKind, Redactor};
+use logforge_core::ParserKind;
+use logforge_parse::{parse_and_normalize, ParseContext, Redactor};
 
 fn ctx() -> ParseContext {
     ParseContext::new(
@@ -77,7 +78,10 @@ fn a_secret_is_not_kept_in_any_field_it_copied_into() {
     let mut draft = draft;
     redactor.apply_to_draft(&mut draft);
     let user = draft.user.unwrap_or_default();
-    let rendered = format!("{} {} {} {:?}", draft.raw_line, draft.message, user, draft.fields);
+    let rendered = format!(
+        "{} {} {} {:?}",
+        draft.raw_line, draft.message, user, draft.fields
+    );
     assert!(
         !rendered.contains("hunter2"),
         "a secret survived redaction in: {rendered}"

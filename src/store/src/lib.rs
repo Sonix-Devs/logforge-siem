@@ -65,6 +65,7 @@ pub struct SearchRequest {
     pub limit: usize,
     pub offset: usize,
     pub now: DateTime<Utc>,
+    pub summary: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

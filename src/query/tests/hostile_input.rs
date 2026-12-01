@@ -48,8 +48,7 @@ fn mutations() -> Vec<String> {
     ];
     let mut inputs: Vec<String> = seeds.iter().map(|s| (*s).to_string()).collect();
     let alphabet = [
-        '"', '\\', '[', ']', '(', ')', ':', ' ', 'A', 'N', 'D', 'T', 'O', 'é', '日', '😀',
-        '\u{0}',
+        '"', '\\', '[', ']', '(', ')', ':', ' ', 'A', 'N', 'D', 'T', 'O', 'é', '日', '😀', '\u{0}',
         '\n', '\t', '0', '-', '/', '*', '?', '<', '>', '=', '&', '|', '!', '\u{200b}',
     ];
     for seed in seeds {

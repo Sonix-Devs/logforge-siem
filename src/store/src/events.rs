@@ -375,7 +375,11 @@ impl SqliteStore {
         }
         let full_where = clauses.join(" AND ");
 
-        let summary = self.scan_summary(&full_where, &sql_params)?;
+        let summary = if req.summary {
+            self.scan_summary(&full_where, &sql_params)?
+        } else {
+            self.count_matches(&full_where, &sql_params)?
+        };
 
         let mut page_params = sql_params;
         page_params.push(BoundParam(SqlParam::Int(req.limit as i64)));
@@ -406,6 +410,18 @@ impl SqliteStore {
             top_users: summary.users,
             top_sources: summary.sources,
             top_severities: summary.severities,
+        })
+    }
+
+    fn count_matches(&self, full_where: &str, sql_params: &[BoundParam]) -> Result<Summary> {
+        let sql = format!("SELECT COUNT(*) FROM events e WHERE {full_where}");
+        let total: i64 = self
+            .conn
+            .query_row(&sql, params_from_iter(sql_params.iter()), |row| row.get(0))
+            .map_err(map_sql_err)?;
+        Ok(Summary {
+            total: total.max(0) as u64,
+            ..Summary::default()
         })
     }
 

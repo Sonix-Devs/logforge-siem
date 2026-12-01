@@ -11,6 +11,12 @@ The format follows Keep a Changelog and Semantic Versioning.
 - Editable 7-page `docs/diagrams/logforge-siem.drawio` diagram workbook and standard-library builder `docs/diagrams/generate.py` with geometry, edge-anchor, and text-fit checks.
 - Seven rendered `docs/images/*.svg` diagrams produced by `docs/diagrams/generate.py`, one per workbook page, checked for drift by `scripts/check-diagrams.sh`.
 
+### Security
+
+- Redaction patterns supplied through the admin bundle are now bounded to 64 patterns, 4 KiB of pattern text each, and the regex engine's 4 MiB compiled size limit, so a pattern with nested repetition can no longer stall ingest.
+- The default redactor no longer calls `expect`, removing the last panic on the ingest path.
+- Added libFuzzer targets for the query lexer, the query parser and compiler, and all seven line parsers, plus a deterministic hostile-input test that runs on stable CI.
+
 ### Changed
 
 - Rebuilt all seven diagram pages on a 20 px grid with fixed card sizes, gutter-routed edges and labels placed on their own edge, so nothing overlaps and no text or label is clipped.

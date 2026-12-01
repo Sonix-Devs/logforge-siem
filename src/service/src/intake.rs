@@ -436,6 +436,7 @@ impl LogforgeService {
             limit: limit.clamp(1, 10_000),
             offset,
             now,
+            summary: true,
         })
     }
 

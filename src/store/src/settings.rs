@@ -445,6 +445,7 @@ impl SqliteStore {
             limit: 1,
             offset: 0,
             now,
+            summary: false,
         })?;
 
         let alerts_by_severity = {
