@@ -410,26 +410,31 @@ impl SqliteStore {
     }
 
     fn scan_summary(&self, full_where: &str, sql_params: &[BoundParam]) -> Result<Summary> {
+        let source_names = self.source_names()?;
         let sql = format!(
             "SELECT e.event_ts_epoch / 300 AS bucket,
                     COALESCE(e.host, '(none)') AS host,
                     COALESCE(e.user, '(none)') AS user,
                     e.severity AS severity,
-                    COALESCE(s.name, '(none)') AS source,
+                    e.source_id AS source_id,
                     COUNT(*) AS c
-             FROM events e LEFT JOIN sources s ON s.id = e.source_id
+             FROM events e
              WHERE {full_where}
-             GROUP BY bucket, host, user, severity, source"
+             GROUP BY bucket, host, user, severity, source_id"
         );
         let mut stmt = self.conn.prepare(&sql).map_err(map_sql_err)?;
         let rows = stmt
             .query_map(params_from_iter(sql_params.iter()), |row| {
+                let source_id: i64 = row.get(4)?;
                 Ok(SummaryRow {
                     bucket: row.get(0)?,
                     host: row.get(1)?,
                     user: row.get(2)?,
                     severity: row.get(3)?,
-                    source: row.get(4)?,
+                    source: source_names
+                        .get(&source_id)
+                        .cloned()
+                        .unwrap_or_else(|| "(none)".to_string()),
                     count: row.get::<_, i64>(5)? as u64,
                 })
             })
@@ -440,6 +445,22 @@ impl SqliteStore {
         }
         summary.finish();
         Ok(summary)
+    }
+
+    fn source_names(&self) -> Result<std::collections::HashMap<i64, String>> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT id, name FROM sources")
+            .map_err(map_sql_err)?;
+        let rows = stmt
+            .query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?)))
+            .map_err(map_sql_err)?;
+        let mut names = std::collections::HashMap::new();
+        for row in rows {
+            let (id, name) = row.map_err(map_sql_err)?;
+            names.insert(id, name);
+        }
+        Ok(names)
     }
 
     pub fn contains_plaintext_anywhere(&self, needle: &str) -> Result<bool> {
