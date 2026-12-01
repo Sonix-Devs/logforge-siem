@@ -168,9 +168,11 @@ impl GuiApp {
     }
 
     pub(crate) fn render_search(&self, canvas: &mut Canvas, area: Rect) {
+        let field = Rect::new(area.x, area.y + 14, area.w - 220, 30);
+        self.register_focus_region("search", field);
         draw_text_input(
             canvas,
-            Rect::new(area.x, area.y + 14, area.w - 220, 30),
+            field,
             "Search Query (field:value, AND/OR/NOT, CIDR, FTS5)",
             &self.search_input,
             self.search_editing,

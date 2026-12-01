@@ -200,6 +200,7 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                     let now = Instant::now();
                     let dt_ms = (now - self.last_frame).as_secs_f32() * 1000.0;
                     self.last_frame = now;
+                    self.app.begin_frame_regions();
                     self.app.render_frame(&mut self.canvas, dt_ms);
 
                     if let Some(surf) = &mut self.surface {

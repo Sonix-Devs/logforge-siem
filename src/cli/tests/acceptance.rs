@@ -547,6 +547,41 @@ fn capability_matrix_and_case_export_integrity_across_cli_tui_and_gui() {
         assert_eq!(gui.search_input, "host:bastion01");
         assert!(gui.undo_last());
         assert_eq!(gui.search_input, "*");
+
+        gui.select_screen("alerts");
+        gui.begin_frame_regions();
+        gui.render_frame(&mut canvas, 16.0);
+        let bounds = gui.table.last_bounds();
+        let first_row_y = bounds.y + logforge_ui::DataTableState::HEADER_H + 2;
+        let row_h = logforge_ui::DataTableState::ROW_H;
+
+        gui.press_at(bounds.x + 40, first_row_y + row_h * 2);
+        assert_eq!(gui.table.selected_row, 2);
+        assert!(gui.resize_drag.is_none());
+
+        gui.press_at(bounds.x + 40, bounds.y + 10);
+        assert_eq!(gui.table.selected_row, 2, "a header click moved the selection");
+        assert!(gui.resize_drag.is_none(), "a header middle started a resize");
+
+        let geometry = gui.table.column_geometry(bounds);
+        let (column, rect) = (geometry[0].0, geometry[0].1);
+        let before = gui.table.columns[column].width_px;
+        let edge_x = rect.x + rect.w;
+        gui.press_at(edge_x, bounds.y + 10);
+        assert_eq!(gui.resize_drag, Some((column, edge_x)));
+        gui.drag_to(edge_x + 24);
+        assert_eq!(gui.table.columns[column].width_px, before + 24);
+        gui.release_at();
+        assert!(gui.resize_drag.is_none());
+
+        gui.toggle_selection_at(bounds.x + 40, first_row_y);
+        gui.toggle_selection_at(bounds.x + 40, first_row_y);
+        assert!(gui.table.multi_selected.is_empty());
+
+        gui.scroll_rows_at(bounds.x + 40, first_row_y, 3);
+        assert_eq!(gui.table.scroll_row, 3);
+        gui.scroll_rows_at(bounds.x + 40, first_row_y, -3);
+        assert_eq!(gui.table.scroll_row, 0);
     }
 
     let cases = svc.list_cases().unwrap();
