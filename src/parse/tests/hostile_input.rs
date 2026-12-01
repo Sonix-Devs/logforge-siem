@@ -76,10 +76,8 @@ fn a_secret_is_not_kept_in_any_field_it_copied_into() {
     let draft = parse_and_normalize(ParserKind::KeyValue, line, &context).expect("parsed");
     let mut draft = draft;
     redactor.apply_to_draft(&mut draft);
-    let rendered = format!(
-        "{} {} {} {:?}",
-        draft.raw_line, draft.message, draft.user.unwrap_or_default(), draft.fields
-    );
+    let user = draft.user.unwrap_or_default();
+    let rendered = format!("{} {} {} {:?}", draft.raw_line, draft.message, user, draft.fields);
     assert!(
         !rendered.contains("hunter2"),
         "a secret survived redaction in: {rendered}"

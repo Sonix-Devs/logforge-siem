@@ -31,7 +31,7 @@ logforge gui
 Launch the full-screen terminal interface.
 
 ```
-logforge tui [--monochrome]
+logforge tui [--monochrome] [--frames <frames>]
 ```
 
 ### source
