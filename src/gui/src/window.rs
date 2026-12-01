@@ -39,6 +39,7 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
         window: Option<Rc<Window>>,
         surface: Option<softbuffer::Surface<Rc<Window>, Rc<Window>>>,
         last_frame: Instant,
+        ctrl_down: bool,
     }
 
     impl ApplicationHandler for DesktopRunner {
@@ -80,6 +81,9 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                     if let Some(win) = &self.window {
                         win.request_redraw();
                     }
+                }
+                WindowEvent::ModifiersChanged(modifiers) => {
+                    self.ctrl_down = modifiers.state().control_key();
                 }
                 WindowEvent::CursorMoved { position, .. } => {
                     self.app
@@ -158,7 +162,26 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                             self.app.select_screen(NAV_ITEMS[next].id);
                         }
                         Key::Character(ch) => {
-                            if ch.as_str() == "[" {
+                            let ctrl = self.ctrl_down;
+                            if ctrl && ch.eq_ignore_ascii_case("c") {
+                                if let Some(text) = self.app.copy_text() {
+                                    if let Ok(mut board) = arboard::Clipboard::new() {
+                                        let _ = board.set_text(text);
+                                    }
+                                }
+                            } else if ctrl && ch.eq_ignore_ascii_case("v") {
+                                if let Ok(mut board) = arboard::Clipboard::new() {
+                                    if let Ok(text) = board.get_text() {
+                                        self.app.paste_text(&text);
+                                    }
+                                }
+                            } else if ctrl && ch.eq_ignore_ascii_case("x") {
+                                if let Some(text) = self.app.cut_text() {
+                                    if let Ok(mut board) = arboard::Clipboard::new() {
+                                        let _ = board.set_text(text);
+                                    }
+                                }
+                            } else if ch.as_str() == "[" {
                                 self.app.toggle_rail();
                             } else if ch.as_str() == "/" && !self.app.search_editing {
                                 self.app.select_screen("search");
@@ -231,6 +254,7 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
         window: None,
         surface: None,
         last_frame: Instant::now(),
+        ctrl_down: false,
     };
     event_loop.run_app(&mut runner).map_err(|e| {
         LogforgeError::storage(

@@ -194,6 +194,37 @@ impl GuiApp {
         self.status_banner = format!("Applied filter: {}", self.search_input);
     }
 
+    pub fn copy_text(&self) -> Option<String> {
+        if !self.search_editing {
+            return None;
+        }
+        Some(self.search_input.clone())
+    }
+
+    pub fn paste_text(&mut self, text: &str) {
+        if !self.search_editing {
+            return;
+        }
+        let cleaned: String = text
+            .chars()
+            .filter(|c| !c.is_control() || *c == '\t')
+            .map(|c| if c == '\t' { ' ' } else { c })
+            .take(4096)
+            .collect();
+        if cleaned.is_empty() {
+            return;
+        }
+        self.search_input.push_str(&cleaned);
+        self.status_banner = format!("Pasted {} characters", cleaned.chars().count());
+    }
+
+    pub fn cut_text(&mut self) -> Option<String> {
+        let taken = self.copy_text()?;
+        self.search_input.clear();
+        self.status_banner = "Search cleared".to_string();
+        Some(taken)
+    }
+
     pub fn undo_last(&mut self) -> bool {
         let Some((kind, prev)) = self.undo_stack.pop() else {
             self.status_banner = "Nothing to undo".to_string();

@@ -582,6 +582,23 @@ fn capability_matrix_and_case_export_integrity_across_cli_tui_and_gui() {
         assert_eq!(gui.table.scroll_row, 3);
         gui.scroll_rows_at(bounds.x + 40, first_row_y, -3);
         assert_eq!(gui.table.scroll_row, 0);
+
+        gui.select_screen("search");
+        gui.search_editing = false;
+        assert_eq!(gui.copy_text(), None);
+        gui.paste_text("ignored");
+        assert!(gui.search_input != "ignored");
+
+        gui.search_editing = true;
+        gui.search_input = "host:srv04".to_string();
+        assert_eq!(gui.copy_text().as_deref(), Some("host:srv04"));
+        gui.paste_text(" AND severity:high\n\t");
+        assert_eq!(gui.search_input, "host:srv04 AND severity:high ");
+        gui.paste_text("\u{7}");
+        assert_eq!(gui.search_input, "host:srv04 AND severity:high ");
+        let cut = gui.cut_text();
+        assert_eq!(cut.as_deref(), Some("host:srv04 AND severity:high "));
+        assert!(gui.search_input.is_empty());
     }
 
     let cases = svc.list_cases().unwrap();
