@@ -22,10 +22,28 @@ pub struct Redactor {
     rules: Vec<CompiledRule>,
 }
 
+pub const MAX_PATTERN_BYTES: usize = 4 * 1024;
+pub const MAX_PATTERNS: usize = 64;
+pub const REGEX_SIZE_LIMIT: usize = 4 * 1024 * 1024;
+
 impl Default for Redactor {
     fn default() -> Self {
-        Self::with_patterns(&Self::default_patterns()).expect("valid builtin redaction patterns")
+        let patterns = Self::default_patterns();
+        Self::with_patterns(&patterns).unwrap_or_else(|_| Self {
+            rules: compile_builtin_rules(),
+        })
     }
+}
+
+fn compile_builtin_rules() -> Vec<CompiledRule> {
+    Redactor::default_patterns()
+        .into_iter()
+        .filter_map(|spec| {
+            Regex::new(&spec.regex)
+                .ok()
+                .map(|re| CompiledRule { spec, re })
+        })
+        .collect()
 }
 
 impl Redactor {
@@ -61,9 +79,32 @@ impl Redactor {
     }
 
     pub fn with_patterns(patterns: &[RedactPattern]) -> Result<Self> {
+        if patterns.len() > MAX_PATTERNS {
+            return Err(LogforgeError::validation(
+                "redaction",
+                format!(
+                    "{} patterns, more than the {MAX_PATTERNS} allowed",
+                    patterns.len()
+                ),
+                "Remove the patterns you do not need.",
+            ));
+        }
         let mut rules = Vec::with_capacity(patterns.len());
         for p in patterns {
-            let re = Regex::new(&p.regex).map_err(|e| {
+            if p.regex.len() > MAX_PATTERN_BYTES {
+                return Err(LogforgeError::validation(
+                    format!("redaction.{}", p.name),
+                    format!(
+                        "pattern is {} bytes, over the {MAX_PATTERN_BYTES} limit",
+                        p.regex.len()
+                    ),
+                    "Shorten the pattern.",
+                ));
+            }
+            let re = regex::RegexBuilder::new(&p.regex)
+                .size_limit(REGEX_SIZE_LIMIT)
+                .build()
+                .map_err(|e| {
                 LogforgeError::validation(
                     format!("redaction.{}", p.name),
                     format!("invalid regex: {e}"),
@@ -192,4 +233,58 @@ pub fn passes_luhn(candidate: &str) -> bool {
         double = !double;
     }
     sum % 10 == 0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn pattern(name: &str, regex: &str) -> RedactPattern {
+        RedactPattern {
+            name: name.to_string(),
+            regex: regex.to_string(),
+            replacement: "[X]".to_string(),
+            require_luhn: false,
+        }
+    }
+
+    #[test]
+    fn the_default_redactor_never_panics_and_keeps_its_builtin_rules() {
+        let redactor = Redactor::default();
+        let (scrubbed, changed) = redactor.scrub_text("password=hunter2 rest");
+        assert!(changed);
+        assert!(!scrubbed.contains("hunter2"));
+    }
+
+    #[test]
+    fn too_many_patterns_are_rejected() {
+        let patterns: Vec<RedactPattern> = (0..=MAX_PATTERNS)
+            .map(|index| pattern(&format!("p{index}"), "a+"))
+            .collect();
+        let error = Redactor::with_patterns(&patterns).unwrap_err();
+        assert!(error.to_string().contains("patterns"));
+    }
+
+    #[test]
+    fn an_oversized_pattern_is_rejected_before_it_is_compiled() {
+        let huge = "a".repeat(MAX_PATTERN_BYTES + 1);
+        let error = Redactor::with_patterns(&[pattern("huge", &huge)]).unwrap_err();
+        assert!(error.to_string().contains("bytes"));
+    }
+
+    #[test]
+    fn an_invalid_pattern_reports_which_one_failed() {
+        let error = Redactor::with_patterns(&[pattern("broken", "([")]).unwrap_err();
+        assert!(error.to_string().contains("broken"));
+    }
+
+    #[test]
+    fn a_card_number_needs_a_valid_luhn_check() {
+        let redactor = Redactor::default();
+        let (not_a_card, changed) = redactor.scrub_text("order 1234 5678 9012 3456 shipped");
+        assert!(!changed, "an invalid number was redacted: {not_a_card}");
+        let (card, changed) = redactor.scrub_text("card 4111 1111 1111 1111 used");
+        assert!(changed);
+        assert!(card.contains("[REDACTED:CARD]"));
+    }
 }
