@@ -74,3 +74,19 @@ fn apply_theme_colors(out: &mut impl Write, mode: TerminalColorMode, theme: &The
         }
     }
 }
+
+pub fn render_frames_headless(
+    service: LogforgeService,
+    monochrome: bool,
+    frames: u32,
+) -> Result<()> {
+    let mut app = TuiApp::new(service, monochrome)?;
+    let started = std::time::Instant::now();
+    let mut last_len = 0;
+    for _ in 0..frames.max(1) {
+        last_len = app.render_lines(120, 40).len();
+    }
+    let elapsed = started.elapsed().as_secs_f64() * 1000.0 / f64::from(frames.max(1));
+    println!("rendered {last_len} lines per frame, {elapsed:.2} ms per frame");
+    Ok(())
+}

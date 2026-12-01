@@ -4,52 +4,47 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
-profile_bin="target/release/logforge"
-if [[ ! -x "$profile_bin" ]]; then
-  profile_bin="target/debug/logforge"
+if [[ ! -r /proc/self/status ]]; then
+  printf 'MEASURED_RSS_NOTE: peak resident memory needs Linux /proc\n'
+  exit 0
 fi
-if [[ ! -x "$profile_bin" ]]; then
-  printf 'no logforge binary; run cargo build first\n'
+
+bin="${1:-target/release/logforge}"
+if [[ ! -x "$bin" ]]; then
+  printf 'no binary at %s\n' "$bin"
   exit 1
 fi
 
 scratch="$(mktemp -d)"
 trap 'rm -rf "$scratch"' EXIT
-export LOGFORGE_DB="$scratch/rss.db"
+export LOGFORGE_DB="$scratch/memory.db"
 
-peak_rss_kb() {
+peak_mb() {
   local pid="$1"
   local best=0
-  for _ in $(seq 1 200); do
-    if [[ -r "/proc/$pid/status" ]]; then
-      local value
-      value=$(awk '/^VmHWM:/ {print $2}' "/proc/$pid/status" 2>/dev/null || echo 0)
-      if [[ -n "${value:-}" && "$value" -gt "$best" ]]; then
-        best="$value"
-      fi
+  while kill -0 "$pid" 2>/dev/null; do
+    local value
+    value=$(awk '/^VmHWM:/ {print $2}' "/proc/$pid/status" 2>/dev/null || echo "")
+    if [[ -n "$value" && "$value" -gt "$best" ]]; then
+      best="$value"
     fi
-    if ! kill -0 "$pid" 2>/dev/null; then
-      break
-    fi
-    sleep 0.01
+    sleep 0.005
   done
-  printf '%s' "$best"
+  awk -v kb="$best" 'BEGIN {printf "%.2f", kb/1024}'
 }
 
-run_and_measure() {
+measure() {
   local label="$1"
   shift
   "$@" >/dev/null 2>&1 &
   local pid=$!
   local peak
-  peak=$(peak_rss_kb "$pid")
+  peak=$(peak_mb "$pid")
   wait "$pid" || true
-  printf '%s %s\n' "$label" "$peak"
+  printf '%s: %s\n' "$label" "$peak"
 }
 
-"$profile_bin" demo load >/dev/null 2>&1 || true
+"$bin" demo load >/dev/null 2>&1 || "$bin" demo seed >/dev/null 2>&1 || true
 
-read -r cli_label cli_kb < <(run_and_measure "cli" "$profile_bin" events search "host:srv04" --limit 5)
-printf 'MEASURED_RSS_CLI_MB: %.2f\n' "$(awk -v kb="$cli_kb" 'BEGIN {print kb/1024}')"
-
-printf 'cli peak %s KB\n' "$cli_kb"
+measure MEASURED_RSS_CLI_MB "$bin" events search "host:srv04" --limit 5
+measure MEASURED_RSS_TUI_MB "$bin" tui --frames 3

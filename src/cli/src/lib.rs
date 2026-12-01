@@ -112,9 +112,10 @@ pub fn execute_cli(cli: Cli, out: &mut impl Write) -> Result<()> {
                 ));
             }
         }
-        Commands::Tui { monochrome } => {
-            logforge_tui::run_tui(service, monochrome)?;
-        }
+        Commands::Tui { monochrome, frames } => match frames {
+            Some(count) => logforge_tui::render_frames_headless(service, monochrome, count)?,
+            None => logforge_tui::run_tui(service, monochrome)?,
+        },
         Commands::Source { action } => handle_source_cmd(&service, action, fmt, out)?,
         Commands::Ingest { action } => handle_ingest_cmd(&service, action, fmt, out)?,
         Commands::Search {

@@ -20,7 +20,7 @@ use std::time::Duration;
 mod runner;
 mod screens;
 
-pub use runner::run_tui;
+pub use runner::{render_frames_headless, run_tui};
 
 pub const TUI_CAPABILITIES: &[&str] = &[
     "overview",
