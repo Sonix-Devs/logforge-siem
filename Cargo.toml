@@ -15,6 +15,7 @@ members = [
     "src/tui",
     "src/cli",
 ]
+exclude = ["fuzz"]
 
 [workspace.package]
 version = "0.1.0-dev"
