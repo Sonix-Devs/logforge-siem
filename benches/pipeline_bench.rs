@@ -69,12 +69,13 @@ fn bench_parse_and_rule_eval(c: &mut Criterion) {
             for i in 0..1_000_000_u64 {
                 writeln!(
                     w,
-                    "ts=2026-06-01T12:00:00Z host=srv{:02} user=u{} src_ip=10.0.{}.{} action=auth outcome=success msg=\"session ticket {}\"",
+                    "ts=2026-06-01T12:00:00Z host=srv{:02} user=u{} src_ip=10.0.{}.{} action=auth outcome=success msg=\"session ticket {}{}\"",
                     i % 32,
                     i % 128,
                     (i / 250) % 250,
                     i % 250,
-                    i
+                    i,
+                    if i % 100 == 0 { " needle" } else { "" }
                 )
                 .unwrap();
             }
@@ -109,7 +110,7 @@ fn bench_parse_and_rule_eval(c: &mut Criterion) {
         for _ in 0..20 {
             let t_s = Instant::now();
             let resp = svc
-                .search("host:srv04 AND \"ticket\"", None, None, None, 50, 0)
+                .search("host:srv04 AND \"needle\"", None, None, None, 50, 0)
                 .unwrap();
             assert!(resp.total_matches > 0);
             search_ms.push(t_s.elapsed().as_secs_f64() * 1000.0);
@@ -120,6 +121,18 @@ fn bench_parse_and_rule_eval(c: &mut Criterion) {
         let p99_search_ms = search_ms[p99_index];
         println!("MEASURED_SEARCH_MEDIAN_MS: {median_search_ms:.2}");
         println!("MEASURED_SEARCH_P99_MS: {p99_search_ms:.2}");
+
+        let mut broad_ms = Vec::new();
+        for _ in 0..5 {
+            let t_b = Instant::now();
+            let resp = svc
+                .search("host:srv04 AND \"ticket\"", None, None, None, 50, 0)
+                .unwrap();
+            assert!(resp.total_matches > 0);
+            broad_ms.push(t_b.elapsed().as_secs_f64() * 1000.0);
+        }
+        broad_ms.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        println!("MEASURED_SEARCH_BROAD_MS: {:.2}", broad_ms[broad_ms.len() / 2]);
 
         let mut lookup_ms = Vec::new();
         for id in 1..=200_i64 {
