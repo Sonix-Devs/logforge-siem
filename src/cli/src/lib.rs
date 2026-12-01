@@ -11,6 +11,7 @@ mod args;
 mod intake;
 mod output;
 mod triage;
+pub mod timing;
 
 pub use args::*;
 

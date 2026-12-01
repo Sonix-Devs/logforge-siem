@@ -106,6 +106,9 @@ fn bench_parse_and_rule_eval(c: &mut Criterion) {
             summary.inserted_events, ingest_secs, ingest_lps
         );
 
+        measure_tui_first_frame(&db_path, now);
+        measure_gui_first_frame();
+
         let mut search_ms = Vec::new();
         for _ in 0..20 {
             let t_s = Instant::now();
@@ -148,6 +151,9 @@ fn bench_parse_and_rule_eval(c: &mut Criterion) {
             "MEASURED_1M_INGEST: inserted={} elapsed_s={:.3} throughput_lps={:.0}",
             summary.inserted_events, ingest_secs, ingest_lps
         );
+
+        measure_tui_first_frame(&db_path, now);
+        measure_gui_first_frame();
         return;
     }
 
@@ -180,6 +186,38 @@ fn bench_parse_and_rule_eval(c: &mut Criterion) {
                 .unwrap();
         });
     });
+}
+
+fn measure_tui_first_frame(db_path: &std::path::Path, now: chrono::DateTime<chrono::Utc>) {
+    let mut samples = Vec::new();
+    for _ in 0..5 {
+        let svc = match LogforgeService::open_with_clock(db_path, Arc::new(FixedClock::new(now))) {
+            Ok(svc) => svc,
+            Err(_) => return,
+        };
+        let started = Instant::now();
+        let app = match logforge_tui::TuiApp::new(svc, false) {
+            Ok(app) => app,
+            Err(_) => return,
+        };
+        let _ = app.render_lines(120, 40);
+        samples.push(started.elapsed().as_secs_f64() * 1000.0);
+    }
+    samples.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    println!("MEASURED_TUI_FIRST_FRAME_MS: {:.2}", samples[samples.len() / 2]);
+}
+
+fn measure_gui_first_frame() {
+    use logforge_ui::gallery::{render_shot, Breakpoint, LookVariant, ScreenId};
+    let mut samples = Vec::new();
+    for _ in 0..5 {
+        let started = Instant::now();
+        let shot = render_shot(ScreenId::Overview, Breakpoint::Expanded, LookVariant::ALL[1]);
+        let _ = shot.png.len();
+        samples.push(started.elapsed().as_secs_f64() * 1000.0);
+    }
+    samples.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    println!("MEASURED_GUI_FIRST_FRAME_MS: {:.2}", samples[samples.len() / 2]);
 }
 
 criterion_group!(benches, bench_parse_and_rule_eval);

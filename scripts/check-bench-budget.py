@@ -87,6 +87,9 @@ def main() -> int:
     if missing:
         print(f"not measured in this run: {', '.join(sorted(missing))}")
 
+    summary = "; ".join(f"{key}={measured[key]:.2f}" for key in sorted(measured))
+    print(f"::notice title=measured::{summary}")
+
     if record:
         merged = dict(baseline)
         for key, value in measured.items():
@@ -95,6 +98,15 @@ def main() -> int:
         baseline_path.write_text(json.dumps(merged, indent=2, sort_keys=True) + "\n")
         print(f"recorded {len(measured)} measurements into {baseline_path}")
 
+    if failures:
+        print(
+            "::error title=bench budget::"
+            + "; ".join(
+                f"{key}={value:.2f} ({status})"
+                for key, value, _budget, _worst, status in rows
+                if status != "ok"
+            )
+        )
     return 1 if failures else 0
 
 
