@@ -81,6 +81,39 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                         win.request_redraw();
                     }
                 }
+                WindowEvent::CursorMoved { position, .. } => {
+                    self.app
+                        .drag_to(position.x.round() as i32);
+                    self.app.last_pointer = (
+                        position.x.round() as i32,
+                        position.y.round() as i32,
+                    );
+                }
+                WindowEvent::MouseInput { state, button, .. }
+                    if button == winit::event::MouseButton::Left =>
+                {
+                    let (x, y) = self.app.last_pointer;
+                    match state {
+                        ElementState::Pressed => self.app.press_at(x, y),
+                        ElementState::Released => self.app.release_at(),
+                    }
+                    if let Some(win) = &self.window {
+                        win.request_redraw();
+                    }
+                }
+                WindowEvent::MouseWheel { delta, .. } => {
+                    let lines = match delta {
+                        winit::event::MouseScrollDelta::LineDelta(_, y) => -y.round() as i32,
+                        winit::event::MouseScrollDelta::PixelDelta(pos) => {
+                            -(pos.y as f32 / 24.0).round() as i32
+                        }
+                    };
+                    let (x, y) = self.app.last_pointer;
+                    self.app.scroll_rows_at(x, y, lines);
+                    if let Some(win) = &self.window {
+                        win.request_redraw();
+                    }
+                }
                 WindowEvent::DroppedFile(path) => {
                     self.app.handle_dropped_file(&path);
                     if let Some(win) = &self.window {

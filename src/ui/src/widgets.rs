@@ -248,6 +248,7 @@ pub struct DataTableState {
     pub scroll_row: usize,
     pub selected_row: usize,
     pub multi_selected: std::collections::BTreeSet<usize>,
+    last_bounds: std::cell::Cell<Rect>,
 }
 
 impl DataTableState {
@@ -259,6 +260,7 @@ impl DataTableState {
             scroll_row: 0,
             selected_row: 0,
             multi_selected: std::collections::BTreeSet::new(),
+            last_bounds: std::cell::Cell::new(Rect::new(0, 0, 0, 0)),
         }
     }
 
@@ -283,6 +285,63 @@ impl DataTableState {
         }
     }
 
+    pub const HEADER_H: i32 = 28;
+    pub const ROW_H: i32 = 24;
+
+    pub fn last_bounds(&self) -> Rect {
+        self.last_bounds.get()
+    }
+
+    pub fn column_geometry(&self, bounds: Rect) -> Vec<(usize, Rect)> {
+        let mut ordered: Vec<usize> = self
+            .columns
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| c.visible)
+            .map(|(i, _)| i)
+            .collect();
+        ordered.sort_by_key(|i| !self.columns[*i].pinned);
+        let mut x = bounds.x + 12;
+        let mut spans = Vec::with_capacity(ordered.len());
+        for idx in ordered {
+            let w = self.columns[idx].width_px.max(56);
+            spans.push((idx, Rect::new(x, bounds.y, w, Self::HEADER_H)));
+            x += w;
+        }
+        spans
+    }
+
+    pub fn column_edge_at(&self, bounds: Rect, px: i32, py: i32, tolerance: i32) -> Option<usize> {
+        if py < bounds.y || py > bounds.y + Self::HEADER_H {
+            return None;
+        }
+        self.column_geometry(bounds)
+            .into_iter()
+            .find_map(|(idx, rect)| {
+                let right = rect.x + rect.w;
+                ((right - px).abs() <= tolerance).then_some(idx)
+            })
+    }
+
+    pub fn row_at(&self, bounds: Rect, px: i32, py: i32, visible_rows: usize) -> Option<usize> {
+        if px < bounds.x || px >= bounds.x + bounds.w {
+            return None;
+        }
+        let top = bounds.y + Self::HEADER_H;
+        if py < top {
+            return None;
+        }
+        let slot = ((py - top) / Self::ROW_H) as usize;
+        if slot >= visible_rows {
+            return None;
+        }
+        Some(self.scroll_row + slot)
+    }
+
+    pub fn visible_row_count(bounds: Rect) -> usize {
+        (((bounds.h - Self::HEADER_H - 4) / Self::ROW_H).max(1)) as usize
+    }
+
     pub fn toggle_row_selection(&mut self, row: usize) {
         if !self.multi_selected.remove(&row) {
             self.multi_selected.insert(row);
@@ -298,6 +357,7 @@ impl DataTableState {
         empty_hint: &str,
         theme: &ThemeTokens,
     ) {
+        self.last_bounds.set(bounds);
         canvas.fill_rounded_rect(bounds, theme.radius_px, theme.surface);
         canvas.stroke_rounded_rect(bounds, theme.radius_px, theme.border);
 
@@ -558,5 +618,87 @@ mod tests {
                 &theme,
             );
         }
+    }
+
+    fn probe_table() -> DataTableState {
+        let columns = ["a", "b", "c"]
+            .iter()
+            .map(|key| TableColumn {
+                key: (*key).to_string(),
+                title: (*key).to_uppercase(),
+                width_px: 100,
+                visible: true,
+                pinned: false,
+                numeric_max: None,
+            })
+            .collect();
+        DataTableState::new(columns)
+    }
+
+    #[test]
+    fn a_click_on_a_row_selects_that_row_and_not_a_neighbour() {
+        let table = probe_table();
+        let bounds = Rect::new(0, 0, 400, 300);
+        assert_eq!(table.row_at(bounds, 20, 28 + 2, 10), Some(0));
+        assert_eq!(table.row_at(bounds, 20, 28 + 24 + 2, 10), Some(1));
+        assert_eq!(table.row_at(bounds, 20, 28 + 24 * 3 + 2, 10), Some(3));
+    }
+
+    #[test]
+    fn a_click_on_the_header_or_outside_selects_nothing() {
+        let table = probe_table();
+        let bounds = Rect::new(0, 0, 400, 300);
+        assert_eq!(table.row_at(bounds, 20, 10, 10), None);
+        assert_eq!(table.row_at(bounds, 20, 400, 10), None);
+        assert_eq!(table.row_at(bounds, -5, 60, 10), None);
+    }
+
+    #[test]
+    fn a_click_below_the_last_drawn_row_selects_nothing() {
+        let table = probe_table();
+        let bounds = Rect::new(0, 0, 400, 300);
+        assert_eq!(table.row_at(bounds, 20, 28 + 24 * 4, 4), None);
+    }
+
+    #[test]
+    fn scrolling_shifts_which_row_a_position_means() {
+        let mut table = probe_table();
+        let bounds = Rect::new(0, 0, 400, 300);
+        assert_eq!(table.row_at(bounds, 20, 28 + 2, 10), Some(0));
+        table.scroll_row = 5;
+        assert_eq!(table.row_at(bounds, 20, 28 + 2, 10), Some(5));
+    }
+
+    #[test]
+    fn the_column_edge_is_grabbable_and_dragging_it_resizes_that_column() {
+        let mut table = probe_table();
+        let bounds = Rect::new(0, 0, 400, 300);
+        let edge = table.column_edge_at(bounds, 112, 10, 4);
+        assert_eq!(edge, Some(0));
+        table.resize_column(0, 20);
+        assert_eq!(table.columns[0].width_px, 120);
+    }
+
+    #[test]
+    fn a_grab_away_from_any_edge_is_not_a_resize() {
+        let table = probe_table();
+        let bounds = Rect::new(0, 0, 400, 300);
+        assert_eq!(table.column_edge_at(bounds, 50, 10, 4), None);
+        assert_eq!(table.column_edge_at(bounds, 112, 200, 4), None);
+    }
+
+    #[test]
+    fn resizing_clamps_to_a_readable_width() {
+        let mut table = probe_table();
+        table.resize_column(0, -10_000);
+        assert_eq!(table.columns[0].width_px, 56);
+        table.resize_column(0, 10_000);
+        assert_eq!(table.columns[0].width_px, 640);
+    }
+
+    #[test]
+    fn the_row_count_that_fits_follows_the_table_height() {
+        assert_eq!(DataTableState::visible_row_count(Rect::new(0, 0, 400, 300)), 11);
+        assert_eq!(DataTableState::visible_row_count(Rect::new(0, 0, 400, 60)), 1);
     }
 }

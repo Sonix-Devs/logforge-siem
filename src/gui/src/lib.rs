@@ -49,6 +49,8 @@ pub struct GuiApp {
     pub external_url_dialog: Option<(String, String)>,
     pub undo_stack: Vec<(String, String)>,
     pub status_banner: String,
+    pub resize_drag: Option<(usize, i32)>,
+    pub last_pointer: (i32, i32),
     brand_logo: Option<(u32, u32, Vec<u8>)>,
 }
 
@@ -78,12 +80,66 @@ impl GuiApp {
             external_url_dialog: None,
             undo_stack: Vec::new(),
             status_banner: "Ready (offline SQLite WAL mode)".to_string(),
+            resize_drag: None,
+            last_pointer: (0, 0),
             brand_logo,
         })
     }
 
     pub fn active_screen(&self) -> &'static str {
         self.rail.current_item().id
+    }
+
+    pub fn press_at(&mut self, x: i32, y: i32) {
+        let bounds = self.table.last_bounds();
+        let row_count = DataTableState::visible_row_count(bounds);
+        if let Some(column) = self
+            .table
+            .column_edge_at(bounds, x, y, self.theme.radius_px.max(4))
+        {
+            self.resize_drag = Some((column, x));
+            return;
+        }
+        if let Some(row) = self.table.row_at(bounds, x, y, row_count) {
+            self.table.selected_row = row;
+            self.status_banner = format!("Selected row {}", row + 1);
+        }
+    }
+
+    pub fn drag_to(&mut self, x: i32) {
+        if let Some((column, last_x)) = self.resize_drag {
+            let delta = x - last_x;
+            if delta != 0 {
+                self.table.resize_column(column, delta);
+                self.resize_drag = Some((column, x));
+            }
+        }
+    }
+
+    pub fn release_at(&mut self) {
+        self.resize_drag = None;
+    }
+
+    pub fn toggle_selection_at(&mut self, x: i32, y: i32) {
+        let bounds = self.table.last_bounds();
+        let row_count = DataTableState::visible_row_count(bounds);
+        if let Some(row) = self.table.row_at(bounds, x, y, row_count) {
+            self.table.toggle_row_selection(row);
+            self.status_banner = format!("{} rows selected", self.table.multi_selected.len());
+        }
+    }
+
+    pub fn scroll_rows_at(&mut self, x: i32, y: i32, direction: i32) {
+        let bounds = self.table.last_bounds();
+        if !bounds.contains(x, y) {
+            return;
+        }
+        let step = direction.unsigned_abs() as usize;
+        if direction > 0 {
+            self.table.scroll_row = self.table.scroll_row.saturating_add(step);
+        } else {
+            self.table.scroll_row = self.table.scroll_row.saturating_sub(step);
+        }
     }
 
     pub fn select_screen(&mut self, id: &str) {
