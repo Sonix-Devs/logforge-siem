@@ -163,6 +163,37 @@ jobs:
             exit 1
           fi
 
+  bench:
+    name: bench
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Linux packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libx11-dev libxkbcommon-dev libwayland-dev
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Measure the budgets on one million events
+        shell: bash
+        env:
+          LOGFORGE_BENCH_1M: "1"
+        run: |
+          ./scripts/ci-run.sh cargo bench --package logforge-cli --bench pipeline_bench 2>&1 | tee bench.log
+      - name: Fail when a budget is exceeded or a metric regressed
+        shell: bash
+        run: ./scripts/ci-run.sh python3 scripts/check-bench-budget.py bench.log benchmarks/budget.json
+      - name: Upload the measurements
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: benchmark-log
+          path: bench.log
+          if-no-files-found: warn
+
   docs:
     name: docs
     runs-on: ubuntu-latest

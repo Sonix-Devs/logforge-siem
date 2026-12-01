@@ -439,6 +439,15 @@ impl LogforgeService {
         })
     }
 
+    pub fn event_by_id(&self, id: i64) -> Result<Option<NormalizedEvent>> {
+        let guard = self.lock()?;
+        match guard.store.get_event(id) {
+            Ok(event) => Ok(Some(event)),
+            Err(LogforgeError::NotFound { .. }) => Ok(None),
+            Err(error) => Err(error),
+        }
+    }
+
     pub fn save_query(
         &self,
         actor: &str,

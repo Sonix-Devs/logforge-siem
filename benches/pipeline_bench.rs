@@ -106,7 +106,7 @@ fn bench_parse_and_rule_eval(c: &mut Criterion) {
         );
 
         let mut search_ms = Vec::new();
-        for _ in 0..5 {
+        for _ in 0..20 {
             let t_s = Instant::now();
             let resp = svc
                 .search("host:srv04 AND \"ticket\"", None, None, None, 50, 0)
@@ -116,9 +116,24 @@ fn bench_parse_and_rule_eval(c: &mut Criterion) {
         }
         search_ms.sort_by(|a, b| a.partial_cmp(b).unwrap());
         let median_search_ms = search_ms[search_ms.len() / 2];
+        let p99_index = ((search_ms.len() as f64 * 0.99) as usize).min(search_ms.len() - 1);
+        let p99_search_ms = search_ms[p99_index];
+        println!("MEASURED_SEARCH_MEDIAN_MS: {median_search_ms:.2}");
+        println!("MEASURED_SEARCH_P99_MS: {p99_search_ms:.2}");
+
+        let mut lookup_ms = Vec::new();
+        for id in 1..=200_i64 {
+            let t_l = Instant::now();
+            let found = svc.event_by_id(id).unwrap();
+            lookup_ms.push(t_l.elapsed().as_secs_f64() * 1000.0);
+            assert!(found.is_some());
+        }
+        lookup_ms.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        println!("MEASURED_POINT_LOOKUP_MS: {:.4}", lookup_ms[lookup_ms.len() / 2]);
+
         println!(
-            "MEASURED_1M_SEARCH: query=\"host:srv04 AND \\\"ticket\\\"\" median_ms={:.2}",
-            median_search_ms
+            "MEASURED_1M_INGEST: inserted={} elapsed_s={:.3} throughput_lps={:.0}",
+            summary.inserted_events, ingest_secs, ingest_lps
         );
         return;
     }
