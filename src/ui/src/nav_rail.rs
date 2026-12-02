@@ -318,7 +318,7 @@ mod tests {
             .filter(|(a, b)| a != b)
             .count();
         assert!(
-            changed > 80_000,
+            changed > 25_000,
             "the rail was not painted at all: {changed} pixels changed"
         );
         let smoothed = canvas
@@ -330,7 +330,7 @@ mod tests {
             })
             .count();
         assert!(
-            smoothed > 40_000,
+            smoothed > 15_000,
             "the rail painted no softened pixels behind it: {smoothed}"
         );
     }

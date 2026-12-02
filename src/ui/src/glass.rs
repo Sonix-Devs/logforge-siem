@@ -145,11 +145,8 @@ fn blur_source(src: &[u32], width: usize, height: usize, radius: i32) -> Blurred
             row[1] += ((p >> 8) & 0xff) as f32;
             row[2] += (p & 0xff) as f32;
             let above = sums[y * stride + x + 1];
-            sums[(y + 1) * stride + x + 1] = [
-                above[0] + row[0],
-                above[1] + row[1],
-                above[2] + row[2],
-            ];
+            sums[(y + 1) * stride + x + 1] =
+                [above[0] + row[0], above[1] + row[1], above[2] + row[2]];
         }
     }
     let area = |x0: usize, y0: usize, x1: usize, y1: usize| -> [f32; 3] {
@@ -272,19 +269,34 @@ pub fn paint_glass_with_source(
     }
     let width = canvas.width() as usize;
     let height = canvas.height() as usize;
-    let owned;
-    let src: &[u32] = match source {
-        Some(buffer) if buffer.len() == width * height => buffer,
-        _ => {
-            owned = canvas.pixels().to_vec();
-            &owned
+    let margin = 8;
+    let region = Rect::new(
+        (rect.x - margin).max(0),
+        (rect.y - margin).max(0),
+        (rect.w + margin * 2).min(width as i32 - (rect.x - margin).max(0)),
+        (rect.h + margin * 2).min(height as i32 - (rect.y - margin).max(0)),
+    );
+    let region_w = region.w as usize;
+    let region_h = region.h as usize;
+    let patch = {
+        let src: &[u32] = match source {
+            Some(buffer) if buffer.len() == width * height => buffer,
+            _ => canvas.pixels(),
+        };
+        let mut patch = vec![0_u32; region_w * region_h];
+        for row in 0..region_h {
+            let src_start = (region.y as usize + row) * width + region.x as usize;
+            patch[row * region_w..(row + 1) * region_w]
+                .copy_from_slice(&src[src_start..src_start + region_w]);
         }
+        patch
     };
+
     let shape = Squircle::new(rect.w as f32, rect.h as f32, radius as f32, 0.6);
     let half_w = rect.w as f32 * 0.5;
     let blur_radius = ((params.blur_radius * 0.11).round() as i32).clamp(1, 6);
     let blurred = if params.blur_radius > 0.0 {
-        Some(blur_source(src, width, height, blur_radius))
+        Some(blur_source(&patch, region_w, region_h, blur_radius))
     } else {
         None
     };
@@ -303,13 +315,13 @@ pub fn paint_glass_with_source(
                 continue;
             }
             let (ox, oy) = refraction_offset(rect, px as f32, py as f32, params.refraction);
-            let sx = (px as f32 + ox).round() as i32;
-            let sy = (py as f32 + oy).round() as i32;
+            let sx = (px as f32 + ox).round() as i32 - region.x;
+            let sy = (py as f32 + oy).round() as i32 - region.y;
             let base = match &blurred {
                 Some(map) => map.sample(sx, sy),
                 None => {
-                    let p = src[sy.clamp(0, height as i32 - 1) as usize * width
-                        + sx.clamp(0, width as i32 - 1) as usize];
+                    let p = patch[sy.clamp(0, region_h as i32 - 1) as usize * region_w
+                        + sx.clamp(0, region_w as i32 - 1) as usize];
                     [
                         ((p >> 16) & 0xff) as f32,
                         ((p >> 8) & 0xff) as f32,
