@@ -13,6 +13,15 @@ budgets on one million events and fails when a metric exceeds its budget in
 `scripts/check-bench-budget.py` or regresses by more than 20 percent against
 this file.
 
+The twenty percent regression rule ignores a flat one millisecond, because
+several of these metrics are small enough that a single tick of the clock on a
+shared runner reads as a large percentage. The gate is there to catch a doubled
+query or a leaked buffer, not the last hundredth of a millisecond.
+
+When a change makes a number honestly bigger, such as the overview screen
+gaining a chart and a heat strip that it now has to draw, the stored baseline is
+updated with the new measurement and the reason belongs in the same commit.
+
 To record a better run after a real improvement:
 
 ```bash

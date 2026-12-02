@@ -108,7 +108,13 @@ fn overview_series(base: f64, swing: f64, speed: f64) -> Vec<f64> {
 
 fn hour_labels() -> Vec<String> {
     (0..24)
-        .map(|hour| if hour % 4 == 0 { format!("{hour:02}") } else { String::new() })
+        .map(|hour| {
+            if hour % 4 == 0 {
+                format!("{hour:02}")
+            } else {
+                String::new()
+            }
+        })
         .collect()
 }
 
