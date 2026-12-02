@@ -20,7 +20,6 @@ pub mod theme;
 pub mod widgets;
 
 pub use canvas::{Canvas, Rect};
-pub use theme::Rgba;
 pub use charts::{
     export_chart_csv, format_compact_number, render_bar_chart, render_heatmap_chart,
     render_line_chart, render_ring_chart, render_sorted_horizontal_bar_chart,
