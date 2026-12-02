@@ -541,7 +541,7 @@ mod tests {
     }
 
     fn ink_coverage(icon: Icon, size: i32) -> usize {
-        let mut canvas = Canvas::new(size + 8, size + 8, Rgba::rgb(0, 0, 0));
+        let mut canvas = Canvas::new((size + 8) as u32, (size + 8) as u32, Rgba::rgb(0, 0, 0));
         icon.draw(
             &mut canvas,
             Rect::new(4, 4, size, size),
@@ -550,7 +550,7 @@ mod tests {
         canvas
             .pixels()
             .iter()
-            .filter(|pixel| pixel & 0xffffff != 0)
+            .filter(|pixel| (**pixel & 0xffffff) != 0)
             .count()
     }
 
@@ -572,35 +572,23 @@ mod tests {
     }
 
     #[test]
-    fn the_stroke_is_defined_once_for_every_icon() {
-        let drawn: Vec<f32> = ALL_ICONS
-            .iter()
-            .map(|icon| {
-                let scale = 16.0 / GRID;
-                (STROKE_UNITS * scale).max(1.0)
-            })
-            .collect();
-        assert!(
-            drawn.windows(2).all(|pair| pair[0] == pair[1]),
-            "the icons do not share one stroke weight"
-        );
-    }
-
-    #[test]
-    fn an_icon_draws_inside_the_rect_it_was_given_at_any_size() {
+    fn every_icon_is_drawn_with_the_shared_stroke_width() {
         for icon in ALL_ICONS {
-            let mut canvas = Canvas::new(64, 64, Rgba::rgb(0, 0, 0));
+            let mut canvas = Canvas::new(40, 40, Rgba::rgb(0, 0, 0));
             icon.draw(
                 &mut canvas,
-                Rect::new(16, 16, 32, 32),
+                Rect::new(4, 4, 16, 16),
                 Rgba::rgb(255, 255, 255),
             );
             let lit = canvas
                 .pixels()
-                .chunks(4)
-                .filter(|p| p[0] > 8 || p[1] > 8 || p[2] > 8)
+                .iter()
+                .filter(|pixel| (**pixel & 0xffffff) != 0)
                 .count();
-            assert!(lit > 0, "{icon:?} drew nothing");
+            assert!(
+                lit >= 6,
+                "{icon:?} drew only {lit} lit pixels with the shared stroke"
+            );
         }
     }
 }

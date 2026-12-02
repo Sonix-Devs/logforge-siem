@@ -777,10 +777,26 @@ mod aa_tests {
         let top_edge = (10 * 220 + 110) as usize;
         let inside = (70 * 220 + 110) as usize;
         let corner = (10 * 220 + 10) as usize;
-        assert_ne!(canvas.pixels()[left_edge] & 0xffffff, 0, "the left edge is missing");
-        assert_ne!(canvas.pixels()[top_edge] & 0xffffff, 0, "the top edge is missing");
-        assert_eq!(canvas.pixels()[inside] & 0xffffff, 0, "the inside was filled");
-        assert_eq!(canvas.pixels()[corner] & 0xffffff, 0, "the ring ran past the corner");
+        assert_ne!(
+            canvas.pixels()[left_edge] & 0xffffff,
+            0,
+            "the left edge is missing"
+        );
+        assert_ne!(
+            canvas.pixels()[top_edge] & 0xffffff,
+            0,
+            "the top edge is missing"
+        );
+        assert_eq!(
+            canvas.pixels()[inside] & 0xffffff,
+            0,
+            "the inside was filled"
+        );
+        assert_eq!(
+            canvas.pixels()[corner] & 0xffffff,
+            0,
+            "the ring ran past the corner"
+        );
     }
 
     #[test]

@@ -367,7 +367,7 @@ mod tests {
         let bottom_rim = channel(&canvas, 60, 68, 16);
         assert!(
             top_rim > bottom_rim,
-            "the top rim should catch the light and the bottom should not: {top_rim} against {bottom_rim}"
+            "the top rim should be lit and the bottom should not: {top_rim} against {bottom_rim}"
         );
     }
 
