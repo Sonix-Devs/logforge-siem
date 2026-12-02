@@ -15,7 +15,7 @@ pub struct Presentation {
 
 impl Presentation {
     pub const README: Self = Self {
-        width: 2880,
+        width: 3200,
         height: 2080,
         scale: 2,
         window_margin: 160,
@@ -97,8 +97,9 @@ mod tests {
         let window = p.window_rect();
         assert_eq!(window.w, 1440 * 2);
         assert_eq!(window.h, 900 * 2);
-        assert_eq!(p.width, 2880 + 0);
+        assert_eq!(p.width, 3200);
         assert_eq!(p.height, 2080);
+        assert_eq!(p.scale, 2);
     }
 
     #[test]

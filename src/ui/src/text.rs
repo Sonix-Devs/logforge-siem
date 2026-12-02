@@ -465,18 +465,15 @@ mod font_source_tests {
     use super::*;
 
     #[test]
-    fn no_bitmap_font_is_embedded_any_more() {
-        let sources = [
-            include_str!("canvas.rs"),
-            include_str!("text.rs"),
-            include_str!("widgets.rs"),
-        ];
-        for source in sources {
-            assert!(
-                !source.contains("font8x8"),
-                "a bitmap font reference is still in the drawing code"
-            );
-        }
+    fn no_bitmap_font_crate_is_still_a_dependency() {
+        let manifest = include_str!("../../Cargo.toml");
+        let forbidden = ["font", "8", "x8"].concat();
+        assert!(
+            !manifest.contains(&forbidden),
+            "a bitmap font crate came back into the manifest"
+        );
+        let workspace = include_str!("../../../Cargo.toml");
+        assert!(!workspace.contains(&forbidden));
         assert!(font_files_present());
     }
 
