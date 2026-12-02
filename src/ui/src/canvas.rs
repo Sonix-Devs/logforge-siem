@@ -1,5 +1,4 @@
 use crate::theme::Rgba;
-use font8x8::UnicodeFonts;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rect {
@@ -102,6 +101,95 @@ impl Canvas {
                 text: text.to_string(),
                 scale,
             });
+        }
+    }
+
+    #[inline]
+    pub fn blend_pixel(&mut self, x: i32, y: i32, color: Rgba, coverage: f32) {
+        if x < 0 || y < 0 || x >= self.width as i32 || y >= self.height as i32 {
+            return;
+        }
+        let a = coverage.clamp(0.0, 1.0);
+        if a <= 0.002 {
+            return;
+        }
+        let idx = y as usize * self.width as usize + x as usize;
+        let dst = self.pixels[idx];
+        let dr = ((dst >> 16) & 0xff) as f32;
+        let dg = ((dst >> 8) & 0xff) as f32;
+        let db = (dst & 0xff) as f32;
+        let r = dr + (color.r as f32 - dr) * a;
+        let g = dg + (color.g as f32 - dg) * a;
+        let b = db + (color.b as f32 - db) * a;
+        self.pixels[idx] = ((r as u32) << 16) | ((g as u32) << 8) | (b as u32);
+    }
+
+    pub fn stroke_line_aa(&mut self, x0: f32, y0: f32, x1: f32, y1: f32, width: f32, color: Rgba) {
+        let half = (width * 0.5).max(0.5);
+        let min_x = (x0.min(x1) - half - 1.0).floor() as i32;
+        let max_x = (x0.max(x1) + half + 1.0).ceil() as i32;
+        let min_y = (y0.min(y1) - half - 1.0).floor() as i32;
+        let max_y = (y0.max(y1) + half + 1.0).ceil() as i32;
+        let dx = x1 - x0;
+        let dy = y1 - y0;
+        let len2 = (dx * dx + dy * dy).max(0.0001);
+        for py in min_y..=max_y {
+            for px in min_x..=max_x {
+                let cx = px as f32 + 0.5;
+                let cy = py as f32 + 0.5;
+                let t = (((cx - x0) * dx + (cy - y0) * dy) / len2).clamp(0.0, 1.0);
+                let nx = x0 + t * dx;
+                let ny = y0 + t * dy;
+                let dist = ((cx - nx).powi(2) + (cy - ny).powi(2)).sqrt();
+                let coverage = (half + 0.5 - dist).clamp(0.0, 1.0);
+                self.blend_pixel(px, py, color, coverage);
+            }
+        }
+    }
+
+    pub fn fill_circle_aa(&mut self, cx: f32, cy: f32, radius: f32, color: Rgba) {
+        let min_x = (cx - radius - 1.0).floor() as i32;
+        let max_x = (cx + radius + 1.0).ceil() as i32;
+        let min_y = (cy - radius - 1.0).floor() as i32;
+        let max_y = (cy + radius + 1.0).ceil() as i32;
+        for py in min_y..=max_y {
+            for px in min_x..=max_x {
+                let dx = px as f32 + 0.5 - cx;
+                let dy = py as f32 + 0.5 - cy;
+                let dist = (dx * dx + dy * dy).sqrt();
+                let coverage = (radius + 0.5 - dist).clamp(0.0, 1.0);
+                self.blend_pixel(px, py, color, coverage);
+            }
+        }
+    }
+
+    pub fn fill_polygon_aa(&mut self, points: &[(f32, f32)], color: Rgba) {
+        if points.len() < 3 {
+            return;
+        }
+        let min_x = points.iter().map(|p| p.0).fold(f32::MAX, f32::min).floor() as i32;
+        let max_x = points.iter().map(|p| p.0).fold(f32::MIN, f32::max).ceil() as i32;
+        let min_y = points.iter().map(|p| p.1).fold(f32::MAX, f32::min).floor() as i32;
+        let max_y = points.iter().map(|p| p.1).fold(f32::MIN, f32::max).ceil() as i32;
+        let sub = 4;
+        let step = 1.0 / sub as f32;
+        for py in min_y..=max_y {
+            for px in min_x..=max_x {
+                let mut hits = 0;
+                for sy in 0..sub {
+                    for sx in 0..sub {
+                        let tx = px as f32 + (sx as f32 + 0.5) * step;
+                        let ty = py as f32 + (sy as f32 + 0.5) * step;
+                        if point_in_polygon(tx, ty, points) {
+                            hits += 1;
+                        }
+                    }
+                }
+                if hits > 0 {
+                    let coverage = hits as f32 / (sub * sub) as f32;
+                    self.blend_pixel(px, py, color, coverage);
+                }
+            }
         }
     }
 
@@ -281,34 +369,77 @@ impl Canvas {
         clip: Rect,
     ) {
         self.note_text(x, y, text, scale);
-        let s = scale.clamp(1, 4);
-        let mut cursor_x = x;
+        self.draw_styled(
+            x as f32,
+            y as f32,
+            text,
+            color,
+            crate::text::Family::Ui,
+            crate::text::Weight::Regular,
+            (scale.max(1) as f32 * crate::text::BASE_PX).min(crate::text::MAX_TEXT_PX),
+            clip,
+        );
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn draw_styled(
+        &mut self,
+        x: f32,
+        y: f32,
+        text: &str,
+        color: Rgba,
+        family: crate::text::Family,
+        weight: crate::text::Weight,
+        px: f32,
+        clip: Rect,
+    ) -> f32 {
+        self.note_text(x as i32, y as i32, text, 1);
+        let font = match crate::text::shared_engine() {
+            Some(font) => font,
+            None => return 0.0,
+        };
+        let clip = Rect::new(
+            clip.x.max(0),
+            clip.y.max(0),
+            clip.w.min(self.width as i32 - clip.x.max(0)),
+            clip.h.min(self.height as i32 - clip.y.max(0)),
+        );
+        if clip.w <= 0 || clip.h <= 0 {
+            return 0.0;
+        }
+        let mut pen = x;
         for ch in text.chars() {
-            if cursor_x > clip.x + clip.w {
+            let advance = font.advance_of(ch, family, weight, px);
+            if pen > clip.x as f32 + clip.w as f32 {
                 break;
             }
-            if let Some(glyph) = font8x8::BASIC_FONTS
-                .get(ch)
-                .or_else(|| font8x8::BASIC_FONTS.get('?'))
-            {
-                for (row_idx, &bits) in glyph.iter().enumerate() {
-                    for col_idx in 0..8 {
-                        if (bits >> col_idx) & 1 == 1 {
-                            for sy in 0..s {
-                                for sx in 0..s {
-                                    let px = cursor_x + col_idx * s + sx;
-                                    let py = y + row_idx as i32 * s + sy;
-                                    if clip.contains(px, py) {
-                                        self.set_pixel(px, py, color);
-                                    }
+            let whole = pen.floor();
+            let fraction = pen - whole;
+            let subpixel = ((fraction * crate::text::SUBPIXEL_STEPS as f32).round() as usize)
+                .min(crate::text::SUBPIXEL_STEPS - 1);
+            if ch != ' ' {
+                if let Some(glyph) = font.glyph_cached(ch, family, weight, px, subpixel) {
+                    let base_y = y + font.metrics(family, weight, px).ascent_px;
+                    let origin_x = whole as i32 + glyph.left;
+                    let origin_y = (base_y + glyph.top as f32).round() as i32;
+                    for row in 0..glyph.height {
+                        for col in 0..glyph.width {
+                            let idx = (row * glyph.width + col) as usize;
+                            let cov = glyph.coverage.get(idx).copied().unwrap_or(0.0);
+                            if cov > 0.004 {
+                                let px_x = origin_x + col as i32;
+                                let px_y = origin_y + row as i32;
+                                if clip.contains(px_x, px_y) {
+                                    self.blend_pixel(px_x, px_y, color, cov);
                                 }
                             }
                         }
                     }
                 }
             }
-            cursor_x += 8 * s;
+            pen += advance;
         }
+        pen - x
     }
 
     pub fn blit_rgba(&mut self, dst_x: i32, dst_y: i32, img_w: u32, img_h: u32, rgba: &[u8]) {
@@ -417,4 +548,19 @@ mod tests {
         canvas.fill_squircle(Rect::new(0, 0, 0, 0), 4, 0.5, Rgba::rgb(255, 255, 255));
         assert!(canvas.pixels().iter().all(|pixel| *pixel == 0));
     }
+}
+
+fn point_in_polygon(x: f32, y: f32, points: &[(f32, f32)]) -> bool {
+    let mut inside = false;
+    let n = points.len();
+    let mut j = n - 1;
+    for i in 0..n {
+        let (xi, yi) = points[i];
+        let (xj, yj) = points[j];
+        if (yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi).max(1e-6) + xi {
+            inside = !inside;
+        }
+        j = i;
+    }
+    inside
 }

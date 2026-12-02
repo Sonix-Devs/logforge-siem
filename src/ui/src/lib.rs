@@ -13,6 +13,8 @@ pub mod rail_input;
 mod rail_paint;
 pub mod spring;
 pub mod squircle;
+pub mod icons;
+pub mod text;
 pub mod theme;
 pub mod widgets;
 
