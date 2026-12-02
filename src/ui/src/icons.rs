@@ -550,9 +550,8 @@ mod tests {
 
     #[test]
     fn an_icon_draws_inside_the_rect_it_was_given_at_any_size() {
-        let mut canvas = Canvas::new(64, 64, Rgba::rgb(0, 0, 0));
         for icon in ALL_ICONS {
-            canvas = Canvas::new(64, 64, Rgba::rgb(0, 0, 0));
+            let mut canvas = Canvas::new(64, 64, Rgba::rgb(0, 0, 0));
             icon.draw(
                 &mut canvas,
                 Rect::new(16, 16, 32, 32),

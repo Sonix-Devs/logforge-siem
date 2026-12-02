@@ -6,6 +6,14 @@ use std::path::Path;
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let dark = args.iter().any(|arg| arg == "--dark");
+    if let Some(position) = args.iter().position(|arg| arg == "--readme") {
+        let dir = args
+            .get(position + 1)
+            .map(String::as_str)
+            .unwrap_or("target/readme-images");
+        write_readme(dir);
+        return;
+    }
     if let Some(position) = args.iter().position(|arg| arg == "--all") {
         let dir = args
             .get(position + 1)
