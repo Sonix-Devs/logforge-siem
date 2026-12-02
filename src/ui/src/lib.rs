@@ -3,6 +3,7 @@ pub mod charts;
 pub mod gallery;
 mod gallery_scene;
 mod gallery_screens;
+pub mod glass;
 pub mod icons;
 #[cfg(test)]
 mod layout_tests;

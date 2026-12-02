@@ -34,23 +34,14 @@ impl Scene<'_> {
         let smoothing = Squircle::from_radius(radius as f32);
         match material.glass {
             Some(recipe) => {
-                canvas.fill_squircle(rect, radius, smoothing, material.solid_fill);
-                canvas.fill_squircle(
-                    Rect::new(rect.x + 1, rect.y + 1, rect.w - 2, rect.h - 2),
-                    (radius - 1).max(1),
-                    smoothing,
-                    Rgba::new(
-                        recipe.tint.r,
-                        recipe.tint.g,
-                        recipe.tint.b,
-                        recipe.tint_alpha,
-                    ),
-                );
+                let params = crate::glass::GlassParams::from_recipe(&recipe, self.theme.is_dark);
+                canvas.soft_shadow(rect, radius, 22, 1.0);
+                crate::glass::paint_glass(canvas, rect, radius, &params, None);
                 canvas.stroke_squircle(
                     rect,
                     radius,
                     smoothing,
-                    Rgba::new(255, 255, 255, recipe.edge_highlight),
+                    Rgba::new(255, 255, 255, recipe.edge_highlight / 3),
                 );
             }
             None => {
