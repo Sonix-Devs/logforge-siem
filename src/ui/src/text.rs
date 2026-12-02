@@ -1,6 +1,7 @@
 use ab_glyph::{Font, FontVec, GlyphId, PxScale, PxScaleFont, ScaleFont};
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::rc::Rc;
 
 pub const UI_REGULAR_BYTES: &[u8] = include_bytes!("../assets/fonts/InterTight-Regular.ttf");
 pub const UI_MEDIUM_BYTES: &[u8] = include_bytes!("../assets/fonts/InterTight-Medium.ttf");
@@ -26,16 +27,24 @@ pub enum Family {
 }
 
 pub const MAX_TEXT_PX: f32 = 96.0;
+pub const MAX_GLYPH_PX: u32 = 160;
 pub const BASE_PX: f32 = 7.0;
 pub const SUBPIXEL_STEPS: usize = 4;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub struct GlyphBitmap {
     pub width: u32,
     pub height: u32,
     pub left: i32,
     pub top: i32,
-    pub coverage: [f32; MAX_TEXT_PX as usize],
+    pub coverage: Vec<f32>,
+}
+
+impl GlyphBitmap {
+    pub fn at(&self, col: u32, row: u32) -> f32 {
+        let idx = (row * self.width + col) as usize;
+        self.coverage.get(idx).copied().unwrap_or(0.0)
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -57,7 +66,7 @@ pub struct TextEngine {
     ui: HashMap<u8, FontVec>,
     mono: HashMap<u8, FontVec>,
     ui_metrics_cache: RefCell<HashMap<(u16, u16), TextMetrics>>,
-    glyph_cache: RefCell<HashMap<GlyphKey, Option<GlyphBitmap>>>,
+    glyph_cache: RefCell<HashMap<GlyphKey, Option<Rc<GlyphBitmap>>>>,
     primary: FontVec,
 }
 
@@ -254,7 +263,7 @@ impl TextEngine {
         weight: Weight,
         px: f32,
         subpixel: usize,
-    ) -> Option<GlyphBitmap> {
+    ) -> Option<Rc<GlyphBitmap>> {
         let key = GlyphKey {
             ch,
             family: match family {
@@ -271,10 +280,12 @@ impl TextEngine {
             subpixel: subpixel as u8,
         };
         if let Some(hit) = self.glyph_cache.borrow().get(&key) {
-            return *hit;
+            return hit.clone();
         }
-        let fresh = self.glyph_coverage(ch, family, weight, px, subpixel);
-        self.glyph_cache.borrow_mut().insert(key, fresh);
+        let fresh = self
+            .glyph_coverage(ch, family, weight, px, subpixel)
+            .map(Rc::new);
+        self.glyph_cache.borrow_mut().insert(key, fresh.clone());
         fresh
     }
 
@@ -292,36 +303,33 @@ impl TextEngine {
             PxScale::from(px.clamp(6.0, MAX_TEXT_PX)),
             ab_glyph::point(subpixel as f32 / SUBPIXEL_STEPS as f32, scaled.ascent()),
         );
-        if let Some(outlined) = scaled.font().outline_glyph(glyph) {
-            let bounds = outlined.px_bounds();
-            let width = bounds.width().ceil().max(1.0) as u32;
-            let height = bounds.height().ceil().max(1.0) as u32;
-            if width as usize * height as usize > MAX_TEXT_PX as usize * MAX_TEXT_PX as usize {
-                return None;
-            }
-            let mut coverage = [0.0f32; MAX_TEXT_PX as usize];
-            let mut idx = 0;
-            let step_x = bounds.width() / width as f32;
-            let step_y = bounds.height() / height as f32;
-            for row in 0..height {
-                for col in 0..width {
-                    let sample_x = bounds.min.x + (col as f32 + 0.5) * step_x;
-                    let sample_y = bounds.min.y + (row as f32 + 0.5) * step_y;
-                    if idx < coverage.len() {
-                        coverage[idx] = outlined.coverage(ab_glyph::point(sample_x, sample_y));
-                        idx += 1;
-                    }
+        let outlined = scaled.font().outline_glyph(glyph)?;
+        let bounds = outlined.px_bounds();
+        let width = bounds.width().ceil().max(1.0) as u32;
+        let height = bounds.height().ceil().max(1.0) as u32;
+        if width > MAX_GLYPH_PX || height > MAX_GLYPH_PX {
+            return None;
+        }
+        let origin_x = bounds.min.x.round() as i32;
+        let origin_y = bounds.min.y.round() as i32;
+        let mut coverage = vec![0.0f32; (width * height) as usize];
+        outlined.draw(|gx, gy, cov| {
+            let col = gx as i32 - origin_x;
+            let row = gy as i32 - origin_y;
+            if col >= 0 && row >= 0 && (col as u32) < width && (row as u32) < height {
+                let idx = (row as u32 * width + col as u32) as usize;
+                if let Some(slot) = coverage.get_mut(idx) {
+                    *slot = cov.clamp(0.0, 1.0);
                 }
             }
-            return Some(GlyphBitmap {
-                width,
-                height,
-                left: bounds.min.x.round() as i32,
-                top: bounds.min.y.round() as i32,
-                coverage,
-            });
-        }
-        None
+        });
+        Some(GlyphBitmap {
+            width,
+            height,
+            left: origin_x,
+            top: origin_y,
+            coverage,
+        })
     }
 
     pub fn tabular_advance(&self, px: f32) -> f32 {
@@ -439,7 +447,6 @@ mod tests {
         let partial = glyph
             .coverage
             .iter()
-            .take((glyph.width * glyph.height) as usize)
             .filter(|c| **c > 0.02 && **c < 0.98)
             .count();
         assert!(partial > 0, "no anti-aliased pixels found");

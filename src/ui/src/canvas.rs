@@ -425,8 +425,7 @@ impl Canvas {
                     let origin_y = (base_y + glyph.top as f32).round() as i32;
                     for row in 0..glyph.height {
                         for col in 0..glyph.width {
-                            let idx = (row * glyph.width + col) as usize;
-                            let cov = glyph.coverage.get(idx).copied().unwrap_or(0.0);
+                            let cov = glyph.at(col, row);
                             if cov > 0.004 {
                                 let px_x = origin_x + col as i32;
                                 let px_y = origin_y + row as i32;
