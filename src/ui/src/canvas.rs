@@ -237,16 +237,31 @@ impl Canvas {
             self.fill_rect(rect, color);
             return;
         }
-        for dy in 0..rect.h {
-            let py = rect.y + dy;
-            let inset = if dy < r {
-                corner_inset(r, r - 1 - dy)
-            } else if dy >= rect.h - r {
-                corner_inset(r, dy - (rect.h - r))
+        let rf = r as f32;
+        let y0 = rect.y.max(0);
+        let y1 = (rect.y + rect.h).min(self.height as i32);
+        for py in y0..y1 {
+            let cy = (py - rect.y) as f32 + 0.5;
+            let corner_center_y = if cy < rf {
+                rf
+            } else if cy > rect.h as f32 - rf {
+                rect.h as f32 - rf
             } else {
-                0
+                cy
             };
-            self.fill_rect(Rect::new(rect.x + inset, py, rect.w - inset * 2, 1), color);
+            let dy = cy - corner_center_y;
+            let reach = (rf * rf - (dy * dy).min(rf * rf)).max(0.0).sqrt();
+            let left = rect.x as f32 + rf - reach;
+            let right = rect.x as f32 + rect.w as f32 - rf + reach;
+            let x0 = (left.floor() as i32).max(0);
+            let x1 = (right.ceil() as i32).min(self.width as i32);
+            for px in x0..x1 {
+                let cx = px as f32 + 0.5;
+                let coverage = (cx - left + 0.5).min(right - cx + 0.5).min(1.0);
+                if coverage > 0.0 {
+                    self.blend_pixel(px, py, color, coverage.clamp(0.0, 1.0));
+                }
+            }
         }
     }
 
@@ -280,38 +295,38 @@ impl Canvas {
         let shape =
             crate::squircle::Squircle::new(rect.w as f32, rect.h as f32, radius as f32, smoothing);
         let half_w = rect.w as f32 / 2.0;
-        let half_h = rect.h as f32 / 2.0;
+        let stroke = 1.0_f32;
         let y0 = (rect.y - 1).max(0);
         let y1 = (rect.y + rect.h + 1).min(self.height as i32);
         for py in y0..y1 {
             let local_y = (py - rect.y) as f32 + 0.5;
-            if local_y < 0.0 || local_y > rect.h as f32 {
-                continue;
-            }
-            let half = shape.half_width_at(local_y);
+            let half = shape.half_width_at(local_y.clamp(0.0, rect.h as f32));
             let left = rect.x as f32 + (half_w - half);
             let right = rect.x as f32 + (half_w + half);
-            let dist_left = (py - rect.y) as f32;
-            let dist_right = (rect.y + rect.h) as f32 - py as f32;
-            let near_edge = dist_left.min(dist_right) < 2.0;
             let x0 = (left.floor() as i32 - 1).max(0);
             let x1 = (right.ceil() as i32 + 1).min(self.width as i32);
             for px in x0..x1 {
                 let cx = px as f32 + 0.5;
-                let inside = shape.contains(cx - rect.x as f32, local_y);
-                let horizontal_edge = (cx - left).abs() < 1.0 || (cx - right).abs() < 1.0;
-                let vertical_edge = near_edge && cx > left && cx < right;
-                if inside && (horizontal_edge || vertical_edge) {
-                    let coverage = if horizontal_edge {
-                        1.0 - (cx - left).abs().min((cx - right).abs())
+                let horizontal = (cx - left).abs().min((cx - right).abs());
+                let vertical = ((py - rect.y) as f32).min((rect.y + rect.h) as f32 - py as f32);
+                let near_corner = cx < left + 2.0 || cx > right - 2.0;
+                let distance = if near_corner || horizontal < 1.5 {
+                    if near_corner && vertical < 1.5 {
+                        horizontal.min(vertical)
+                    } else if near_corner {
+                        horizontal
                     } else {
-                        (dist_left.min(dist_right) / 2.0).min(1.0)
-                    };
-                    self.blend_pixel(px, py, color, coverage.clamp(0.0, 1.0));
+                        vertical
+                    }
+                } else {
+                    vertical
+                };
+                let coverage = (stroke + 0.5 - distance).clamp(0.0, 1.0);
+                if coverage > 0.0 {
+                    self.blend_pixel(px, py, color, coverage);
                 }
             }
         }
-        let _ = half_h;
     }
 
     pub fn inner_highlight(&mut self, rect: Rect, radius: i32, alpha: f32) {
@@ -578,13 +593,6 @@ impl Canvas {
     }
 }
 
-fn corner_inset(radius: i32, dist_from_center: i32) -> i32 {
-    let r2 = (radius * radius) as f64;
-    let d2 = (dist_from_center * dist_from_center) as f64;
-    let dx = (r2 - d2).max(0.0).sqrt();
-    (radius as f64 - dx).round().max(0.0) as i32
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -676,7 +684,7 @@ mod aa_tests {
             .pixels()
             .iter()
             .filter(|p| {
-                let v = **p & 0xff;
+                let v = (**p >> 16) & 0xff;
                 v > min && v < max
             })
             .count()

@@ -40,85 +40,38 @@ impl Presentation {
     }
 }
 
-pub fn grid_line_strength(index: i32, major_every: i32) -> f32 {
-    if index % major_every == 0 {
-        0.085
-    } else {
-        0.032
-    }
-}
-
 pub fn paint_millimetre_grid(canvas: &mut Canvas, minor: i32, major: i32) {
     let w = canvas.width() as i32;
     let h = canvas.height() as i32;
-    let minor_color = Rgba::rgb(255, 255, 255);
+    let major_every = (major / minor.max(1)).max(2);
     let mut x = 0;
     let mut index = 0;
-    while x <= w {
-        let strength = grid_line_strength(index, major / minor.max(1));
-        canvas.stroke_line_aa(
-            x as f32 + 0.5,
-            0.0,
-            x as f32 + 0.5,
-            h as f32,
-            if strength > 0.05 { 1.0 } else { 0.7 },
-            Rgba {
-                r: minor_color.r,
-                g: minor_color.g,
-                b: minor_color.b,
-                a: (strength * 255.0) as u8,
-            },
-        );
+    while x < w {
+        let level = grid_level(index, major_every);
+        canvas.fill_rect(Rect::new(x, 0, 1, h), Rgba::rgb(level, level, level));
         x += minor;
         index += 1;
     }
     let mut y = 0;
     index = 0;
-    while y <= h {
-        let strength = grid_line_strength(index, major / minor.max(1));
-        canvas.stroke_line_aa(
-            0.0,
-            y as f32 + 0.5,
-            w as f32,
-            y as f32 + 0.5,
-            if strength > 0.05 { 1.0 } else { 0.7 },
-            Rgba {
-                r: minor_color.r,
-                g: minor_color.g,
-                b: minor_color.b,
-                a: (strength * 255.0) as u8,
-            },
-        );
+    while y < h {
+        let level = grid_level(index, major_every);
+        canvas.fill_rect(Rect::new(0, y, w, 1), Rgba::rgb(level, level, level));
         y += minor;
         index += 1;
     }
 }
 
-pub fn paint_soft_shadow(canvas: &mut Canvas, rect: Rect, radius: i32, spread: i32, alpha: f32) {
-    for step in (0..spread).rev() {
-        let t = 1.0 - (step as f32 / spread.max(1) as f32);
-        let grow = step;
-        let shade = Rect::new(
-            rect.x - grow,
-            rect.y - grow,
-            rect.w + grow * 2,
-            rect.h + grow * 2,
-        );
-        let a = (alpha * (1.0 - t).powi(2) * 255.0 * 0.09) as u8;
-        if a == 0 {
-            continue;
-        }
-        canvas.fill_rounded_rect(
-            shade,
-            radius + grow,
-            Rgba {
-                r: 0,
-                g: 0,
-                b: 0,
-                a,
-            },
-        );
+pub fn grid_level(index: i32, major_every: i32) -> u8 {
+    if index % major_every.max(2) == 0 {
+        22
+    } else {
+        8
     }
+}
+
+pub fn paint_soft_shadow(canvas: &mut Canvas, rect: Rect, radius: i32, spread: i32, alpha: f32) {
+    canvas.soft_shadow(rect, radius, spread, alpha);
 }
 
 pub fn paint_window_on_grid(
@@ -157,8 +110,10 @@ mod tests {
 
     #[test]
     fn major_grid_lines_are_stronger_than_minor_ones() {
-        assert!(grid_line_strength(0, 5) > grid_line_strength(1, 5));
-        assert!(grid_line_strength(10, 5) > grid_line_strength(11, 5));
+        assert!(grid_level(0, 5) > grid_level(1, 5));
+        assert!(grid_level(10, 5) > grid_level(11, 5));
+        assert_eq!(grid_level(0, 5), 22);
+        assert_eq!(grid_level(1, 5), 8);
     }
 
     #[test]
@@ -174,7 +129,7 @@ mod tests {
             .max()
             .unwrap_or(0);
         assert!(brightest > 3, "the grid is invisible");
-        assert!(brightest < 60, "the grid is too bright at {brightest}");
+        assert_eq!(brightest, 22, "the major line is not the shade it should be");
         let centre = canvas.pixels()[80 * 240 + 120];
         assert_eq!(centre & 0xffffff, 0, "the cell interior is not black");
     }
