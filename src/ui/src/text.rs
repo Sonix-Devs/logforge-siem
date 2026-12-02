@@ -396,9 +396,15 @@ mod tests {
         let eights = engine.measure("8888", Family::Mono, Weight::Regular, 13.0);
         let wide = engine.measure("WWWW", Family::Mono, Weight::Regular, 13.0);
         assert!((ones - eights).abs() < 0.01, "the mono font is not tabular");
-        assert!((ones - wide).abs() < 0.01, "the mono font is not monospaced");
+        assert!(
+            (ones - wide).abs() < 0.01,
+            "the mono font is not monospaced"
+        );
         let single = engine.measure("0", Family::Mono, Weight::Regular, 13.0);
-        assert!((ones - single * 4.0).abs() < 0.01, "digits do not share one width");
+        assert!(
+            (ones - single * 4.0).abs() < 0.01,
+            "digits do not share one width"
+        );
         let ui_semibold = engine.measure("Severity", Family::Ui, Weight::Semibold, 13.0);
         let ui_regular = engine.measure("Severity", Family::Ui, Weight::Regular, 13.0);
         assert!(
