@@ -759,3 +759,10 @@ mod aa_tests {
         assert_eq!(lower, 0, "the highlight leaked into the middle");
     }
 }
+
+fn corner_inset(radius: i32, dist_from_center: i32) -> i32 {
+    let r = radius as f32;
+    let d = dist_from_center as f32;
+    let inner = (r * r - d * d).max(0.0).sqrt();
+    (r - inner).ceil() as i32
+}
