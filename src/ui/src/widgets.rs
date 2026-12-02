@@ -77,8 +77,8 @@ pub fn draw_button(
     };
     let label_width = canvas.measure_text(label, weight, px);
     let tx = rect.x as f32 + (rect.w as f32 - label_width) * 0.5;
-    let metrics = crate::text::shared_engine()
-        .map(|font| font.metrics(crate::text::Family::Ui, weight, px));
+    let metrics =
+        crate::text::shared_engine().map(|font| font.metrics(crate::text::Family::Ui, weight, px));
     let ty = match metrics {
         Some(m) => rect.y as f32 + (rect.h as f32 - (m.ascent_px + m.descent_px)) * 0.5,
         None => rect.y as f32 + ((rect.h - 8) / 2).max(4) as f32,
