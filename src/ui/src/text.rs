@@ -217,6 +217,9 @@ impl TextEngine {
             kept.push(ch);
         }
         kept.push_str(ellipsis);
+        if self.measure(&kept, family, weight, px) > max_px {
+            return String::new();
+        }
         kept
     }
 
