@@ -466,7 +466,7 @@ mod font_source_tests {
 
     #[test]
     fn no_bitmap_font_crate_is_still_a_dependency() {
-        let manifest = include_str!("../../Cargo.toml");
+        let manifest = include_str!("../Cargo.toml");
         let forbidden = ["font", "8", "x8"].concat();
         assert!(
             !manifest.contains(&forbidden),
