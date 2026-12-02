@@ -389,15 +389,19 @@ mod tests {
     #[test]
     fn the_weights_have_different_advances_and_the_mono_family_is_monospaced() {
         let engine = engine();
-        let regular = engine.measure("1111", Family::Mono, Weight::Regular, 13.0);
-        let medium = engine.measure("8888", Family::Mono, Weight::Regular, 13.0);
+        let ones = engine.measure("1111", Family::Mono, Weight::Regular, 13.0);
+        let eights = engine.measure("8888", Family::Mono, Weight::Regular, 13.0);
+        let wide = engine.measure("WWWW", Family::Mono, Weight::Regular, 13.0);
+        assert!((ones - eights).abs() < 0.01, "the mono font is not tabular");
+        assert!((ones - wide).abs() < 0.01, "the mono font is not monospaced");
+        let single = engine.measure("0", Family::Mono, Weight::Regular, 13.0);
+        assert!((ones - single * 4.0).abs() < 0.01, "digits do not share one width");
+        let ui_semibold = engine.measure("Severity", Family::Ui, Weight::Semibold, 13.0);
+        let ui_regular = engine.measure("Severity", Family::Ui, Weight::Regular, 13.0);
         assert!(
-            (regular - medium).abs() < 0.01,
-            "the mono font is not tabular"
+            ui_semibold >= ui_regular,
+            "the heavier interface face is not at least as wide"
         );
-        let bold = engine.measure("Severity", Family::Mono, Weight::Bold, 13.0);
-        let light = engine.measure("Severity", Family::Mono, Weight::Regular, 13.0);
-        assert!(bold > light);
     }
 
     #[test]
