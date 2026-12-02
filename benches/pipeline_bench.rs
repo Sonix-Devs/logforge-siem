@@ -216,10 +216,7 @@ fn measure_tui_first_frame(db_path: &std::path::Path, now: chrono::DateTime<chro
     cold.sort_by(|a, b| a.partial_cmp(b).unwrap());
     warm.sort_by(|a, b| a.partial_cmp(b).unwrap());
     println!("MEASURED_TUI_STARTUP_MS: {:.2}", cold[cold.len() / 2]);
-    println!(
-        "MEASURED_TUI_FIRST_FRAME_MS: {:.2}",
-        warm[warm.len() / 2]
-    );
+    println!("MEASURED_TUI_FIRST_FRAME_MS: {:.2}", warm[warm.len() / 2]);
 }
 
 fn measure_gui_first_frame() {

@@ -93,8 +93,7 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                     state,
                     button: winit::event::MouseButton::Left,
                     ..
-                } =>
-                {
+                } => {
                     let (x, y) = self.app.last_pointer;
                     match state {
                         ElementState::Pressed => self.app.press_at(x, y),
