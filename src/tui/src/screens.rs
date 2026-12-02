@@ -7,7 +7,7 @@ impl TuiApp {
         let rail_w = if self.rail_expanded { 24 } else { 8 };
         let body_w = width.saturating_sub(rail_w + 1);
 
-        let ov = self.service.overview().ok();
+        let ov = self.cached_overview();
         let open_alerts = ov.as_ref().map(|o| o.open_alerts).unwrap_or(0);
         let unread_notifs = ov.as_ref().map(|o| o.unread_notifications).unwrap_or(0);
 

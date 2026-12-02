@@ -285,12 +285,7 @@ pub fn paint_glass_with_source(
                 let bias = if index == 2 { GRAIN_DARKEN } else { 1.0 };
                 *channel = (*channel + grain * bias).clamp(0.0, 255.0);
             }
-            let color = Rgba::new(
-                out[0] as u8,
-                out[1] as u8,
-                out[2] as u8,
-                255,
-            );
+            let color = Rgba::new(out[0] as u8, out[1] as u8, out[2] as u8, 255);
             canvas.blend_pixel(px, py, color, coverage);
         }
     }
@@ -395,7 +390,10 @@ mod tests {
         assert_eq!(channel(&canvas, 2, 2, 16), 0);
         assert_eq!(channel(&canvas, 78, 78, 16), 0);
         assert_eq!(channel(&canvas, 20, 20, 16), 0);
-        assert!(channel(&canvas, 40, 40, 16) > 0, "the panel itself is blank");
+        assert!(
+            channel(&canvas, 40, 40, 16) > 0,
+            "the panel itself is blank"
+        );
     }
 
     #[test]
@@ -407,7 +405,14 @@ mod tests {
             true,
         );
         let source = plain.pixels().to_vec();
-        paint_glass_with_source(&mut plain, Rect::new(10, 10, 100, 60), 16, &params, None, Some(&source));
+        paint_glass_with_source(
+            &mut plain,
+            Rect::new(10, 10, 100, 60),
+            16,
+            &params,
+            None,
+            Some(&source),
+        );
         paint_glass_with_source(
             &mut hovered,
             Rect::new(10, 10, 100, 60),
