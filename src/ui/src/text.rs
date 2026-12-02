@@ -339,7 +339,8 @@ impl TextEngine {
 }
 
 thread_local! {
-    static SHARED: std::cell::OnceCell<Option<&'static TextEngine>> = const { std::cell::OnceCell::new() };
+    static SHARED: std::cell::OnceCell<Option<&'static TextEngine>> =
+        const { std::cell::OnceCell::new() };
 }
 
 pub fn shared_engine() -> Option<&'static TextEngine> {
