@@ -71,6 +71,7 @@ impl Canvas {
         &self.pixels
     }
 
+
     pub fn resize(&mut self, width: u32, height: u32, clear: Rgba) {
         self.width = width.max(1);
         self.height = height.max(1);
@@ -440,6 +441,24 @@ impl Canvas {
             pen += advance;
         }
         pen - x
+    }
+
+    pub fn blit_canvas(&mut self, dst_x: i32, dst_y: i32, src: &Canvas, clip: Rect) {
+        for row in 0..src.height as i32 {
+            for col in 0..src.width as i32 {
+                let dx = dst_x + col;
+                let dy = dst_y + row;
+                if !clip.contains(dx, dy) {
+                    continue;
+                }
+                let value = src.pixels[row as usize * src.width as usize + col as usize];
+                self.set_pixel(dx, dy, Rgba::rgb(
+                    ((value >> 16) & 0xff) as u8,
+                    ((value >> 8) & 0xff) as u8,
+                    (value & 0xff) as u8,
+                ));
+            }
+        }
     }
 
     pub fn blit_rgba(&mut self, dst_x: i32, dst_y: i32, img_w: u32, img_h: u32, rgba: &[u8]) {

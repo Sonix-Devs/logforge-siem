@@ -120,6 +120,19 @@ pub fn paint_soft_shadow(canvas: &mut Canvas, rect: Rect, radius: i32, spread: i
     }
 }
 
+pub fn paint_window_on_grid(
+    canvas: &mut Canvas,
+    window: Rect,
+    radius: i32,
+    draw_window: &mut dyn FnMut(&mut Canvas, Rect),
+) {
+    paint_millimetre_grid(canvas, MINOR_STEP, MAJOR_STEP);
+    paint_soft_shadow(canvas, window, radius, 56, 1.0);
+    canvas.fill_rounded_rect(window, radius, Rgba::rgb(9, 10, 14));
+    draw_window(canvas, window);
+    canvas.stroke_rounded_rect(window, radius, Rgba::rgb(38, 42, 52));
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

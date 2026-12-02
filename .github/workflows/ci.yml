@@ -163,6 +163,31 @@ jobs:
             exit 1
           fi
 
+  readme-images:
+    name: readme images
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install the Rust toolchain
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
+        with:
+          toolchain: stable
+      - name: Cache the build
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          shared-key: readme-images
+      - name: Render the images
+        shell: bash
+        run: ./scripts/ci-run.sh bash scripts/render-images.sh target/readme-images
+      - name: Upload the images
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: readme-images
+          path: target/readme-images
+          if-no-files-found: ignore
+
   bench:
     name: bench
     runs-on: ubuntu-latest
