@@ -764,7 +764,10 @@ mod aa_tests {
         let far = red(&canvas, 150, 20, 300);
         let middle = red(&canvas, 150, 120, 300);
         assert!(near < 90, "the shadow is invisible beside the shape");
-        assert!(far <= near || far == 90, "the shadow does not fade outwards");
+        assert!(
+            far <= near || far == 90,
+            "the shadow does not fade outwards"
+        );
         assert!(middle < 90, "the shadow does not darken under the shape");
     }
 

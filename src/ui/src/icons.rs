@@ -290,7 +290,12 @@ pub fn segments(icon: Icon) -> Vec<Segment> {
         ],
         Icon::Detections => vec![closed(&DIAMOND), dot((12.0, 12.0), 1.4)],
         Icon::Alerts => vec![closed(&TRIANGLE), seg(&EXCLAMATION), dot((12.0, 17.8), 1.1)],
-        Icon::Cases => vec![seg(&DOC_BODY), seg(&DOC_BODY2), seg(&DOC_FOLD), seg(&DOC_LINE_1)],
+        Icon::Cases => vec![
+            seg(&DOC_BODY),
+            seg(&DOC_BODY2),
+            seg(&DOC_FOLD),
+            seg(&DOC_LINE_1),
+        ],
         Icon::Dashboards => vec![
             seg(&[(4.0, 20.0), (20.0, 20.0)]),
             seg(&BARS_3[0..2]),
