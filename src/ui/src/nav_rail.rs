@@ -11,10 +11,11 @@ fn paint_rail_surface(canvas: &mut Canvas, width: i32, height: i32, theme: &Them
     }
     let recipe = crate::material::GlassRecipe::for_layer_on(crate::material::Layer::Panel, true);
     let mut params = crate::glass::GlassParams::from_recipe(&recipe, true);
-    params.tint_alpha = 0.88;
+    params.tint_alpha = 0.90;
+    params.blur_radius = 0.0;
     params.specular = 0.10;
     params.grain = 0.55;
-    crate::glass::paint_glass(canvas, Rect::new(0, 0, width, height), 0, &params, None);
+    crate::glass::tint_surface(canvas, Rect::new(0, 0, width, height), 0, &params, None);
 }
 
 pub use crate::nav_items::NAV_ITEMS;
@@ -324,7 +325,7 @@ mod tests {
             .pixels()
             .iter()
             .filter(|p| {
-                let v = (p >> 16) & 0xff;
+                let v = ((*p >> 16) & 0xff) as u32;
                 (30..=190).contains(&v)
             })
             .count();

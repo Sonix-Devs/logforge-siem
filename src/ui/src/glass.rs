@@ -135,66 +135,40 @@ struct Blurred {
 
 fn blur_source(src: &[u32], width: usize, height: usize, radius: i32) -> Blurred {
     let r = radius.max(1) as usize;
-    let mut horizontal = vec![[0.0_f32; 3]; width * height];
+    let stride = width + 1;
+    let mut sums = vec![[0.0_f32; 3]; stride * (height + 1)];
     for y in 0..height {
-        let row = y * width;
-        let mut acc = [0.0_f32; 3];
-        let mut count = 0.0_f32;
-        for x in 0..=r.min(width - 1) {
-            let p = src[row + x];
-            acc[0] += ((p >> 16) & 0xff) as f32;
-            acc[1] += ((p >> 8) & 0xff) as f32;
-            acc[2] += (p & 0xff) as f32;
-            count += 1.0;
-        }
+        let mut row = [0.0_f32; 3];
         for x in 0..width {
-            horizontal[row + x] = [acc[0] / count, acc[1] / count, acc[2] / count];
-            let leaving = x.saturating_sub(r);
-            let entering = x + r + 1;
-            if x >= r {
-                let p = src[row + leaving];
-                acc[0] -= ((p >> 16) & 0xff) as f32;
-                acc[1] -= ((p >> 8) & 0xff) as f32;
-                acc[2] -= (p & 0xff) as f32;
-                count -= 1.0;
-            }
-            if entering < width {
-                let p = src[row + entering];
-                acc[0] += ((p >> 16) & 0xff) as f32;
-                acc[1] += ((p >> 8) & 0xff) as f32;
-                acc[2] += (p & 0xff) as f32;
-                count += 1.0;
-            }
+            let p = src[y * width + x];
+            row[0] += ((p >> 16) & 0xff) as f32;
+            row[1] += ((p >> 8) & 0xff) as f32;
+            row[2] += (p & 0xff) as f32;
+            let above = sums[y * stride + x + 1];
+            sums[(y + 1) * stride + x + 1] = [
+                above[0] + row[0],
+                above[1] + row[1],
+                above[2] + row[2],
+            ];
         }
     }
+    let area = |x0: usize, y0: usize, x1: usize, y1: usize| -> [f32; 3] {
+        let a = sums[y1 * stride + x1];
+        let b = sums[y0 * stride + x1];
+        let c = sums[y1 * stride + x0];
+        let d = sums[y0 * stride + x0];
+        [a[0] - b[0] - c[0] + d[0], a[1] - b[1] - c[1] + d[1], a[2] - b[2] - c[2] + d[2]]
+    };
     let mut channels = vec![[0.0_f32; 3]; width * height];
-    for x in 0..width {
-        let mut acc = [0.0_f32; 3];
-        let mut count = 0.0_f32;
-        for y in 0..=r.min(height - 1) {
-            let v = horizontal[y * width + x];
-            acc[0] += v[0];
-            acc[1] += v[1];
-            acc[2] += v[2];
-            count += 1.0;
-        }
-        for y in 0..height {
-            channels[y * width + x] = [acc[0] / count, acc[1] / count, acc[2] / count];
-            let entering = y + r + 1;
-            if y >= r {
-                let v = horizontal[(y - r) * width + x];
-                acc[0] -= v[0];
-                acc[1] -= v[1];
-                acc[2] -= v[2];
-                count -= 1.0;
-            }
-            if entering < height {
-                let v = horizontal[entering * width + x];
-                acc[0] += v[0];
-                acc[1] += v[1];
-                acc[2] += v[2];
-                count += 1.0;
-            }
+    for y in 0..height {
+        let y0 = y.saturating_sub(r);
+        let y1 = (y + r + 1).min(height);
+        for x in 0..width {
+            let x0 = x.saturating_sub(r);
+            let x1 = (x + r + 1).min(width);
+            let total = area(x0, y0, x1, y1);
+            let count = ((x1 - x0) * (y1 - y0)) as f32;
+            channels[y * width + x] = [total[0] / count, total[1] / count, total[2] / count];
         }
     }
     Blurred {
@@ -209,6 +183,69 @@ impl Blurred {
         let sx = x.clamp(0, self.width as i32 - 1) as usize;
         let sy = y.clamp(0, self.height as i32 - 1) as usize;
         self.channels[sy * self.width + sx]
+    }
+}
+
+fn shade_pixel(base: [f32; 3], near: f32, params: &GlassParams, spec: f32, shade: f32, grain: f32) -> Rgba {
+    let tint_mix = params.tint_alpha * (0.55 + near * 0.55);
+    let mut out = [
+        base[0] + (params.tint[0] * 255.0 - base[0]) * tint_mix,
+        base[1] + (params.tint[1] * 255.0 - base[1]) * tint_mix,
+        base[2] + (params.tint[2] * 255.0 - base[2]) * tint_mix,
+    ];
+    for channel in out.iter_mut() {
+        *channel += (255.0 - *channel) * spec;
+        *channel *= 1.0 - shade;
+    }
+    for (index, channel) in out.iter_mut().enumerate() {
+        let bias = if index == 2 { GRAIN_DARKEN } else { 1.0 };
+        *channel = (*channel + grain * bias).clamp(0.0, 255.0);
+    }
+    Rgba::new(out[0] as u8, out[1] as u8, out[2] as u8, 255)
+}
+
+pub fn tint_surface(
+    canvas: &mut Canvas,
+    rect: Rect,
+    radius: i32,
+    params: &GlassParams,
+    pointer: Option<(f32, f32)>,
+) {
+    if rect.w <= 0 || rect.h <= 0 {
+        return;
+    }
+    let shape = Squircle::new(rect.w as f32, rect.h as f32, radius as f32, 0.6);
+    let half_w = rect.w as f32 * 0.5;
+    let width = canvas.width() as i32;
+    let height = canvas.height() as i32;
+    let y0 = (rect.y - 1).max(0);
+    let y1 = (rect.y + rect.h + 1).min(height);
+    for py in y0..y1 {
+        let local_y = (py - rect.y) as f32 + 0.5;
+        let half = shape.half_width_at(local_y);
+        let left = rect.x as f32 + (half_w - half);
+        let right = rect.x as f32 + (half_w + half);
+        let x0 = (left.floor() as i32).max(0);
+        let x1 = (right.ceil() as i32).min(width);
+        for px in x0..x1 {
+            let coverage = (right - px as f32).min(1.0).min(px as f32 + 1.0 - left);
+            if coverage <= 0.002 {
+                continue;
+            }
+            let near = edge_proximity(rect, px as f32, py as f32, REFRACTION_DEPTH_PX);
+            let spec = specular_at(rect, px as f32, py as f32, params, pointer);
+            let shade = inner_shadow_at(rect, px as f32, py as f32, params);
+            let grain = grain_at(px as u32, py as u32, params);
+            let idx = py as usize * canvas.width() as usize + px as usize;
+            let p = canvas.pixels()[idx];
+            let base = [
+                ((p >> 16) & 0xff) as f32,
+                ((p >> 8) & 0xff) as f32,
+                (p & 0xff) as f32,
+            ];
+            let color = shade_pixel(base, near, params, spec, shade, grain);
+            canvas.blend_pixel(px, py, color, coverage);
+        }
     }
 }
 
@@ -246,7 +283,11 @@ pub fn paint_glass_with_source(
     let shape = Squircle::new(rect.w as f32, rect.h as f32, radius as f32, 0.6);
     let half_w = rect.w as f32 * 0.5;
     let blur_radius = ((params.blur_radius * 0.11).round() as i32).clamp(1, 6);
-    let blurred = blur_source(src, width, height, blur_radius);
+    let blurred = if params.blur_radius > 0.0 {
+        Some(blur_source(src, width, height, blur_radius))
+    } else {
+        None
+    };
     let y0 = (rect.y - 1).max(0);
     let y1 = (rect.y + rect.h + 1).min(height as i32);
     for py in y0..y1 {
@@ -264,28 +305,23 @@ pub fn paint_glass_with_source(
             let (ox, oy) = refraction_offset(rect, px as f32, py as f32, params.refraction);
             let sx = (px as f32 + ox).round() as i32;
             let sy = (py as f32 + oy).round() as i32;
-            let base = blurred.sample(sx, sy);
+            let base = match &blurred {
+                Some(map) => map.sample(sx, sy),
+                None => {
+                    let p = src[sy.clamp(0, height as i32 - 1) as usize * width
+                        + sx.clamp(0, width as i32 - 1) as usize];
+                    [
+                        ((p >> 16) & 0xff) as f32,
+                        ((p >> 8) & 0xff) as f32,
+                        (p & 0xff) as f32,
+                    ]
+                }
+            };
             let near = edge_proximity(rect, px as f32, py as f32, REFRACTION_DEPTH_PX);
-            let tint_mix = params.tint_alpha * (0.55 + near * 0.55);
-            let mut out = [
-                base[0] + (params.tint[0] * 255.0 - base[0]) * tint_mix,
-                base[1] + (params.tint[1] * 255.0 - base[1]) * tint_mix,
-                base[2] + (params.tint[2] * 255.0 - base[2]) * tint_mix,
-            ];
             let spec = specular_at(rect, px as f32, py as f32, params, pointer);
-            for channel in out.iter_mut() {
-                *channel += (255.0 - *channel) * spec;
-            }
             let shade = inner_shadow_at(rect, px as f32, py as f32, params);
-            for channel in out.iter_mut() {
-                *channel *= 1.0 - shade;
-            }
             let grain = grain_at(px as u32, py as u32, params);
-            for (index, channel) in out.iter_mut().enumerate() {
-                let bias = if index == 2 { GRAIN_DARKEN } else { 1.0 };
-                *channel = (*channel + grain * bias).clamp(0.0, 255.0);
-            }
-            let color = Rgba::new(out[0] as u8, out[1] as u8, out[2] as u8, 255);
+            let color = shade_pixel(base, near, params, spec, shade, grain);
             canvas.blend_pixel(px, py, color, coverage);
         }
     }
