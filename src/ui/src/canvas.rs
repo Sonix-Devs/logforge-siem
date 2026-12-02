@@ -256,24 +256,20 @@ impl Canvas {
         }
         let shape =
             crate::squircle::Squircle::new(rect.w as f32, rect.h as f32, radius as f32, smoothing);
-        let val = color.to_u32_0rgb();
-        let stride = self.width as usize;
         let half_w = rect.w as f32 / 2.0;
-        let y0 = rect.y.max(0);
-        let y1 = (rect.y + rect.h).min(self.height as i32);
+        let y0 = (rect.y - 1).max(0);
+        let y1 = (rect.y + rect.h + 1).min(self.height as i32);
         for py in y0..y1 {
             let local_y = (py - rect.y) as f32 + 0.5;
             let half = shape.half_width_at(local_y);
-            let left = rect.x + (half_w - half).round() as i32;
-            let right = rect.x + (half_w + half).round() as i32;
-            let x0 = left.max(0);
-            let x1 = right.min(self.width as i32);
-            if x1 <= x0 {
-                continue;
+            let left = rect.x as f32 + (half_w - half);
+            let right = rect.x as f32 + (half_w + half);
+            let x0 = (left.floor() as i32).max(0);
+            let x1 = (right.ceil() as i32).min(self.width as i32);
+            for px in x0..x1 {
+                let coverage = (right - px as f32).min(1.0).min(px as f32 + 1.0 - left);
+                self.blend_pixel(px, py, color, coverage);
             }
-            let start = py as usize * stride + x0 as usize;
-            let row = &mut self.pixels[start..start + (x1 - x0) as usize];
-            row.fill(val);
         }
     }
 
@@ -284,26 +280,106 @@ impl Canvas {
         let shape =
             crate::squircle::Squircle::new(rect.w as f32, rect.h as f32, radius as f32, smoothing);
         let half_w = rect.w as f32 / 2.0;
-        let y0 = rect.y.max(0);
-        let y1 = (rect.y + rect.h).min(self.height as i32);
+        let half_h = rect.h as f32 / 2.0;
+        let y0 = (rect.y - 1).max(0);
+        let y1 = (rect.y + rect.h + 1).min(self.height as i32);
         for py in y0..y1 {
             let local_y = (py - rect.y) as f32 + 0.5;
+            if local_y < 0.0 || local_y > rect.h as f32 {
+                continue;
+            }
             let half = shape.half_width_at(local_y);
-            let left = rect.x + (half_w - half).round() as i32;
-            let right = rect.x + (half_w + half).round() as i32 - 1;
-            self.set_pixel(left, py, color);
-            self.set_pixel(right, py, color);
+            let left = rect.x as f32 + (half_w - half);
+            let right = rect.x as f32 + (half_w + half);
+            let dist_left = (py - rect.y) as f32;
+            let dist_right = (rect.y + rect.h) as f32 - py as f32;
+            let near_edge = dist_left.min(dist_right) < 2.0;
+            let x0 = (left.floor() as i32 - 1).max(0);
+            let x1 = (right.ceil() as i32 + 1).min(self.width as i32);
+            for px in x0..x1 {
+                let cx = px as f32 + 0.5;
+                let inside = shape.contains(cx - rect.x as f32, local_y);
+                let horizontal_edge = (cx - left).abs() < 1.0 || (cx - right).abs() < 1.0;
+                let vertical_edge = near_edge && cx > left && cx < right;
+                if inside && (horizontal_edge || vertical_edge) {
+                    let coverage = if horizontal_edge {
+                        1.0 - (cx - left).abs().min((cx - right).abs())
+                    } else {
+                        (dist_left.min(dist_right) / 2.0).min(1.0)
+                    };
+                    self.blend_pixel(px, py, color, coverage.clamp(0.0, 1.0));
+                }
+            }
         }
-        let top = rect.y;
-        let bottom = rect.y + rect.h - 1;
-        for px in rect.x..rect.x + rect.w {
-            let local_x = (px - rect.x) as f32 + 0.5;
-            if shape.contains(local_x, 0.5) {
-                self.set_pixel(px, top, color);
+        let _ = half_h;
+    }
+
+    pub fn inner_highlight(&mut self, rect: Rect, radius: i32, alpha: f32) {
+        let light = Rgba::rgb(255, 255, 255);
+        let top = Rgba {
+            r: light.r,
+            g: light.g,
+            b: light.b,
+            a: (alpha.clamp(0.0, 1.0) * 255.0) as u8,
+        };
+        let inset = Rect::new(rect.x + 1, rect.y + 1, rect.w - 2, rect.h - 2);
+        if inset.w <= 0 || inset.h <= 0 {
+            return;
+        }
+        let r = radius.clamp(0, inset.h / 2);
+        for step in 0..2 {
+            let width = (2 - step) as i32;
+            let shade = Rgba {
+                a: ((top.a as f32) * (1.0 - step as f32 * 0.45)) as u8,
+                ..top
+            };
+            let layer = Rect::new(
+                inset.x,
+                inset.y + step,
+                inset.w - step,
+                (inset.h / 3).max(1) - step.min(1),
+            );
+            if layer.w > 0 && layer.h > 0 {
+                self.fill_rounded_rect_top_only(layer, r, shade, width);
             }
-            if shape.contains(local_x, rect.h as f32 - 0.5) {
-                self.set_pixel(px, bottom, color);
+        }
+    }
+
+    fn fill_rounded_rect_top_only(&mut self, rect: Rect, _radius: i32, color: Rgba, rows: i32) {
+        for row in 0..rows.max(1) {
+            let y = rect.y + row;
+            let fade = 1.0 - row as f32 / rows.max(1) as f32;
+            for px in rect.x..rect.x + rect.w {
+                self.blend_pixel(px, y, color, fade * (color.a as f32 / 255.0));
             }
+        }
+    }
+
+    pub fn soft_shadow(&mut self, rect: Rect, radius: i32, spread: i32, alpha: f32) {
+        if spread <= 0 || alpha <= 0.0 {
+            return;
+        }
+        let steps = spread.min(28);
+        for step in (1..=steps).rev() {
+            let grow = (step as f32 / steps as f32 * spread as f32) as i32;
+            let t = grow as f32 / spread as f32;
+            let strength = alpha * (1.0 - t).powi(2) * 0.10;
+            if strength <= 0.002 {
+                continue;
+            }
+            let shade = Rgba {
+                r: 0,
+                g: 0,
+                b: 0,
+                a: (strength * 255.0).clamp(0.0, 255.0) as u8,
+            };
+            let layer = Rect::new(
+                rect.x - grow,
+                rect.y - grow,
+                rect.w + grow * 2,
+                rect.h + grow * 2,
+            );
+            self.fill_rounded_rect(layer, radius + grow, shade);
         }
     }
 
@@ -585,4 +661,93 @@ fn point_in_polygon(x: f32, y: f32, points: &[(f32, f32)]) -> bool {
         j = i;
     }
     inside
+}
+
+#[cfg(test)]
+mod aa_tests {
+    use super::*;
+
+    fn lit(canvas: &Canvas) -> usize {
+        canvas.pixels().iter().filter(|p| **p & 0xffffff != 0).count()
+    }
+
+    fn partial(canvas: &Canvas, min: u32, max: u32) -> usize {
+        canvas
+            .pixels()
+            .iter()
+            .filter(|p| {
+                let v = **p & 0xff;
+                v > min && v < max
+            })
+            .count()
+    }
+
+    #[test]
+    fn a_squircle_edge_lands_on_partial_coverage_instead_of_a_jagged_round() {
+        let mut canvas = Canvas::new(220, 140, Rgba::rgb(0, 0, 0));
+        canvas.fill_squircle(
+            Rect::new(10, 10, 200, 120),
+            28,
+            0.6,
+            Rgba::rgb(255, 255, 255),
+        );
+        assert!(lit(&canvas) > 20_000);
+        assert!(
+            partial(&canvas, 8, 247) > 200,
+            "the edge is a hard staircase, not coverage"
+        );
+    }
+
+    #[test]
+    fn the_corner_of_a_squircle_is_not_reached_outside_the_shape() {
+        let mut canvas = Canvas::new(220, 140, Rgba::rgb(0, 0, 0));
+        canvas.fill_squircle(
+            Rect::new(10, 10, 200, 120),
+            28,
+            0.6,
+            Rgba::rgb(255, 255, 255),
+        );
+        assert_eq!(canvas.pixels()[10 * 220 + 10] & 0xffffff, 0);
+        assert_eq!(canvas.pixels()[10 * 220 + 209] & 0xffffff, 0);
+        assert_ne!(canvas.pixels()[70 * 220 + 110] & 0xffffff, 0);
+    }
+
+    #[test]
+    fn a_soft_shadow_fades_outwards_and_stays_behind_the_shape() {
+        let mut canvas = Canvas::new(300, 240, Rgba::rgb(0, 0, 0));
+        canvas.soft_shadow(Rect::new(90, 80, 120, 80), 20, 30, 1.0);
+        let centre = 120 * 300 + 150;
+        let far = 20 * 300 + 150;
+        let near = 78 * 300 + 150;
+        assert_eq!(canvas.pixels()[centre] & 0xffffff, 0, "the shadow covers the shape area");
+        assert!(canvas.pixels()[near] & 0xff > 0, "the shadow is invisible near the shape");
+        assert!(
+            (canvas.pixels()[near] & 0xff) > (canvas.pixels()[far] & 0xff),
+            "the shadow does not fade outwards"
+        );
+    }
+
+    #[test]
+    fn a_stroked_squircle_draws_a_ring_and_leaves_the_inside_alone() {
+        let mut canvas = Canvas::new(220, 140, Rgba::rgb(0, 0, 0));
+        canvas.stroke_squircle(
+            Rect::new(10, 10, 200, 120),
+            28,
+            0.6,
+            Rgba::rgb(255, 255, 255),
+        );
+        assert_ne!(canvas.pixels()[80 * 220 + 12] & 0xffffff, 0, "the left edge is missing");
+        assert_ne!(canvas.pixels()[11 * 220 + 110] & 0xffffff, 0, "the top edge is missing");
+        assert_eq!(canvas.pixels()[70 * 220 + 110] & 0xffffff, 0, "the inside was filled");
+    }
+
+    #[test]
+    fn an_inner_highlight_is_brightest_at_the_top_and_gone_below() {
+        let mut canvas = Canvas::new(160, 120, Rgba::rgb(0, 0, 0));
+        canvas.inner_highlight(Rect::new(10, 10, 140, 100), 16, 0.5);
+        let top = canvas.pixels()[11 * 160 + 80] & 0xff;
+        let lower = canvas.pixels()[40 * 160 + 80] & 0xff;
+        assert!(top > 0, "the highlight is missing");
+        assert_eq!(lower, 0, "the highlight leaked into the middle");
+    }
 }
