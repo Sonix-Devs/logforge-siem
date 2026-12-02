@@ -410,19 +410,23 @@ mod tests {
     #[test]
     fn an_ellipsized_string_always_fits_the_width_it_was_given() {
         let engine = engine();
+        let label = "a very long label that can never fit";
+        let full = engine.measure(label, Family::Ui, Weight::Regular, 14.0);
         for width in [40.0, 80.0, 120.0, 200.0] {
-            let out = engine.ellipsize(
-                "a very long label that can never fit",
-                width,
-                Family::Ui,
-                Weight::Regular,
-                14.0,
-            );
+            let out = engine.ellipsize(label, width, Family::Ui, Weight::Regular, 14.0);
+            let measured = engine.measure(&out, Family::Ui, Weight::Regular, 14.0);
             assert!(
-                engine.measure(&out, Family::Ui, Weight::Regular, 14.0) <= width,
-                "ellipsized text is too wide for {width}"
+                measured <= width,
+                "ellipsized text is {measured} wide for a {width} wide slot"
             );
-            assert!(out.is_empty() || out.ends_with('\u{2026}'));
+            if measured < full {
+                assert!(out.is_empty() || out.ends_with('\u{2026}'));
+                assert!(out.chars().count() < label.chars().count());
+            }
+        }
+        for width in [0.0, 1.0, 3.0] {
+            let out = engine.ellipsize(label, width, Family::Ui, Weight::Regular, 14.0);
+            assert!(out.is_empty(), "something was kept in a {width} wide slot");
         }
     }
 
