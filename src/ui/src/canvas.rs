@@ -378,7 +378,6 @@ impl Canvas {
         if spread <= 0 || alpha <= 0.0 {
             return;
         }
-        let steps = spread.min(28);
         let x0 = (rect.x - spread).max(0);
         let y0 = (rect.y - spread).max(0);
         let x1 = (rect.x + rect.w + spread).min(self.width as i32);
@@ -408,36 +407,40 @@ impl Canvas {
         let pass = (spread / 2).max(1) as usize;
         let mut scratch = vec![0.0_f32; w * h];
         for row in 0..h {
-            let mut acc = 0.0;
             for col in 0..w {
-                acc += mask[row * w + col];
-                if col >= pass {
-                    acc -= mask[row * w + col - pass];
+                let lo = col.saturating_sub(pass);
+                let hi = (col + pass).min(w - 1);
+                let mut acc = 0.0;
+                for cell in lo..=hi {
+                    acc += mask[row * w + cell];
                 }
-                let span = (col + 1).min(pass);
-                scratch[row * w + col] = acc / span as f32;
+                scratch[row * w + col] = acc / (hi - lo + 1) as f32;
             }
         }
         for col in 0..w {
-            let mut acc = 0.0;
             for row in 0..h {
-                acc += scratch[row * w + col];
-                if row >= pass {
-                    acc -= scratch[(row - pass) * w + col];
+                let lo = row.saturating_sub(pass);
+                let hi = (row + pass).min(h - 1);
+                let mut acc = 0.0;
+                for cell in lo..=hi {
+                    acc += scratch[cell * w + col];
                 }
-                let span = (row + 1).min(pass);
-                mask[row * w + col] = acc / span as f32;
+                scratch[row * w + col] = acc / (hi - lo + 1) as f32;
             }
         }
-        let _ = steps;
         for row in 0..h {
             for col in 0..w {
-                let density = mask[row * w + col];
-                let strength = (1.0 - density) * alpha * 0.45;
+                let outside = (scratch[row * w + col] - mask[row * w + col]).max(0.0);
+                let strength = outside * alpha * 0.55;
                 if strength <= 0.003 {
                     continue;
                 }
-                self.blend_pixel(x0 + col as i32, y0 + row as i32, Rgba::rgb(0, 0, 0), strength);
+                self.blend_pixel(
+                    x0 + col as i32,
+                    y0 + row as i32,
+                    Rgba::rgb(0, 0, 0),
+                    strength,
+                );
             }
         }
     }
@@ -799,16 +802,19 @@ mod aa_tests {
     fn a_soft_shadow_darkens_around_a_shape_on_a_lighter_background() {
         let mut canvas = Canvas::new(300, 240, Rgba::rgb(90, 90, 90));
         canvas.soft_shadow(Rect::new(90, 80, 120, 80), 20, 30, 1.0);
-        let near = red(&canvas, 150, 76, 300);
-        let mid = red(&canvas, 150, 60, 300);
-        let far = red(&canvas, 150, 20, 300);
+        let near = red(&canvas, 150, 78, 300);
+        let mid = red(&canvas, 150, 72, 300);
+        let far = red(&canvas, 150, 40, 300);
         let under = red(&canvas, 150, 120, 300);
         assert!(near < 90, "the shadow is invisible beside the shape");
         assert!(
             near < mid,
-            "the shadow does not fade outwards: {near} close, {mid} further"
+            "the shadow is not darkest at the edge: {near} close, {mid} further"
         );
-        assert!(mid <= far, "the shadow does not fade outwards: {mid} then {far}");
+        assert!(
+            mid <= far,
+            "the shadow does not fade outwards: {mid} then {far}"
+        );
         assert_eq!(
             under, 90,
             "the shape covers its own shadow instead of casting it outside"
