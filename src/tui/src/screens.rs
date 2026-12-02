@@ -11,7 +11,7 @@ impl TuiApp {
         let open_alerts = ov.as_ref().map(|o| o.open_alerts).unwrap_or(0);
         let unread_notifs = ov.as_ref().map(|o| o.unread_notifications).unwrap_or(0);
 
-        let mut right_lines = self.build_screen_lines(body_w);
+        let mut right_lines = self.build_screen_lines(body_w, ov.as_ref());
         if self.palette_open {
             right_lines.insert(
                 0,
@@ -72,14 +72,14 @@ impl TuiApp {
         frame
     }
 
-    fn build_screen_lines(&self, _width: usize) -> Vec<String> {
+    fn build_screen_lines(&self, _width: usize, snapshot: Option<&OverviewSnapshot>) -> Vec<String> {
         let mut out = Vec::new();
         match self.active_screen() {
-            "overview" => match self.service.overview() {
-                Ok(ov) if ov.total_events == 0 => {
+            "overview" => match snapshot {
+                Some(ov) if ov.total_events == 0 => {
                     out.push("Nothing ingested yet. Press 'd' to load synthetic demo data or run `logforge demo load`.".to_string());
                 }
-                Ok(ov) => {
+                Some(ov) => {
                     out.push(format!(
                         "Events (24h): {}   Total Events: {}   Open Alerts: {}   Active Cases: {}",
                         ov.events_last_24h, ov.total_events, ov.open_alerts, ov.open_cases
@@ -95,7 +95,7 @@ impl TuiApp {
                         out.push(format!("  {:<18} {:>6} {}", h.value, h.count, bar));
                     }
                 }
-                Err(e) => out.push(format!("Error: {e} ({})", e.fix_hint())),
+                None => out.push("The store could not be read.".to_string()),
             },
             "search" => {
                 out.push(format!("Query (/ to edit): {}", self.search_query));

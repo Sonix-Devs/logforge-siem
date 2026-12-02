@@ -348,7 +348,7 @@ impl Canvas {
         }
         let r = radius.clamp(0, inset.h / 2);
         for step in 0..2 {
-            let width = (2 - step) as i32;
+            let width = 2 - step;
             let shade = Rgba {
                 a: ((top.a as f32) * (1.0 - step as f32 * 0.45)) as u8,
                 ..top

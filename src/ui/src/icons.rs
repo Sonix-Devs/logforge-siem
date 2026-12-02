@@ -352,10 +352,7 @@ pub fn segments(icon: Icon) -> Vec<Segment> {
             seg(&INFO_MARK),
         ],
         Icon::Filter => vec![seg(&FILTER_FUNNEL), seg(&FILTER_STEM)],
-        Icon::Sort => vec![
-            seg(&SORT_ARROWS[0..5]),
-            seg(&SORT_ARROWS[6..11]),
-        ],
+        Icon::Sort => vec![seg(&SORT_ARROWS[0..5]), seg(&SORT_ARROWS[6..11])],
         Icon::Close => vec![seg(&CROSS[0..2]), seg(&CROSS[3..5])],
         Icon::Assign => vec![
             seg(&PERSON_HEAD[0..4]),
