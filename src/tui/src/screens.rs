@@ -72,7 +72,11 @@ impl TuiApp {
         frame
     }
 
-    fn build_screen_lines(&self, _width: usize, snapshot: Option<&OverviewSnapshot>) -> Vec<String> {
+    fn build_screen_lines(
+        &self,
+        _width: usize,
+        snapshot: Option<&logforge_service::ServiceOverview>,
+    ) -> Vec<String> {
         let mut out = Vec::new();
         match self.active_screen() {
             "overview" => match snapshot {
@@ -90,7 +94,7 @@ impl TuiApp {
                     ));
                     out.push(String::new());
                     out.push("Top Hosts:".to_string());
-                    for h in ov.top_hosts {
+                    for h in &ov.top_hosts {
                         let bar = "#".repeat((h.count as usize).min(24));
                         out.push(format!("  {:<18} {:>6} {}", h.value, h.count, bar));
                     }

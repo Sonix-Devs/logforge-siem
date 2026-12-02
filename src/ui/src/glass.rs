@@ -35,8 +35,8 @@ impl GlassParams {
             specular: (recipe.specular_alpha as f32 / 255.0) * 1.5,
             inner_shadow: recipe.inner_shadow as f32 / 255.0 * 0.85,
             grain: if dark { 1.0 } else { 0.6 },
-            light_dx: -0.7071,
-            light_dy: -0.7071,
+            light_dx: -std::f32::consts::FRAC_1_SQRT_2,
+            light_dy: -std::f32::consts::FRAC_1_SQRT_2,
         }
     }
 }
