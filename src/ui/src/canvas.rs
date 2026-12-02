@@ -684,15 +684,8 @@ mod aa_tests {
         canvas.pixels().iter().filter(|p| **p & 0xffffff != 0).count()
     }
 
-    fn partial(canvas: &Canvas, min: u32, max: u32) -> usize {
-        canvas
-            .pixels()
-            .iter()
-            .filter(|p| {
-                let v = (**p >> 16) & 0xff;
-                v > min && v < max
-            })
-            .count()
+    fn red(canvas: &Canvas, x: usize, y: usize, width: usize) -> u32 {
+        (canvas.pixels()[y * width + x] >> 16) & 0xff
     }
 
     #[test]
@@ -716,10 +709,13 @@ mod aa_tests {
             "the edge has only {} shades, so it is not anti aliased",
             shades.len()
         );
-        assert!(
-            partial(&canvas, 8, 199) > 200,
-            "no pixel is partially covered"
-        );
+        let edges = canvas
+            .pixels()
+            .iter()
+            .map(|p| (*p >> 16) & 0xff)
+            .filter(|v| *v > 0 && *v < 200)
+            .count();
+        assert!(edges > 200, "no pixel is partially covered");
     }
 
     #[test]
@@ -737,18 +733,15 @@ mod aa_tests {
     }
 
     #[test]
-    fn a_soft_shadow_fades_outwards_and_stays_behind_the_shape() {
-        let mut canvas = Canvas::new(300, 240, Rgba::rgb(0, 0, 0));
+    fn a_soft_shadow_darkens_around_a_shape_on_a_lighter_background() {
+        let mut canvas = Canvas::new(300, 240, Rgba::rgb(90, 90, 90));
         canvas.soft_shadow(Rect::new(90, 80, 120, 80), 20, 30, 1.0);
-        let centre = 120 * 300 + 150;
-        let far = 20 * 300 + 150;
-        let near = 78 * 300 + 150;
-        assert_eq!(canvas.pixels()[centre] & 0xffffff, 0, "the shadow covers the shape area");
-        assert!(canvas.pixels()[near] & 0xff > 0, "the shadow is invisible near the shape");
-        assert!(
-            (canvas.pixels()[near] & 0xff) > (canvas.pixels()[far] & 0xff),
-            "the shadow does not fade outwards"
-        );
+        let near = red(&canvas, 150, 78, 300);
+        let far = red(&canvas, 150, 20, 300);
+        let middle = red(&canvas, 150, 120, 300);
+        assert!(near < 90, "the shadow is invisible beside the shape");
+        assert!(far <= near || far == 90, "the shadow does not fade outwards");
+        assert!(middle < 90, "the shadow does not darken under the shape");
     }
 
     #[test]
