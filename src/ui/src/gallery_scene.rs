@@ -90,6 +90,22 @@ pub(super) fn paint_scene(
     );
 }
 
+fn paint_top_bar(canvas: &mut Canvas, rail_w: i32, width: i32, theme: &ThemeTokens) {
+    let bar = Rect::new(rail_w, 0, width - rail_w, 56);
+    if theme.is_dark {
+        let recipe =
+            crate::material::GlassRecipe::for_layer_on(crate::material::Layer::Panel, true);
+        let mut params = crate::glass::GlassParams::from_recipe(&recipe, true);
+        params.tint_alpha = 0.90;
+        params.specular = 0.08;
+        params.grain = 0.5;
+        crate::glass::paint_glass(canvas, bar, 0, &params, None);
+    } else {
+        canvas.fill_rect(bar, theme.surface);
+    }
+    canvas.fill_rect(Rect::new(rail_w, 55, width - rail_w, 1), theme.border);
+}
+
 fn paint_chrome(
     canvas: &mut Canvas,
     screen: ScreenId,
@@ -104,8 +120,7 @@ fn paint_chrome(
     rail.unread_notifications_badge = 2;
     rail.render(canvas, height, theme, true);
     let rail_w = breakpoint.rail_width(expanded);
-    canvas.fill_rect(Rect::new(rail_w, 0, width - rail_w, 56), theme.surface);
-    canvas.fill_rect(Rect::new(rail_w, 55, width - rail_w, 1), theme.border);
+    paint_top_bar(canvas, rail_w, width, theme);
     canvas.draw_text(rail_w + 24, 18, screen.title(), theme.text_on_surface, 2);
     canvas.draw_text(
         rail_w + 24,

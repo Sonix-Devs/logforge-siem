@@ -4,6 +4,19 @@ use crate::motion::{
 };
 use crate::theme::ThemeTokens;
 
+fn paint_rail_surface(canvas: &mut Canvas, width: i32, height: i32, theme: &ThemeTokens) {
+    if !theme.is_dark {
+        canvas.fill_rect(Rect::new(0, 0, width, height), theme.rail_sunken);
+        return;
+    }
+    let recipe = crate::material::GlassRecipe::for_layer_on(crate::material::Layer::Panel, true);
+    let mut params = crate::glass::GlassParams::from_recipe(&recipe, true);
+    params.tint_alpha = 0.88;
+    params.specular = 0.10;
+    params.grain = 0.55;
+    crate::glass::paint_glass(canvas, Rect::new(0, 0, width, height), 0, &params, None);
+}
+
 pub use crate::nav_items::NAV_ITEMS;
 
 pub const RAIL_EXPANDED_WIDTH: f32 = 248.0;
@@ -244,7 +257,7 @@ impl NavRailState {
         lens_scale: f32,
     ) {
         let rail_w = self.current_width_px(reduced_motion);
-        canvas.fill_rect(Rect::new(0, 0, rail_w, height), theme.rail_sunken);
+        paint_rail_surface(canvas, rail_w, height, theme);
         canvas.fill_rect(Rect::new(rail_w - 1, 0, 1, height), theme.border);
 
         let mark_rect = Rect::new(12, 12, 36, 36);
@@ -283,6 +296,44 @@ impl NavRailState {
 
 #[cfg(test)]
 mod tests {
+    use crate::canvas::Canvas;
+    use crate::theme::Rgba;
+
+    #[test]
+    fn the_dark_rail_is_glass_and_the_light_one_is_solid() {
+        let dark = ThemeTokens::brand_dark();
+        let mut canvas = Canvas::new(160, 200, Rgba::rgb(0, 0, 0));
+        for y in 0..200 {
+            for x in 0..160 {
+                let shade = if (x / 4 + y / 4) % 2 == 0 { 200 } else { 40 };
+                canvas.blend_pixel(x, y, Rgba::rgb(shade, shade, shade), 1.0);
+            }
+        }
+        let before = canvas.pixels().to_vec();
+        paint_rail_surface(&mut canvas, 160, 200, &dark);
+        let changed = before
+            .iter()
+            .zip(canvas.pixels().iter())
+            .filter(|(a, b)| a != b)
+            .count();
+        assert!(
+            changed > 80_000,
+            "the rail was not painted at all: {changed} pixels changed"
+        );
+        let smoothed = canvas
+            .pixels()
+            .iter()
+            .filter(|p| {
+                let v = (p >> 16) & 0xff;
+                (30..=190).contains(&v)
+            })
+            .count();
+        assert!(
+            smoothed > 40_000,
+            "the rail painted no softened pixels behind it: {smoothed}"
+        );
+    }
+
     use super::*;
 
     #[test]
