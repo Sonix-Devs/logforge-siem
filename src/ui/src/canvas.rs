@@ -701,7 +701,11 @@ mod aa_tests {
     use super::*;
 
     fn lit(canvas: &Canvas) -> usize {
-        canvas.pixels().iter().filter(|p| **p & 0xffffff != 0).count()
+        canvas
+            .pixels()
+            .iter()
+            .filter(|p| (**p & 0xffffff) != 0)
+            .count()
     }
 
     fn red(canvas: &Canvas, x: usize, y: usize, width: usize) -> u32 {

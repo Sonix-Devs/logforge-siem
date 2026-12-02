@@ -14,8 +14,8 @@ use logforge_core::*;
 use logforge_report::ExportFormat;
 use logforge_service::LogforgeService;
 use logforge_ui::{ThemeTokens, NAV_ITEMS};
-use std::io::{stdout, Write};
 use std::cell::RefCell;
+use std::io::{stdout, Write};
 use std::time::{Duration, Instant};
 
 mod runner;
