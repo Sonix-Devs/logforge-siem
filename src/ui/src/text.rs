@@ -496,6 +496,29 @@ mod font_source_tests {
     }
 
     #[test]
+    fn nothing_still_sizes_text_by_character_count() {
+        let sources = [
+            ("canvas", include_str!("canvas.rs")),
+            ("charts", include_str!("charts.rs")),
+            ("icons", include_str!("icons.rs")),
+            ("rail_paint", include_str!("rail_paint.rs")),
+            ("widgets", include_str!("widgets.rs")),
+        ];
+        for (name, source) in sources {
+            for line in source.lines() {
+                let trimmed = line.trim();
+                if trimmed.starts_with("//") {
+                    continue;
+                }
+                assert!(
+                    !line.contains("len() as i32 * 8") && !line.contains("len() as f32 * 8"),
+                    "{name} still sizes text by character count: {trimmed}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn the_embedded_ttf_headers_are_real_outline_fonts() {
         for bytes in [
             UI_REGULAR_BYTES,

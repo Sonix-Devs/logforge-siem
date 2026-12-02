@@ -52,7 +52,8 @@ pub(crate) fn paint_items(
             } else {
                 badge.to_string()
             };
-            let bw = (badge_str.len() as i32 * 8 + 8).max(20);
+            let bw = (canvas.measure_text(&badge_str, crate::text::Weight::Medium, 7.0) as i32 + 8)
+                .max(20);
             let bx = rail_w - bw - 10;
             let badge_rect = Rect::new(bx, item_y + 7, bw, 18);
             canvas.fill_rounded_rect(badge_rect, 9, theme.highlight);
@@ -74,7 +75,7 @@ pub(crate) fn paint_tooltip(
         let item = NAV_ITEMS[tip_idx.min(NAV_ITEMS.len() - 1)];
         let tip_y = NavRailState::item_slot_y(tip_idx, false).round() as i32;
         let tip_text = format!("{} ({})", item.label, item.shortcut);
-        let tip_w = tip_text.len() as i32 * 8 + 16;
+        let tip_w = canvas.measure_text(&tip_text, crate::text::Weight::Regular, 7.0) as i32 + 16;
         let tip_rect = Rect::new(rail_w + 8, tip_y + 2, tip_w, 28);
         canvas.fill_rounded_rect(tip_rect, 6, theme.raised);
         canvas.stroke_rounded_rect(tip_rect, 6, theme.component_border);

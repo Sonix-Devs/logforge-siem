@@ -6,20 +6,146 @@ use logforge_core::domain::Severity;
 
 pub(super) fn paint_overview(canvas: &mut Canvas, scene: &Scene) {
     stat_row(canvas, scene);
+    let body = scene.body;
+    let gap = 16;
+    let top = body.y + 100;
+    let working_h = body.y + body.h - top;
+    let left_w = body.w * 62 / 100;
+    let right_w = body.w - left_w - gap;
+    let right_x = body.x + left_w + gap;
+
+    let chart_h = (working_h * 52 / 100).max(180);
+    let series = [
+        crate::charts::ChartSeries {
+            name: "Events".to_string(),
+            values: overview_series(0.55, 0.22, 3.1),
+            color: None,
+            highlighted: true,
+        },
+        crate::charts::ChartSeries {
+            name: "Alerts".to_string(),
+            values: overview_series(0.20, 0.12, 1.7),
+            color: Some(SeverityPalette::color(Severity::High, scene.theme.is_dark)),
+            highlighted: false,
+        },
+    ];
+    crate::charts::render_line_chart(
+        canvas,
+        Rect::new(body.x, top, left_w, chart_h),
+        "Events over time",
+        "Last 24 hours, one hour per point. Alerts overlaid.",
+        &series,
+        Some(240.0),
+        Some(17),
+        scene.theme,
+    );
+
+    let heat_y = top + chart_h + gap;
+    let heat_h = (working_h - chart_h - gap * 2) / 2;
+    crate::charts::render_heatmap_chart(
+        canvas,
+        Rect::new(body.x, heat_y, left_w, heat_h),
+        "Severity by hour",
+        "Every cell is one hour and one severity.",
+        &[
+            "Critical".to_string(),
+            "High".to_string(),
+            "Medium".to_string(),
+            "Low".to_string(),
+        ],
+        &hour_labels(),
+        &severity_cells(),
+        scene.theme,
+    );
+
+    let hosts_y = top;
+    crate::charts::render_sorted_horizontal_bar_chart(
+        canvas,
+        Rect::new(right_x, hosts_y, right_w, (working_h * 40 / 100).max(150)),
+        "Top hosts",
+        "By events in the last 24 hours.",
+        &top_host_items(scene.theme),
+        scene.theme,
+    );
+    crate::charts::render_sorted_horizontal_bar_chart(
+        canvas,
+        Rect::new(
+            right_x,
+            hosts_y + (working_h * 40 / 100).max(150) + gap,
+            right_w,
+            (working_h * 32 / 100).max(130),
+        ),
+        "Top rules",
+        "Detections that fired most often.",
+        &top_rule_items(scene.theme),
+        scene.theme,
+    );
+
     let (table, rows, markers) = event_rows(scene.theme);
     table.render(
         canvas,
         Rect::new(
-            scene.body.x,
-            scene.body.y + 108,
-            scene.body.w,
-            scene.body.h - 108,
+            body.x,
+            heat_y + heat_h + gap,
+            body.w,
+            (body.y + body.h - (heat_y + heat_h + gap)).max(80),
         ),
         &rows,
         &markers,
         "No events match this query yet.",
         scene.theme,
     );
+}
+
+fn overview_series(base: f64, swing: f64, speed: f64) -> Vec<f64> {
+    (0..24)
+        .map(|step| {
+            let wave = (step as f64 / speed).sin() * 0.5 + 0.5;
+            (base + wave * swing) * 1000.0
+        })
+        .collect()
+}
+
+fn hour_labels() -> Vec<String> {
+    (0..24)
+        .map(|hour| if hour % 4 == 0 { format!("{hour:02}") } else { String::new() })
+        .collect()
+}
+
+fn severity_cells() -> Vec<Vec<u64>> {
+    (0..4)
+        .map(|row| {
+            (0..24)
+                .map(|hour| {
+                    let wave = ((hour * 7 + row * 13) % 19) as u64;
+                    (wave * (4 - row as u64)) / 2
+                })
+                .collect()
+        })
+        .collect()
+}
+
+fn top_host_items(theme: &crate::theme::ThemeTokens) -> Vec<(String, u64, Option<crate::theme::Rgba>)> {
+    let accent = crate::theme::SeverityPalette::color(Severity::High, theme.is_dark);
+    vec![
+        ("srv04.corp.example".to_string(), 18_420, Some(accent)),
+        ("srv11.corp.example".to_string(), 14_260, None),
+        ("edge-gw-02".to_string(), 9_840, None),
+        ("db-primary".to_string(), 6_310, None),
+        ("vpn-concentrator".to_string(), 3_205, None),
+        ("build-runner-7".to_string(), 1_180, None),
+    ]
+}
+
+fn top_rule_items(theme: &crate::theme::ThemeTokens) -> Vec<(String, u64, Option<crate::theme::Rgba>)> {
+    let critical = crate::theme::SeverityPalette::color(Severity::Critical, theme.is_dark);
+    vec![
+        ("Repeated auth failure".to_string(), 42, Some(critical)),
+        ("Impossible travel".to_string(), 27, None),
+        ("Privileged group change".to_string(), 18, None),
+        ("Outbound spike".to_string(), 12, None),
+        ("New listening port".to_string(), 7, None),
+    ]
 }
 
 pub(super) fn paint_search(canvas: &mut Canvas, scene: &Scene) {

@@ -155,7 +155,7 @@ pub fn draw_severity_chip(
 ) -> i32 {
     let sev_col = SeverityPalette::color(severity, theme.is_dark);
     let text = format!("{} {}", severity.icon_glyph(), severity.label());
-    let w = text.len() as i32 * 8 + 22;
+    let w = canvas.measure_text(&text, crate::text::Weight::Medium, 7.0) as i32 + 22;
     let rect = Rect::new(x, y, w, 20);
     canvas.fill_rounded_rect(rect, 10, theme.surface);
     canvas.stroke_rounded_rect(rect, 10, sev_col);
@@ -227,7 +227,7 @@ pub fn draw_toast(
     severity: Severity,
     theme: &ThemeTokens,
 ) {
-    let w = ((message.len() as i32 * 8) + 48).clamp(180, 560);
+    let w = (canvas.measure_text(message, crate::text::Weight::Regular, 7.0) as i32 + 48).clamp(180, 560);
     let rect = Rect::new(x, y, w, 34);
     let accent = SeverityPalette::color(severity, theme.is_dark);
     canvas.fill_rounded_rect(rect, 8, theme.raised);
@@ -572,11 +572,13 @@ pub fn draw_command_palette(
         if idx == selected {
             canvas.fill_rounded_rect(Rect::new(x + 12, ry, w - 24, 24), 6, theme.brand);
             canvas.draw_text(x + 20, ry + 8, label, theme.text_on_brand, 1);
-            let sx = x + w - 24 - shortcut.len() as i32 * 8;
+            let sw = canvas.measure_text(shortcut, crate::text::Weight::Regular, 7.0) as i32;
+            let sx = x + w - 24 - sw;
             canvas.draw_text(sx, ry + 8, shortcut, theme.text_on_brand, 1);
         } else {
             canvas.draw_text(x + 20, ry + 8, label, theme.text_on_surface, 1);
-            let sx = x + w - 24 - shortcut.len() as i32 * 8;
+            let sw = canvas.measure_text(shortcut, crate::text::Weight::Regular, 7.0) as i32;
+            let sx = x + w - 24 - sw;
             canvas.draw_text(sx, ry + 8, shortcut, theme.text_on_surface, 1);
         }
     }

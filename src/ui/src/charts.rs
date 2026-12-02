@@ -62,7 +62,8 @@ fn draw_chart_frame(
         1,
     );
     let actions = "[Table] [CSV] [PNG]";
-    let ax = (bounds.x + bounds.w - actions.len() as i32 * 8 - 16).max(bounds.x + 120);
+    let actions_w = canvas.measure_text(actions, crate::text::Weight::Regular, 7.0) as i32;
+    let ax = (bounds.x + bounds.w - actions_w - 16).max(bounds.x + 120);
     canvas.draw_text(ax, bounds.y + 14, actions, theme.text_on_surface, 1);
 
     Rect::new(
@@ -191,7 +192,7 @@ pub fn render_bar_chart(
         };
         canvas.fill_rect(Rect::new(bx, by, bar_w, bh), col);
 
-        let label_px = label.len() as i32 * 8;
+        let label_px = canvas.measure_text(label, crate::text::Weight::Regular, 7.0) as i32;
         if bx >= last_label_end + 8 && bx + label_px <= plot.x + plot.w {
             canvas.draw_text(bx, plot.y + plot.h + 6, label, theme.text_on_surface, 1);
             last_label_end = bx + label_px;
@@ -337,7 +338,8 @@ pub fn render_stacked_bar_chart(
             canvas.fill_rect(Rect::new(bx, sy, bar_w, cur_bottom - sy), *col);
             cur_bottom = sy;
         }
-        if b_idx % 2 == 0 && bx + (lbl.len() as i32 * 8) <= plot.x + plot.w {
+        let lbl_px = canvas.measure_text(lbl, crate::text::Weight::Regular, 7.0) as i32;
+        if b_idx % 2 == 0 && bx + lbl_px <= plot.x + plot.w {
             canvas.draw_text(bx, plot.y + plot.h + 6, lbl, theme.text_on_surface, 1);
         }
     }
@@ -375,18 +377,21 @@ pub fn render_heatmap_chart(
 
     let rows = row_labels.len() as i32;
     let cols = col_labels.len() as i32;
-    let cell_w = ((plot.w - 32) / cols.max(1)).max(6);
+    let label_w = 44;
+    let cells_x = plot.x + label_w;
+    let cells_w = (plot.x + plot.w - cells_x).max(cols);
+    let cell_w = (cells_w / cols.max(1)).max(6);
     let cell_h = ((plot.h - 14) / rows.max(1)).max(8);
 
     for (r_idx, r_lbl) in row_labels.iter().enumerate() {
         let cy = plot.y + r_idx as i32 * cell_h;
         canvas.draw_text_clipped(
-            bounds.x + 8,
+            plot.x,
             cy + 2,
             r_lbl,
             theme.text_on_surface,
             1,
-            Rect::new(bounds.x + 8, cy, 38, cell_h),
+            Rect::new(plot.x, cy, label_w - 6, cell_h),
         );
         for c_idx in 0..col_labels.len() {
             let v = cells
@@ -395,7 +400,7 @@ pub fn render_heatmap_chart(
                 .copied()
                 .unwrap_or(0);
             let step = (((v as f64 / max_v) * 6.0).round() as usize).min(6);
-            let cx = plot.x + c_idx as i32 * cell_w;
+            let cx = cells_x + c_idx as i32 * cell_w;
             canvas.fill_rect(
                 Rect::new(cx, cy, (cell_w - 2).max(2), (cell_h - 2).max(2)),
                 ramp[step],
