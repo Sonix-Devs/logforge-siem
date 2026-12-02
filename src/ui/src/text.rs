@@ -1,4 +1,4 @@
-use ab_glyph::{FontVec, GlyphId, PxScale, PxScaleFont, ScaleFont};
+use ab_glyph::{Font, FontVec, GlyphId, PxScale, PxScaleFont, ScaleFont};
 use std::cell::RefCell;
 use std::collections::HashMap;
 
@@ -330,13 +330,14 @@ impl TextEngine {
 }
 
 thread_local! {
-    static SHARED: std::cell::OnceCell<Option<TextEngine>> = const { std::cell::OnceCell::new() };
+    static SHARED: std::cell::OnceCell<Option<&'static TextEngine>> = const { std::cell::OnceCell::new() };
 }
 
 pub fn shared_engine() -> Option<&'static TextEngine> {
     SHARED.with(|cell| {
-        let slot = cell.get_or_init(|| Some(Box::leak(Box::new(TextEngine::new()))));
-        slot.map(|engine| &*engine)
+        *cell.get_or_init(|| {
+            Box::leak(Box::new(TextEngine::new())).as_ref()
+        })
     })
 }
 
