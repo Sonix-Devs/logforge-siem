@@ -69,9 +69,22 @@ pub fn draw_button(
             theme.highlight,
         );
     }
-    let tx = rect.x + ((rect.w - label.len() as i32 * 8) / 2).max(8);
-    let ty = rect.y + ((rect.h - 8) / 2).max(4);
-    canvas.draw_text(tx, ty, label, fg, 1);
+    let px = 13.0;
+    let weight = if primary {
+        crate::text::Weight::Semibold
+    } else {
+        crate::text::Weight::Medium
+    };
+    let label_width = canvas.measure_text(label, weight, px);
+    let tx = rect.x as f32 + (rect.w as f32 - label_width) * 0.5;
+    let metrics = crate::text::shared_engine()
+        .map(|font| font.metrics(crate::text::Family::Ui, weight, px));
+    let ty = match metrics {
+        Some(m) => rect.y as f32 + (rect.h as f32 - (m.ascent_px + m.descent_px)) * 0.5,
+        None => rect.y as f32 + ((rect.h - 8) / 2).max(4) as f32,
+    };
+    let clip = Rect::new(rect.x + 4, rect.y + 2, rect.w - 8, rect.h - 4);
+    canvas.draw_styled(tx, ty, label, fg, crate::text::Family::Ui, weight, px, clip);
 }
 
 pub fn draw_text_input(
@@ -694,6 +707,27 @@ mod tests {
         assert_eq!(table.columns[0].width_px, 56);
         table.resize_column(0, 10_000);
         assert_eq!(table.columns[0].width_px, 640);
+    }
+
+    #[test]
+    fn a_button_label_fits_inside_the_button_it_is_given() {
+        let theme = ThemeTokens::brand_dark();
+        let mut canvas = Canvas::new(240, 60, Rgba::rgb(0, 0, 0));
+        for (label, w) in [("Close alert", 88), ("Assign", 88), ("Export CSV", 120)] {
+            let measured = canvas.measure_text(label, crate::text::Weight::Semibold, 13.0);
+            assert!(
+                measured + 16.0 <= w as f32,
+                "{label} measures {measured} in a {w} wide button"
+            );
+            draw_button(
+                &mut canvas,
+                Rect::new(0, 0, w, 32),
+                label,
+                true,
+                ControlState::Normal,
+                &theme,
+            );
+        }
     }
 
     #[test]

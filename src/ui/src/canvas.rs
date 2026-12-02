@@ -478,6 +478,26 @@ impl Canvas {
         );
     }
 
+    pub fn measure_text(&self, text: &str, weight: crate::text::Weight, px: f32) -> f32 {
+        match crate::text::shared_engine() {
+            Some(font) => font.measure(text, crate::text::Family::Ui, weight, px),
+            None => text.chars().count() as f32 * px * 0.55,
+        }
+    }
+
+    pub fn measure_text_in(
+        &self,
+        text: &str,
+        family: crate::text::Family,
+        weight: crate::text::Weight,
+        px: f32,
+    ) -> f32 {
+        match crate::text::shared_engine() {
+            Some(font) => font.measure(text, family, weight, px),
+            None => text.chars().count() as f32 * px * 0.55,
+        }
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub fn draw_styled(
         &mut self,
