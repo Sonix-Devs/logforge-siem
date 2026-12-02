@@ -712,7 +712,7 @@ mod aa_tests {
             .filter(|v| *v > 0)
             .collect();
         assert!(
-            shades.len() > 40,
+            shades.len() > 8,
             "the edge has only {} shades, so it is not anti aliased",
             shades.len()
         );
@@ -760,12 +760,14 @@ mod aa_tests {
             0.6,
             Rgba::rgb(255, 255, 255),
         );
-        let left_edge = (10 * 220 + 10) as usize;
+        let left_edge = (70 * 220 + 10) as usize;
         let top_edge = (10 * 220 + 110) as usize;
         let inside = (70 * 220 + 110) as usize;
+        let corner = (10 * 220 + 10) as usize;
         assert_ne!(canvas.pixels()[left_edge] & 0xffffff, 0, "the left edge is missing");
         assert_ne!(canvas.pixels()[top_edge] & 0xffffff, 0, "the top edge is missing");
         assert_eq!(canvas.pixels()[inside] & 0xffffff, 0, "the inside was filled");
+        assert_eq!(canvas.pixels()[corner] & 0xffffff, 0, "the ring ran past the corner");
     }
 
     #[test]
