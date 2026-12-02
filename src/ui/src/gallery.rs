@@ -202,11 +202,7 @@ pub fn paint_window_scene(
     variant: LookVariant,
 ) {
     let theme = variant.theme();
-    let mut inner = Canvas::new(
-        area.w.max(1) as u32,
-        area.h.max(1) as u32,
-        theme.base,
-    );
+    let mut inner = Canvas::new(area.w.max(1) as u32, area.h.max(1) as u32, theme.base);
     crate::gallery_scene::paint_scene(&mut inner, screen, Breakpoint::Expanded, variant, &theme);
     canvas.blit_canvas(area.x, area.y, &inner, area);
 }

@@ -80,6 +80,7 @@ pub struct Segment {
     pub closed: bool,
     pub filled: bool,
     pub dot: f32,
+    pub dot_at: (f32, f32),
 }
 
 const fn seg(points: &'static [(f32, f32)]) -> Segment {
@@ -88,6 +89,7 @@ const fn seg(points: &'static [(f32, f32)]) -> Segment {
         closed: false,
         filled: false,
         dot: 0.0,
+        dot_at: (0.0, 0.0),
     }
 }
 
@@ -97,24 +99,17 @@ const fn closed(points: &'static [(f32, f32)]) -> Segment {
         closed: true,
         filled: false,
         dot: 0.0,
+        dot_at: (0.0, 0.0),
     }
 }
 
 const fn dot(p: (f32, f32), radius: f32) -> Segment {
     Segment {
-        points: &[(p.0, p.1)],
+        points: &[],
         closed: false,
         filled: true,
         dot: radius,
-    }
-}
-
-const fn filled_poly(points: &'static [(f32, f32)]) -> Segment {
-    Segment {
-        points,
-        closed: true,
-        filled: true,
-        dot: 0.0,
+        dot_at: p,
     }
 }
 
@@ -158,7 +153,13 @@ const BOX_ARROW: [(f32, f32); 8] = [
     (18.0, 6.0),
 ];
 const CHECK: [(f32, f32); 3] = [(5.0, 12.5), (10.0, 17.5), (19.0, 6.5)];
-const CROSS: [(f32, f32); 5] = [(6.0, 6.0), (18.0, 18.0), (12.0, 12.0), (18.0, 6.0), (6.0, 18.0)];
+const CROSS: [(f32, f32); 5] = [
+    (6.0, 6.0),
+    (18.0, 18.0),
+    (12.0, 12.0),
+    (18.0, 6.0),
+    (6.0, 18.0),
+];
 const CHEVRON_RIGHT: [(f32, f32); 3] = [(9.0, 5.0), (16.0, 12.0), (9.0, 19.0)];
 const CHEVRON_DOWN: [(f32, f32); 3] = [(5.0, 9.0), (12.0, 16.0), (19.0, 9.0)];
 const TRIANGLE: [(f32, f32); 3] = [(12.0, 3.5), (21.0, 20.0), (3.0, 20.0)];
@@ -469,13 +470,8 @@ impl Icon {
         let stroke = (STROKE_UNITS * scale).max(1.0);
         for segment in segments(*self) {
             if segment.filled && segment.dot > 0.0 {
-                let (x, y) = segment.points[0];
-                canvas.fill_circle_aa(
-                    ox + x * scale,
-                    oy + y * scale,
-                    segment.dot * scale,
-                    color,
-                );
+                let (x, y) = segment.dot_at;
+                canvas.fill_circle_aa(ox + x * scale, oy + y * scale, segment.dot * scale, color);
             } else if segment.filled {
                 let pts: Vec<(f32, f32)> = segment
                     .points
@@ -546,8 +542,14 @@ mod tests {
             let parts = segments(icon);
             assert!(!parts.is_empty(), "{icon:?} has no segments");
             for segment in parts {
-                assert!(!segment.points.is_empty());
                 assert!(segment.points.len() <= MAX_POINTS);
+                if segment.dot > 0.0 {
+                    let (x, y) = segment.dot_at;
+                    assert!(
+                        (-1.0..=GRID + 1.0).contains(&x) && (-1.0..=GRID + 1.0).contains(&y),
+                        "{icon:?} has a dot outside the grid at {x},{y}"
+                    );
+                }
                 for (x, y) in segment.points {
                     assert!(
                         (-1.0..=GRID + 1.0).contains(x) && (-1.0..=GRID + 1.0).contains(y),
@@ -568,7 +570,11 @@ mod tests {
         let mut canvas = Canvas::new(64, 64, Rgba::rgb(0, 0, 0));
         for icon in ALL_ICONS {
             canvas = Canvas::new(64, 64, Rgba::rgb(0, 0, 0));
-            icon.draw(&mut canvas, Rect::new(16, 16, 32, 32), Rgba::rgb(255, 255, 255));
+            icon.draw(
+                &mut canvas,
+                Rect::new(16, 16, 32, 32),
+                Rgba::rgb(255, 255, 255),
+            );
             let lit = canvas
                 .pixels()
                 .chunks(4)

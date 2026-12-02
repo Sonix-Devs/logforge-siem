@@ -698,7 +698,13 @@ mod tests {
 
     #[test]
     fn the_row_count_that_fits_follows_the_table_height() {
-        assert_eq!(DataTableState::visible_row_count(Rect::new(0, 0, 400, 300)), 11);
-        assert_eq!(DataTableState::visible_row_count(Rect::new(0, 0, 400, 60)), 1);
+        assert_eq!(
+            DataTableState::visible_row_count(Rect::new(0, 0, 400, 300)),
+            11
+        );
+        assert_eq!(
+            DataTableState::visible_row_count(Rect::new(0, 0, 400, 60)),
+            1
+        );
     }
 }

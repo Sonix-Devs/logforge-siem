@@ -105,12 +105,12 @@ impl Redactor {
                 .size_limit(REGEX_SIZE_LIMIT)
                 .build()
                 .map_err(|e| {
-                LogforgeError::validation(
-                    format!("redaction.{}", p.name),
-                    format!("invalid regex: {e}"),
-                    "Provide a valid Rust regular expression.",
-                )
-            })?;
+                    LogforgeError::validation(
+                        format!("redaction.{}", p.name),
+                        format!("invalid regex: {e}"),
+                        "Provide a valid Rust regular expression.",
+                    )
+                })?;
             rules.push(CompiledRule {
                 spec: p.clone(),
                 re,

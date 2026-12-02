@@ -135,7 +135,10 @@ fn bench_parse_and_rule_eval(c: &mut Criterion) {
             broad_ms.push(t_b.elapsed().as_secs_f64() * 1000.0);
         }
         broad_ms.sort_by(|a, b| a.partial_cmp(b).unwrap());
-        println!("MEASURED_SEARCH_BROAD_MS: {:.2}", broad_ms[broad_ms.len() / 2]);
+        println!(
+            "MEASURED_SEARCH_BROAD_MS: {:.2}",
+            broad_ms[broad_ms.len() / 2]
+        );
 
         let mut lookup_ms = Vec::new();
         for id in 1..=200_i64 {
@@ -145,7 +148,10 @@ fn bench_parse_and_rule_eval(c: &mut Criterion) {
             assert!(found.is_some());
         }
         lookup_ms.sort_by(|a, b| a.partial_cmp(b).unwrap());
-        println!("MEASURED_POINT_LOOKUP_MS: {:.4}", lookup_ms[lookup_ms.len() / 2]);
+        println!(
+            "MEASURED_POINT_LOOKUP_MS: {:.4}",
+            lookup_ms[lookup_ms.len() / 2]
+        );
 
         println!(
             "MEASURED_1M_INGEST: inserted={} elapsed_s={:.3} throughput_lps={:.0}",
@@ -204,7 +210,10 @@ fn measure_tui_first_frame(db_path: &std::path::Path, now: chrono::DateTime<chro
         samples.push(started.elapsed().as_secs_f64() * 1000.0);
     }
     samples.sort_by(|a, b| a.partial_cmp(b).unwrap());
-    println!("MEASURED_TUI_FIRST_FRAME_MS: {:.2}", samples[samples.len() / 2]);
+    println!(
+        "MEASURED_TUI_FIRST_FRAME_MS: {:.2}",
+        samples[samples.len() / 2]
+    );
 }
 
 fn measure_gui_first_frame() {
@@ -212,12 +221,19 @@ fn measure_gui_first_frame() {
     let mut samples = Vec::new();
     for _ in 0..5 {
         let started = Instant::now();
-        let shot = render_shot(ScreenId::Overview, Breakpoint::Expanded, LookVariant::ALL[1]);
+        let shot = render_shot(
+            ScreenId::Overview,
+            Breakpoint::Expanded,
+            LookVariant::ALL[1],
+        );
         let _ = shot.png.len();
         samples.push(started.elapsed().as_secs_f64() * 1000.0);
     }
     samples.sort_by(|a, b| a.partial_cmp(b).unwrap());
-    println!("MEASURED_GUI_FIRST_FRAME_MS: {:.2}", samples[samples.len() / 2]);
+    println!(
+        "MEASURED_GUI_FIRST_FRAME_MS: {:.2}",
+        samples[samples.len() / 2]
+    );
 }
 
 criterion_group!(benches, bench_parse_and_rule_eval);

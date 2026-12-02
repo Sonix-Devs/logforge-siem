@@ -452,11 +452,15 @@ impl Canvas {
                     continue;
                 }
                 let value = src.pixels[row as usize * src.width as usize + col as usize];
-                self.set_pixel(dx, dy, Rgba::rgb(
-                    ((value >> 16) & 0xff) as u8,
-                    ((value >> 8) & 0xff) as u8,
-                    (value & 0xff) as u8,
-                ));
+                self.set_pixel(
+                    dx,
+                    dy,
+                    Rgba::rgb(
+                        ((value >> 16) & 0xff) as u8,
+                        ((value >> 8) & 0xff) as u8,
+                        (value & 0xff) as u8,
+                    ),
+                );
             }
         }
     }

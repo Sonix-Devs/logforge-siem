@@ -10,8 +10,8 @@ mod admin;
 mod args;
 mod intake;
 mod output;
-mod triage;
 pub mod timing;
+mod triage;
 
 pub use args::*;
 

@@ -103,11 +103,7 @@ fn write_readme(dir: &str) {
         (ScreenId::Alerts, "screenshot-alerts.png"),
         (ScreenId::Cases, "screenshot-cases.png"),
     ] {
-        let mut canvas = Canvas::new(
-            presentation.width,
-            presentation.height,
-            Rgba::rgb(0, 0, 0),
-        );
+        let mut canvas = Canvas::new(presentation.width, presentation.height, Rgba::rgb(0, 0, 0));
         logforge_ui::presentation::paint_window_on_grid(
             &mut canvas,
             window,

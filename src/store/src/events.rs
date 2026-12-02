@@ -466,7 +466,9 @@ impl SqliteStore {
             .prepare("SELECT id, name FROM sources")
             .map_err(map_sql_err)?;
         let rows = stmt
-            .query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?)))
+            .query_map([], |row| {
+                Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))
+            })
             .map_err(map_sql_err)?;
         let mut names = std::collections::HashMap::new();
         for row in rows {

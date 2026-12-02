@@ -290,10 +290,7 @@ impl TextEngine {
         let id = Self::glyph_id(&scaled, ch);
         let glyph = id.with_scale_and_position(
             PxScale::from(px.clamp(6.0, MAX_TEXT_PX)),
-            ab_glyph::point(
-                subpixel as f32 / SUBPIXEL_STEPS as f32,
-                scaled.ascent(),
-            ),
+            ab_glyph::point(subpixel as f32 / SUBPIXEL_STEPS as f32, scaled.ascent()),
         );
         if let Some(outlined) = scaled.font().outline_glyph(glyph) {
             let bounds = outlined.px_bounds();
@@ -338,9 +335,8 @@ thread_local! {
 
 pub fn shared_engine() -> Option<&'static TextEngine> {
     SHARED.with(|cell| {
-        let slot: &'static Option<TextEngine> =
-            cell.get_or_init(|| Box::leak(Box::new(TextEngine::new())) as &'static _);
-        slot.as_ref()
+        let slot = cell.get_or_init(|| Some(Box::leak(Box::new(TextEngine::new()))));
+        slot.map(|engine| &*engine)
     })
 }
 
@@ -355,7 +351,7 @@ pub fn font_files_present() -> bool {
 }
 
 pub fn font_is_vector(font: &FontVec) -> bool {
-    font.units_per_em() > 0
+    font.as_scaled(PxScale::from(16.0)).scale().x > 0.0
 }
 
 #[cfg(test)]

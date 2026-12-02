@@ -90,7 +90,9 @@ fn a_long_single_token_is_handled() {
 
 #[test]
 fn unterminated_quotes_are_an_error_and_not_a_hang() {
-    for input in ["\"", "\"abc", "\"a\\", "\"a\\\"", "host:\"", "ts:[\"", "\"\\u"] {
+    for input in [
+        "\"", "\"abc", "\"a\\", "\"a\\\"", "host:\"", "ts:[\"", "\"\\u",
+    ] {
         assert!(
             parse_query(input).is_err(),
             "expected a syntax error for {input:?}"
