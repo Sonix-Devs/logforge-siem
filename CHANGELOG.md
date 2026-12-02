@@ -11,6 +11,13 @@ The format follows Keep a Changelog and Semantic Versioning.
 - Editable 7-page `docs/diagrams/logforge-siem.drawio` diagram workbook and standard-library builder `docs/diagrams/generate.py` with geometry, edge-anchor, and text-fit checks.
 - Seven rendered `docs/images/*.svg` diagrams produced by `docs/diagrams/generate.py`, one per workbook page, checked for drift by `scripts/check-diagrams.sh`.
 
+### Changed
+
+- Interface text is drawn from embedded Inter and JetBrains Mono outlines with anti-aliased, sub-pixel positioning and a cached glyph atlas, replacing the eight by eight bitmap font; every label is measured before layout so it truncates with an ellipsis instead of overflowing.
+- Navigation and action icons are vector line paths on a twenty four unit grid with a single stroke weight, replacing the two letter codes.
+- Canvas drawing gained coverage-based anti-aliased strokes, circles and polygons, and a shared blend primitive.
+- Product images are composed on a black millimetre grid at twice the size, with a soft window shadow, and rendered by `ui-gallery --readme` into one folder; a workflow job uploads them as the `readme-images` artifact.
+
 ### Security
 
 - Redaction patterns supplied through the admin bundle are now bounded to 64 patterns, 4 KiB of pattern text each, and the regex engine's 4 MiB compiled size limit, so a pattern with nested repetition can no longer stall ingest.

@@ -459,3 +459,41 @@ mod tests {
         assert!(shaped.windows(2).all(|w| w[1].x_px > w[0].x_px));
     }
 }
+
+#[cfg(test)]
+mod font_source_tests {
+    use super::*;
+
+    #[test]
+    fn no_bitmap_font_is_embedded_any_more() {
+        let sources = [
+            include_str!("canvas.rs"),
+            include_str!("text.rs"),
+            include_str!("widgets.rs"),
+        ];
+        for source in sources {
+            assert!(
+                !source.contains("font8x8"),
+                "a bitmap font reference is still in the drawing code"
+            );
+        }
+        assert!(font_files_present());
+    }
+
+    #[test]
+    fn the_embedded_ttf_headers_are_real_outline_fonts() {
+        for bytes in [
+            UI_REGULAR_BYTES,
+            UI_MEDIUM_BYTES,
+            UI_SEMIBOLD_BYTES,
+            UI_BOLD_BYTES,
+            MONO_REGULAR_BYTES,
+            MONO_MEDIUM_BYTES,
+            MONO_BOLD_BYTES,
+        ] {
+            assert_eq!(&bytes[0..4], &[0x00, 0x01, 0x00, 0x00]);
+            assert!(bytes.len() > 100_000, "the font file looks truncated");
+            assert!(bytes.windows(4).any(|w| w == b"glyf"), "no outlines");
+        }
+    }
+}

@@ -71,6 +71,25 @@ tests.
   `Canvas::fill_squircle` uses the closed-form scanline in
   `src/ui/src/squircle.rs`, one loop per row, so the geometry matches the GPU
   path exactly while the material does not.
+- **Text is real type, not a pixel table.** `src/ui/src/text.rs` embeds Inter
+  for interface text and JetBrains Mono for log text, both under the Open
+  Font License, and rasterises glyph outlines with `ab_glyph` into a per
+  glyph coverage cache. A glyph is positioned at a quarter pixel offset, so
+  the coverage values carry the partial pixels that make an edge smooth. The
+  four interface weights are separate static faces cut from the variable
+  font, because the rasteriser reads one static face at a time; the same
+  letter measured at the four weights differs by ink, which a test checks.
+  Every widget measures its string before it lays it out, so a label that
+  cannot fit is shortened with an ellipsis instead of overflowing.
+- **Icons are paths, not letters.** `src/ui/src/icons.rs` holds each icon as
+  segments on a twenty four unit grid with one stroke weight, drawn through
+  the canvas coverage primitives, so an icon is crisp at any size and takes
+  the colour it is given. A test walks every icon and fails if one is
+  missing, leaves the grid, or draws nothing.
+- **Anti aliasing is coverage, not a hard pixel.** `stroke_line_aa`,
+  `fill_circle_aa` and `fill_polygon_aa` blend a colour by the fraction of
+  a pixel it covers, and `blend_pixel` is the single place that mixes with
+  what is already there.
 - **Motion runs before the draw.** `src/ui/src/spring.rs` steps springs in
   fixed real-time deltas and settles to the target; the renderer reads the
   current presentation value. Nothing in the frame loop allocates.
