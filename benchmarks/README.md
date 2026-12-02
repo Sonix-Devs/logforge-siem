@@ -13,6 +13,13 @@ budgets on one million events and fails when a metric exceeds its budget in
 `scripts/check-bench-budget.py` or regresses by more than 20 percent against
 this file.
 
+The gallery first frame got slower on purpose when the interface moved from
+flat fills to glass: a frame now blurs a patch of the screen behind every
+translucent panel, refracts its rim, and composites a blurred mask for its
+shadow, where before it painted three solid rectangles. That is the trade the
+look is buying, and the stored baseline carries the cost so the gate stays
+honest about everything else.
+
 The twenty percent regression rule ignores a flat one millisecond, because
 several of these metrics are small enough that a single tick of the clock on a
 shared runner reads as a large percentage. The gate is there to catch a doubled

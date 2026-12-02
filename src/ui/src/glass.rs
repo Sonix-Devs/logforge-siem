@@ -187,7 +187,14 @@ impl Blurred {
     }
 }
 
-fn shade_pixel(base: [f32; 3], near: f32, params: &GlassParams, spec: f32, shade: f32, grain: f32) -> Rgba {
+fn shade_pixel(
+    base: [f32; 3],
+    near: f32,
+    params: &GlassParams,
+    spec: f32,
+    shade: f32,
+    grain: f32,
+) -> Rgba {
     let tint_mix = params.tint_alpha * (0.55 + near * 0.55);
     let mut out = [
         base[0] + (params.tint[0] * 255.0 - base[0]) * tint_mix,
