@@ -71,7 +71,6 @@ impl Canvas {
         &self.pixels
     }
 
-
     pub fn resize(&mut self, width: u32, height: u32, clear: Rgba) {
         self.width = width.max(1);
         self.height = height.max(1);
