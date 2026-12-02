@@ -560,8 +560,14 @@ fn capability_matrix_and_case_export_integrity_across_cli_tui_and_gui() {
         assert!(gui.resize_drag.is_none());
 
         gui.press_at(bounds.x + 40, bounds.y + 10);
-        assert_eq!(gui.table.selected_row, 2, "a header click moved the selection");
-        assert!(gui.resize_drag.is_none(), "a header middle started a resize");
+        assert_eq!(
+            gui.table.selected_row, 2,
+            "a header click moved the selection"
+        );
+        assert!(
+            gui.resize_drag.is_none(),
+            "a header middle started a resize"
+        );
 
         let geometry = gui.table.column_geometry(bounds);
         let (column, rect) = (geometry[0].0, geometry[0].1);

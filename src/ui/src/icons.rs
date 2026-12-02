@@ -1,4 +1,5 @@
-use crate::canvas::{Canvas, Rect, Rgba};
+use crate::canvas::{Canvas, Rect};
+use crate::theme::Rgba;
 
 pub const GRID: f32 = 24.0;
 pub const STROKE_UNITS: f32 = 1.75;

@@ -86,12 +86,8 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                     self.ctrl_down = modifiers.state().control_key();
                 }
                 WindowEvent::CursorMoved { position, .. } => {
-                    self.app
-                        .drag_to(position.x.round() as i32);
-                    self.app.last_pointer = (
-                        position.x.round() as i32,
-                        position.y.round() as i32,
-                    );
+                    self.app.drag_to(position.x.round() as i32);
+                    self.app.last_pointer = (position.x.round() as i32, position.y.round() as i32);
                 }
                 WindowEvent::MouseInput { state, button, .. }
                     if button == winit::event::MouseButton::Left =>

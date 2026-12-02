@@ -1,4 +1,5 @@
-use crate::canvas::{Canvas, Rect, Rgba};
+use crate::canvas::{Canvas, Rect};
+use crate::theme::Rgba;
 
 pub const MINOR_STEP: i32 = 8;
 pub const MAJOR_STEP: i32 = 40;

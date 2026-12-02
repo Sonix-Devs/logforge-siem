@@ -334,11 +334,7 @@ thread_local! {
 }
 
 pub fn shared_engine() -> Option<&'static TextEngine> {
-    SHARED.with(|cell| {
-        *cell.get_or_init(|| {
-            Box::leak(Box::new(TextEngine::new())).as_ref()
-        })
-    })
+    SHARED.with(|cell| *cell.get_or_init(|| Box::leak(Box::new(TextEngine::new())).as_ref()))
 }
 
 pub fn font_files_present() -> bool {
@@ -389,7 +385,10 @@ mod tests {
         let engine = engine();
         let regular = engine.measure("1111", Family::Mono, Weight::Regular, 13.0);
         let medium = engine.measure("8888", Family::Mono, Weight::Regular, 13.0);
-        assert!((regular - medium).abs() < 0.01, "the mono font is not tabular");
+        assert!(
+            (regular - medium).abs() < 0.01,
+            "the mono font is not tabular"
+        );
         let bold = engine.measure("Severity", Family::Mono, Weight::Bold, 13.0);
         let light = engine.measure("Severity", Family::Mono, Weight::Regular, 13.0);
         assert!(bold > light);
