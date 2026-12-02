@@ -319,7 +319,7 @@ mod tests {
             for x in 0..64 {
                 let on = (x + y) % 2 == 0;
                 let shade = if on { 240 } else { 10 };
-                canvas.blend_pixel(x as i32, y as i32, Rgba::rgb(shade, shade, shade), 1.0);
+                canvas.blend_pixel(x, y, Rgba::rgb(shade, shade, shade), 1.0);
             }
         }
         let before = channel(&canvas, 32, 32, 16);

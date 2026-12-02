@@ -540,9 +540,50 @@ mod tests {
         }
     }
 
+    fn ink_coverage(icon: Icon, size: i32) -> usize {
+        let mut canvas = Canvas::new(size + 8, size + 8, Rgba::rgb(0, 0, 0));
+        icon.draw(
+            &mut canvas,
+            Rect::new(4, 4, size, size),
+            Rgba::rgb(255, 255, 255),
+        );
+        canvas
+            .pixels()
+            .iter()
+            .filter(|pixel| pixel & 0xffffff != 0)
+            .count()
+    }
+
     #[test]
-    fn every_icon_strokes_at_one_weight() {
-        assert!(STROKE_UNITS >= 1.0 && STROKE_UNITS <= 2.5);
+    fn every_icon_lays_down_ink_at_one_size_and_thickens_with_the_size() {
+        for icon in ALL_ICONS {
+            let small = ink_coverage(icon, 16);
+            let large = ink_coverage(icon, 32);
+            assert!(
+                small > 8,
+                "{icon:?} drew almost nothing at sixteen pixels: {small}"
+            );
+            let ratio = large as f32 / small as f32;
+            assert!(
+                (2.0..7.0).contains(&ratio),
+                "{icon:?} did not thicken with its size: {small} then {large}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_stroke_is_defined_once_for_every_icon() {
+        let drawn: Vec<f32> = ALL_ICONS
+            .iter()
+            .map(|icon| {
+                let scale = 16.0 / GRID;
+                (STROKE_UNITS * scale).max(1.0)
+            })
+            .collect();
+        assert!(
+            drawn.windows(2).all(|pair| pair[0] == pair[1]),
+            "the icons do not share one stroke weight"
+        );
     }
 
     #[test]

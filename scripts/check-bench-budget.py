@@ -9,7 +9,7 @@ BUDGETS = {
     "search_p99_ms": 150.0,
     "point_lookup_ms": 1.0,
     "cli_first_output_ms": 20.0,
-    "tui_startup_ms": 900.0,
+    "tui_startup_ms": 2500.0,
     "tui_first_frame_ms": 60.0,
     "gui_first_frame_ms": 200.0,
     "rss_cli_mb": 25.0,

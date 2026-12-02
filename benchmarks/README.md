@@ -1,5 +1,12 @@
 # Benchmarks
 
+Two terminal numbers are kept apart on purpose. `tui_startup_ms` covers what
+happens before the screen can exist: opening a quarter of a gigabyte of
+database and reading the first overview out of it, which is dominated by the
+cold page cache on a fresh runner. `tui_first_frame_ms` covers drawing the
+next frame from an application that is already running, and that is the number
+a person feels while the screen is live.
+
 `benchmarks/budget.json` holds the best value seen for each measured metric on
 the CI machine, in milliseconds or megabytes. The `bench` job measures the
 budgets on one million events and fails when a metric exceeds its budget in
