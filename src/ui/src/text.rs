@@ -1,4 +1,4 @@
-use ab_glyph::{FontRef, FontVec, GlyphId, PxScale, ScaleFont};
+use ab_glyph::{FontVec, GlyphId, PxScale, PxScaleFont, ScaleFont};
 use std::cell::RefCell;
 use std::collections::HashMap;
 
@@ -133,7 +133,7 @@ impl TextEngine {
         }
     }
 
-    pub fn scaled(&self, family: Family, weight: Weight, px: f32) -> impl ScaleFont<f32> + '_ {
+    pub fn scaled(&self, family: Family, weight: Weight, px: f32) -> PxScaleFont<&FontVec> {
         self.font(family, weight)
             .as_scaled(PxScale::from(px.clamp(6.0, MAX_TEXT_PX)))
     }
@@ -162,7 +162,7 @@ impl TextEngine {
             .sum()
     }
 
-    fn glyph_id<F: ScaleFont<f32>>(scaled: &F, ch: char) -> GlyphId {
+    fn glyph_id(scaled: &PxScaleFont<&FontVec>, ch: char) -> GlyphId {
         scaled.font().glyph_id(ch)
     }
 
@@ -339,7 +339,7 @@ thread_local! {
 pub fn shared_engine() -> Option<&'static TextEngine> {
     SHARED.with(|cell| {
         let slot: &'static Option<TextEngine> =
-            cell.get_or_init(|| Box::leak(Box::new(TextEngine::new())));
+            cell.get_or_init(|| Box::leak(Box::new(TextEngine::new())) as &'static _);
         slot.as_ref()
     })
 }
@@ -354,7 +354,7 @@ pub fn font_files_present() -> bool {
         && MONO_BOLD_BYTES.len() > 1000
 }
 
-pub fn font_is_vector(font: &FontRef<'_>) -> bool {
+pub fn font_is_vector(font: &FontVec) -> bool {
     font.units_per_em() > 0
 }
 
