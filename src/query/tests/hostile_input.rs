@@ -73,11 +73,31 @@ fn every_single_glyph_variation_returns_or_reports_an_error() {
 }
 
 #[test]
-fn deep_nesting_does_not_overflow_the_stack() {
-    for depth in [64usize, 256, 1024] {
+fn deep_nesting_is_refused_instead_of_overflowing_the_stack() {
+    for depth in [8usize, 32] {
         let nested = format!("{}host:srv04{}", "(".repeat(depth), ")".repeat(depth));
-        checked(&nested);
+        assert!(
+            parse_query(&nested).is_ok(),
+            "a nesting of {depth} should parse"
+        );
     }
+    for depth in [256usize, 1024, 4096] {
+        let nested = format!("{}host:srv04{}", "(".repeat(depth), ")".repeat(depth));
+        let result = parse_query(&nested);
+        assert!(result.is_err(), "a nesting of {depth} should be refused");
+        let message = result.err().map(|e| e.to_string()).unwrap_or_default();
+        assert!(
+            message.contains("nest") || message.contains("deep"),
+            "the refusal does not explain itself: {message}"
+        );
+    }
+}
+
+#[test]
+fn a_wall_of_not_operators_is_refused() {
+    let query = format!("{}host:srv04", "NOT ".repeat(2048));
+    assert!(parse_query(&query).is_err());
+    checked(&query);
 }
 
 #[test]

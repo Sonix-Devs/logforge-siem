@@ -20,6 +20,8 @@ The format follows Keep a Changelog and Semantic Versioning.
 
 ### Security
 
+- The query parser refuses an expression that nests deeper than 64 levels, so a query built from thousands of parentheses or `NOT` operators returns a syntax error instead of overflowing the stack. Found by the new hostile input test.
+
 - Redaction patterns supplied through the admin bundle are now bounded to 64 patterns, 4 KiB of pattern text each, and the regex engine's 4 MiB compiled size limit, so a pattern with nested repetition can no longer stall ingest.
 - The default redactor no longer calls `expect`, removing the last panic on the ingest path.
 - Added libFuzzer targets for the query lexer, the query parser and compiler, and all seven line parsers, plus a deterministic hostile-input test that runs on stable CI.
