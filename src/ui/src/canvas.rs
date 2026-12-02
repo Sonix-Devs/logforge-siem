@@ -379,26 +379,66 @@ impl Canvas {
             return;
         }
         let steps = spread.min(28);
-        for step in (1..=steps).rev() {
-            let grow = (step as f32 / steps as f32 * spread as f32) as i32;
-            let t = grow as f32 / spread as f32;
-            let strength = alpha * (1.0 - t).powi(2) * 0.10;
-            if strength <= 0.002 {
+        let x0 = (rect.x - spread).max(0);
+        let y0 = (rect.y - spread).max(0);
+        let x1 = (rect.x + rect.w + spread).min(self.width as i32);
+        let y1 = (rect.y + rect.h + spread).min(self.height as i32);
+        let w = (x1 - x0).max(1) as usize;
+        let h = (y1 - y0).max(1) as usize;
+        let shape = crate::squircle::Squircle::new(
+            rect.w as f32,
+            rect.h as f32,
+            radius as f32,
+            crate::squircle::Squircle::from_radius(radius as f32),
+        );
+        let mut mask = vec![0.0_f32; w * h];
+        for row in 0..h {
+            let local_y = (y0 + row as i32 - rect.y) as f32 + 0.5;
+            if local_y < 0.0 || local_y >= rect.h as f32 {
                 continue;
             }
-            let shade = Rgba {
-                r: 0,
-                g: 0,
-                b: 0,
-                a: (strength * 255.0).clamp(0.0, 255.0) as u8,
-            };
-            let layer = Rect::new(
-                rect.x - grow,
-                rect.y - grow,
-                rect.w + grow * 2,
-                rect.h + grow * 2,
-            );
-            self.fill_rounded_rect(layer, radius + grow, shade);
+            let half = shape.half_width_at(local_y);
+            let left = rect.x as f32 + (rect.w as f32 * 0.5 - half) - x0 as f32;
+            let right = rect.x as f32 + (rect.w as f32 * 0.5 + half) - x0 as f32;
+            for col in 0..w {
+                let coverage = (right - col as f32).min(1.0).min(col as f32 + 1.0 - left);
+                mask[row * w + col] = coverage.max(0.0);
+            }
+        }
+        let pass = (spread / 2).max(1) as usize;
+        let mut scratch = vec![0.0_f32; w * h];
+        for row in 0..h {
+            let mut acc = 0.0;
+            for col in 0..w {
+                acc += mask[row * w + col];
+                if col >= pass {
+                    acc -= mask[row * w + col - pass];
+                }
+                let span = (col + 1).min(pass);
+                scratch[row * w + col] = acc / span as f32;
+            }
+        }
+        for col in 0..w {
+            let mut acc = 0.0;
+            for row in 0..h {
+                acc += scratch[row * w + col];
+                if row >= pass {
+                    acc -= scratch[(row - pass) * w + col];
+                }
+                let span = (row + 1).min(pass);
+                mask[row * w + col] = acc / span as f32;
+            }
+        }
+        let _ = steps;
+        for row in 0..h {
+            for col in 0..w {
+                let density = mask[row * w + col];
+                let strength = (1.0 - density) * alpha * 0.45;
+                if strength <= 0.003 {
+                    continue;
+                }
+                self.blend_pixel(x0 + col as i32, y0 + row as i32, Rgba::rgb(0, 0, 0), strength);
+            }
         }
     }
 
@@ -759,15 +799,20 @@ mod aa_tests {
     fn a_soft_shadow_darkens_around_a_shape_on_a_lighter_background() {
         let mut canvas = Canvas::new(300, 240, Rgba::rgb(90, 90, 90));
         canvas.soft_shadow(Rect::new(90, 80, 120, 80), 20, 30, 1.0);
-        let near = red(&canvas, 150, 78, 300);
+        let near = red(&canvas, 150, 76, 300);
+        let mid = red(&canvas, 150, 60, 300);
         let far = red(&canvas, 150, 20, 300);
-        let middle = red(&canvas, 150, 120, 300);
+        let under = red(&canvas, 150, 120, 300);
         assert!(near < 90, "the shadow is invisible beside the shape");
         assert!(
-            far <= near || far == 90,
-            "the shadow does not fade outwards"
+            near < mid,
+            "the shadow does not fade outwards: {near} close, {mid} further"
         );
-        assert!(middle < 90, "the shadow does not darken under the shape");
+        assert!(mid <= far, "the shadow does not fade outwards: {mid} then {far}");
+        assert_eq!(
+            under, 90,
+            "the shape covers its own shadow instead of casting it outside"
+        );
     }
 
     #[test]

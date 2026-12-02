@@ -154,7 +154,11 @@ fn blur_source(src: &[u32], width: usize, height: usize, radius: i32) -> Blurred
         let b = sums[y0 * stride + x1];
         let c = sums[y1 * stride + x0];
         let d = sums[y0 * stride + x0];
-        [a[0] - b[0] - c[0] + d[0], a[1] - b[1] - c[1] + d[1], a[2] - b[2] - c[2] + d[2]]
+        [
+            a[0] - b[0] - c[0] + d[0],
+            a[1] - b[1] - c[1] + d[1],
+            a[2] - b[2] - c[2] + d[2],
+        ]
     };
     let mut channels = vec![[0.0_f32; 3]; width * height];
     for y in 0..height {
