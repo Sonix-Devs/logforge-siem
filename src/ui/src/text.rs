@@ -65,7 +65,6 @@ pub struct ShapedGlyph {
 pub struct TextEngine {
     ui: HashMap<u8, FontVec>,
     mono: HashMap<u8, FontVec>,
-    ui_metrics_cache: RefCell<HashMap<(u16, u16), TextMetrics>>,
     glyph_cache: RefCell<HashMap<GlyphKey, Option<Rc<GlyphBitmap>>>>,
     primary: FontVec,
 }
@@ -106,7 +105,6 @@ impl TextEngine {
         Some(Self {
             ui,
             mono,
-            ui_metrics_cache: RefCell::new(HashMap::new()),
             glyph_cache: RefCell::new(HashMap::new()),
             primary,
         })
