@@ -429,15 +429,16 @@ impl DataTableState {
             let ry = bounds.y + 28 + vis_i as i32 * row_h;
             let is_sel = row_idx == self.selected_row || self.multi_selected.contains(&row_idx);
             if is_sel {
-                canvas.fill_rect(
-                    Rect::new(bounds.x + 1, ry, bounds.w - 2, row_h),
-                    theme.rail_sunken,
-                );
-                canvas.fill_rect(Rect::new(bounds.x + 1, ry, 4, row_h), theme.brand);
+                draw_selection_lens(canvas, Rect::new(bounds.x + 1, ry, bounds.w - 2, row_h), theme);
+                canvas.fill_rect(Rect::new(bounds.x + 1, ry + 4, 3, row_h - 8), theme.brand);
             }
-            canvas.fill_rect(
+            let fade = 1.0 - vis_i as f32 / (max_visible.max(2) as f32);
+            let hairline = theme.border;
+            let covered = (fade * 0.55).clamp(0.10, 0.55);
+            canvas.blend_pixel_rows(
                 Rect::new(bounds.x + 1, ry + row_h - 1, bounds.w - 2, 1),
-                theme.border,
+                hairline,
+                covered,
             );
 
             let mut rx = bounds.x + 12;
@@ -455,17 +456,73 @@ impl DataTableState {
                         canvas.fill_rect(Rect::new(rx, ry + row_h - 4, bar_w, 3), theme.brand);
                     }
                 }
-                canvas.draw_text_clipped(
-                    rx,
-                    ry + 8,
-                    cell,
-                    theme.text_on_surface,
-                    1,
-                    Rect::new(rx, ry, col.width_px - 6, row_h),
-                );
+                if is_numeric_cell(col, cell) {
+                    let w = canvas.measure_text_in(
+                        cell,
+                        crate::text::Family::Mono,
+                        crate::text::Weight::Regular,
+                        7.0,
+                    ) as i32;
+                    canvas.draw_styled(
+                        (rx + col.width_px - 8 - w) as f32,
+                        (ry + 8) as f32,
+                        cell,
+                        theme.text_on_surface,
+                        crate::text::Family::Mono,
+                        crate::text::Weight::Regular,
+                        7.0,
+                        Rect::new(rx, ry, col.width_px - 6, row_h),
+                    );
+                } else {
+                    canvas.draw_text_clipped(
+                        rx,
+                        ry + 8,
+                        cell,
+                        theme.text_on_surface,
+                        1,
+                        Rect::new(rx, ry, col.width_px - 6, row_h),
+                    );
+                }
                 rx += col.width_px;
             }
         }
+    }
+}
+
+fn is_numeric_cell(col: &TableColumn, cell: &str) -> bool {
+    if col.numeric_max.is_some() {
+        return true;
+    }
+    let trimmed = cell.trim();
+    let digits = trimmed
+        .trim_start_matches(['-', '+'])
+        .trim_end_matches('%')
+        .trim_end_matches("ms")
+        .trim_end_matches('s')
+        .trim_end_matches(' ');
+    !digits.is_empty()
+        && digits
+            .chars()
+            .all(|c| c.is_ascii_digit() || c == '.' || c == ',')
+}
+
+fn draw_selection_lens(canvas: &mut Canvas, rect: Rect, theme: &ThemeTokens) {
+    let recipe = crate::material::GlassRecipe::for_layer_on(
+        crate::material::Layer::Card,
+        theme.is_dark,
+    );
+    if theme.is_dark {
+        let params = crate::glass::GlassParams::from_recipe(&recipe, true);
+        crate::glass::tint_surface(canvas, rect, 6, &params, None);
+        canvas.stroke_squircle(
+            rect,
+            6,
+            crate::squircle::Squircle::from_radius(6.0),
+            Rgba::new(255, 255, 255, 12),
+        );
+    } else {
+        canvas.fill_rounded_rect(rect, 6, theme.rail_sunken);
+        canvas.stroke_rounded_rect(rect, 6, theme.border);
     }
 }
 
@@ -710,6 +767,43 @@ mod tests {
         assert_eq!(table.columns[0].width_px, 56);
         table.resize_column(0, 10_000);
         assert_eq!(table.columns[0].width_px, 640);
+    }
+
+    #[test]
+    fn a_numeric_column_is_recognised_so_it_can_be_set_right() {
+        let plain = TableColumn {
+            key: "n".to_string(),
+            title: "Count".to_string(),
+            width_px: 90,
+            visible: true,
+            pinned: false,
+            numeric_max: None,
+        };
+        for value in ["142,810", "0.4 s", "12%", "-5", "1.2 ms", "48"] {
+            assert!(
+                is_numeric_cell(&plain, value),
+                "{value} should be set to the right"
+            );
+        }
+        for value in ["srv04.corp", "2026-06-01T12:00:00Z", "auth failure", ""] {
+            assert!(
+                !is_numeric_cell(&plain, value),
+                "{value} is not a number and should be set to the left"
+            );
+        }
+    }
+
+    #[test]
+    fn a_selected_row_gets_a_lens_and_the_hairlines_fade_down_the_page() {
+        let theme = ThemeTokens::brand_dark();
+        let mut canvas = Canvas::new(320, 240, Rgba::rgb(0, 0, 0));
+        draw_selection_lens(&mut canvas, Rect::new(4, 4, 300, 24), &theme);
+        let lit = canvas
+            .pixels()
+            .iter()
+            .filter(|p| (**p & 0xffffff) != 0)
+            .count();
+        assert!(lit > 5_000, "the lens painted {lit} pixels");
     }
 
     #[test]

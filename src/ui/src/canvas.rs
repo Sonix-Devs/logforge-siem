@@ -124,6 +124,14 @@ impl Canvas {
         self.pixels[idx] = ((r as u32) << 16) | ((g as u32) << 8) | (b as u32);
     }
 
+    pub fn blend_pixel_rows(&mut self, rect: Rect, color: Rgba, coverage: f32) {
+        for py in rect.y..(rect.y + rect.h) {
+            for px in rect.x..(rect.x + rect.w) {
+                self.blend_pixel(px, py, color, coverage);
+            }
+        }
+    }
+
     pub fn stroke_line_aa(&mut self, x0: f32, y0: f32, x1: f32, y1: f32, width: f32, color: Rgba) {
         let half = (width * 0.5).max(0.5);
         let min_x = (x0.min(x1) - half - 1.0).floor() as i32;
