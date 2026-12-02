@@ -195,7 +195,8 @@ fn bench_parse_and_rule_eval(c: &mut Criterion) {
 }
 
 fn measure_tui_first_frame(db_path: &std::path::Path, now: chrono::DateTime<chrono::Utc>) {
-    let mut samples = Vec::new();
+    let mut cold = Vec::new();
+    let mut warm = Vec::new();
     for _ in 0..5 {
         let svc = match LogforgeService::open_with_clock(db_path, Arc::new(FixedClock::new(now))) {
             Ok(svc) => svc,
@@ -207,12 +208,20 @@ fn measure_tui_first_frame(db_path: &std::path::Path, now: chrono::DateTime<chro
             Err(_) => return,
         };
         let _ = app.render_lines(120, 40);
-        samples.push(started.elapsed().as_secs_f64() * 1000.0);
+        cold.push(started.elapsed().as_secs_f64() * 1000.0);
+        let started = Instant::now();
+        let _ = app.render_lines(120, 40);
+        warm.push(started.elapsed().as_secs_f64() * 1000.0);
     }
-    samples.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    cold.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    warm.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    println!(
+        "MEASURED_TUI_STARTUP_MS: {:.2}",
+        cold[cold.len() / 2]
+    );
     println!(
         "MEASURED_TUI_FIRST_FRAME_MS: {:.2}",
-        samples[samples.len() / 2]
+        warm[warm.len() / 2]
     );
 }
 
