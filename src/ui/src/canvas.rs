@@ -292,37 +292,42 @@ impl Canvas {
         if rect.w <= 0 || rect.h <= 0 {
             return;
         }
-        let shape =
+        let outer =
             crate::squircle::Squircle::new(rect.w as f32, rect.h as f32, radius as f32, smoothing);
+        let inner = crate::squircle::Squircle::new(
+            (rect.w - 2).max(2) as f32,
+            (rect.h - 2).max(2) as f32,
+            (radius - 1).max(0) as f32,
+            smoothing,
+        );
         let half_w = rect.w as f32 / 2.0;
-        let stroke = 1.0_f32;
-        let y0 = (rect.y - 1).max(0);
-        let y1 = (rect.y + rect.h + 1).min(self.height as i32);
+        let y0 = rect.y.max(0);
+        let y1 = (rect.y + rect.h).min(self.height as i32);
         for py in y0..y1 {
             let local_y = (py - rect.y) as f32 + 0.5;
-            let half = shape.half_width_at(local_y.clamp(0.0, rect.h as f32));
-            let left = rect.x as f32 + (half_w - half);
-            let right = rect.x as f32 + (half_w + half);
-            let x0 = (left.floor() as i32 - 1).max(0);
-            let x1 = (right.ceil() as i32 + 1).min(self.width as i32);
+            let outer_half = outer.half_width_at(local_y);
+            let inner_y = local_y - 1.0;
+            let inner_half = if inner_y >= 0.0 && inner_y <= rect.h as f32 - 2.0 {
+                inner.half_width_at(inner_y)
+            } else {
+                0.0
+            };
+            let outer_left = rect.x as f32 + (half_w - outer_half);
+            let outer_right = rect.x as f32 + (half_w + outer_half);
+            let inner_left = rect.x as f32 + (half_w - inner_half) + 1.0;
+            let inner_right = rect.x as f32 + (half_w + inner_half) - 1.0;
+            let x0 = (outer_left.floor() as i32 - 1).max(0);
+            let x1 = (outer_right.ceil() as i32 + 1).min(self.width as i32);
             for px in x0..x1 {
                 let cx = px as f32 + 0.5;
-                let horizontal = (cx - left).abs().min((cx - right).abs());
-                let vertical = ((py - rect.y) as f32).min((rect.y + rect.h) as f32 - py as f32);
-                let near_corner = cx < left + 2.0 || cx > right - 2.0;
-                let distance = if near_corner || horizontal < 1.5 {
-                    if near_corner && vertical < 1.5 {
-                        horizontal.min(vertical)
-                    } else if near_corner {
-                        horizontal
-                    } else {
-                        vertical
-                    }
-                } else {
-                    vertical
-                };
-                let coverage = (stroke + 0.5 - distance).clamp(0.0, 1.0);
-                if coverage > 0.0 {
+                let covered_left = (cx - outer_left + 0.5).clamp(0.0, 1.0);
+                let covered_right = (outer_right - cx + 0.5).clamp(0.0, 1.0);
+                let covered = covered_left.min(covered_right);
+                let hole_left = (cx - inner_left + 0.5).clamp(0.0, 1.0);
+                let hole_right = (inner_right - cx + 0.5).clamp(0.0, 1.0);
+                let hole = hole_left.min(hole_right);
+                let coverage = covered - hole;
+                if coverage > 0.004 {
                     self.blend_pixel(px, py, color, coverage);
                 }
             }
@@ -697,12 +702,23 @@ mod aa_tests {
             Rect::new(10, 10, 200, 120),
             28,
             0.6,
-            Rgba::rgb(255, 255, 255),
+            Rgba::rgb(200, 200, 200),
         );
         assert!(lit(&canvas) > 20_000);
+        let shades: std::collections::BTreeSet<u32> = canvas
+            .pixels()
+            .iter()
+            .map(|p| (*p >> 16) & 0xff)
+            .filter(|v| *v > 0)
+            .collect();
         assert!(
-            partial(&canvas, 8, 247) > 200,
-            "the edge is a hard staircase, not coverage"
+            shades.len() > 40,
+            "the edge has only {} shades, so it is not anti aliased",
+            shades.len()
+        );
+        assert!(
+            partial(&canvas, 8, 199) > 200,
+            "no pixel is partially covered"
         );
     }
 
@@ -744,9 +760,12 @@ mod aa_tests {
             0.6,
             Rgba::rgb(255, 255, 255),
         );
-        assert_ne!(canvas.pixels()[80 * 220 + 12] & 0xffffff, 0, "the left edge is missing");
-        assert_ne!(canvas.pixels()[11 * 220 + 110] & 0xffffff, 0, "the top edge is missing");
-        assert_eq!(canvas.pixels()[70 * 220 + 110] & 0xffffff, 0, "the inside was filled");
+        let left_edge = (10 * 220 + 10) as usize;
+        let top_edge = (10 * 220 + 110) as usize;
+        let inside = (70 * 220 + 110) as usize;
+        assert_ne!(canvas.pixels()[left_edge] & 0xffffff, 0, "the left edge is missing");
+        assert_ne!(canvas.pixels()[top_edge] & 0xffffff, 0, "the top edge is missing");
+        assert_eq!(canvas.pixels()[inside] & 0xffffff, 0, "the inside was filled");
     }
 
     #[test]
