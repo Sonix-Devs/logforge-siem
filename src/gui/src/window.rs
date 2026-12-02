@@ -89,8 +89,11 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                     self.app.drag_to(position.x.round() as i32);
                     self.app.last_pointer = (position.x.round() as i32, position.y.round() as i32);
                 }
-                WindowEvent::MouseInput { state, button, .. }
-                    if button == winit::event::MouseButton::Left =>
+                WindowEvent::MouseInput {
+                    state,
+                    button: winit::event::MouseButton::Left,
+                    ..
+                } =>
                 {
                     let (x, y) = self.app.last_pointer;
                     match state {

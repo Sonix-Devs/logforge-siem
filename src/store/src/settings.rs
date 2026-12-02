@@ -437,16 +437,65 @@ impl SqliteStore {
             )
             .map_err(map_sql_err)?;
 
-        let search_24h = self.search_events(&SearchRequest {
-            query: "*".to_string(),
-            from: Some(now - Duration::hours(24)),
-            to: Some(now),
-            timezone: chrono_tz::UTC,
-            limit: 1,
-            offset: 0,
-            now,
-            summary: false,
-        })?;
+        let bucket_seconds = 3_600_i64;
+        let first_bucket = (cutoff_24h / bucket_seconds) * bucket_seconds;
+        let events_over_time: Vec<HistogramBucket> = {
+            let mut stmt = self
+                .conn
+                .prepare(
+                    "SELECT (event_ts_epoch / ?1) * ?1 AS bucket, COUNT(*)
+                     FROM events WHERE event_ts_epoch >= ?2
+                     GROUP BY bucket ORDER BY bucket",
+                )
+                .map_err(map_sql_err)?;
+            let mapped = stmt
+                .query_map(params![bucket_seconds, first_bucket], |r| {
+                    Ok(HistogramBucket {
+                        bucket_epoch: r.get(0)?,
+                        count: r.get::<_, i64>(1)? as u64,
+                    })
+                })
+                .map_err(map_sql_err)?;
+            collect_rows(mapped)?
+        };
+        let top_facet = |column: &str| -> Result<Vec<FacetCount>> {
+            let sql = format!(
+                "SELECT {column}, COUNT(*) AS n FROM events
+                 WHERE event_ts_epoch >= ?1 AND {column} IS NOT NULL AND {column} != ''
+                 GROUP BY {column} ORDER BY n DESC LIMIT 6"
+            );
+            let mut stmt = self.conn.prepare(&sql).map_err(map_sql_err)?;
+            let mapped = stmt
+                .query_map(params![cutoff_24h], |r| {
+                    Ok(FacetCount {
+                        value: r.get(0)?,
+                        count: r.get::<_, i64>(1)? as u64,
+                    })
+                })
+                .map_err(map_sql_err)?;
+            collect_rows(mapped)
+        };
+        let top_hosts = top_facet("host")?;
+        let top_sources: Vec<FacetCount> = {
+            let mut stmt = self
+                .conn
+                .prepare(
+                    "SELECT s.name, COUNT(*) AS n FROM events e
+                     JOIN sources s ON s.id = e.source_id
+                     WHERE e.event_ts_epoch >= ?1
+                     GROUP BY s.name ORDER BY n DESC LIMIT 6",
+                )
+                .map_err(map_sql_err)?;
+            let mapped = stmt
+                .query_map(params![cutoff_24h], |r| {
+                    Ok(FacetCount {
+                        value: r.get(0)?,
+                        count: r.get::<_, i64>(1)? as u64,
+                    })
+                })
+                .map_err(map_sql_err)?;
+            collect_rows(mapped)?
+        };
 
         let alerts_by_severity = {
             let mut stmt = self
@@ -488,9 +537,9 @@ impl SqliteStore {
             malformed_total,
             dropped_total: dropped_total.max(0) as u64,
             unread_notifications: unread_notifications.max(0) as u64,
-            events_over_time: search_24h.histogram,
-            top_hosts: search_24h.top_hosts,
-            top_sources: search_24h.top_sources,
+            events_over_time,
+            top_hosts,
+            top_sources,
             alerts_by_severity,
             quiet_sources,
             database_bytes: breakdown.database_bytes,

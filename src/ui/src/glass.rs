@@ -444,9 +444,9 @@ mod tests {
     #[test]
     fn the_refraction_pushes_towards_the_middle_only_near_the_edge() {
         let rect = Rect::new(10, 10, 100, 60);
-        let (mx, my) = refraction_offset(rect, 60, 40, 1.0);
+        let (mx, my) = refraction_offset(rect, 60.0, 40.0, 1.0);
         assert!(mx.abs() < 0.01 && my.abs() < 0.01);
-        let (ex, ey) = refraction_offset(rect, 12, 40, 1.0);
+        let (ex, ey) = refraction_offset(rect, 12.0, 40.0, 1.0);
         assert!(ex < 0.0, "the left edge should pull its sample outwards");
         assert!(ey.abs() < 6.0, "the vertical shift should stay small");
     }
