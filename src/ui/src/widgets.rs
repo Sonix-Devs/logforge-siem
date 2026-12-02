@@ -227,7 +227,8 @@ pub fn draw_toast(
     severity: Severity,
     theme: &ThemeTokens,
 ) {
-    let w = (canvas.measure_text(message, crate::text::Weight::Regular, 7.0) as i32 + 48).clamp(180, 560);
+    let w = (canvas.measure_text(message, crate::text::Weight::Regular, 7.0) as i32 + 48)
+        .clamp(180, 560);
     let rect = Rect::new(x, y, w, 34);
     let accent = SeverityPalette::color(severity, theme.is_dark);
     canvas.fill_rounded_rect(rect, 8, theme.raised);
