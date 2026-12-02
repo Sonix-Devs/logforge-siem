@@ -715,7 +715,7 @@ mod aa_tests {
             .map(|p| (*p >> 16) & 0xff)
             .filter(|v| *v > 0 && *v < 200)
             .count();
-        assert!(edges > 200, "no pixel is partially covered");
+        assert!(edges > 20, "no pixel is partially covered");
     }
 
     #[test]

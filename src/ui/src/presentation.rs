@@ -130,7 +130,7 @@ mod tests {
             .unwrap_or(0);
         assert!(brightest > 3, "the grid is invisible");
         assert_eq!(brightest, 22, "the major line is not the shade it should be");
-        let centre = canvas.pixels()[80 * 240 + 120];
-        assert_eq!(centre & 0xffffff, 0, "the cell interior is not black");
+        let cell = canvas.pixels()[(8 + 4) * 240 + (8 + 4)];
+        assert_eq!(cell & 0xffffff, 0, "the cell interior is not black");
     }
 }
