@@ -325,7 +325,7 @@ mod tests {
             .pixels()
             .iter()
             .filter(|p| {
-                let v = ((*p >> 16) & 0xff) as u32;
+                let v = (*p >> 16) & 0xff;
                 (30..=190).contains(&v)
             })
             .count();
