@@ -131,7 +131,9 @@ fn severity_cells() -> Vec<Vec<u64>> {
         .collect()
 }
 
-fn top_host_items(theme: &crate::theme::ThemeTokens) -> Vec<(String, u64, Option<crate::theme::Rgba>)> {
+fn top_host_items(
+    theme: &crate::theme::ThemeTokens,
+) -> Vec<(String, u64, Option<crate::theme::Rgba>)> {
     let accent = crate::theme::SeverityPalette::color(Severity::High, theme.is_dark);
     vec![
         ("srv04.corp.example".to_string(), 18_420, Some(accent)),
@@ -143,7 +145,9 @@ fn top_host_items(theme: &crate::theme::ThemeTokens) -> Vec<(String, u64, Option
     ]
 }
 
-fn top_rule_items(theme: &crate::theme::ThemeTokens) -> Vec<(String, u64, Option<crate::theme::Rgba>)> {
+fn top_rule_items(
+    theme: &crate::theme::ThemeTokens,
+) -> Vec<(String, u64, Option<crate::theme::Rgba>)> {
     let critical = crate::theme::SeverityPalette::color(Severity::Critical, theme.is_dark);
     vec![
         ("Repeated auth failure".to_string(), 42, Some(critical)),
