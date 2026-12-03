@@ -219,18 +219,37 @@ fails when the table and the file disagree.
 ## Diagrams and images
 
 `docs/diagrams/generate.py` owns every coordinate of the seven diagram pages.
-It checks the geometry, writes `docs/diagrams/logforge-siem.drawio`, and
-renders the SVG files into `docs/images/`. Never edit the workbook or an SVG
-by hand.
+Each page is one column of glass cards 720 units wide, so the text stays at
+least 20 units tall and reads on a phone. It checks the geometry and the
+measured text width, writes `docs/diagrams/logforge-siem.drawio`, and renders
+the SVG files into `docs/images/`. Never edit the workbook or an SVG by hand.
 
 ```bash
 python3 docs/diagrams/generate.py
 ./scripts/check-diagrams.sh
 ```
 
-The images that come from the application itself are rendered by the
-`ui-gallery` binary. `./scripts/render-images.sh` rebuilds all of them, and
-the `lint` job fails when a committed image is behind its source.
+| Page | Diagram | File | Used in |
+|---|---|---|---|
+| 1 | LogForge-SIEM layers | `docs/images/architecture.svg` | `README.md` |
+| 2 | One line through the pipeline | `docs/images/flow.svg` | `README.md` |
+| 3 | Tables and how they relate | `docs/images/data-model.svg` | `docs/DATA_MODEL.md` |
+| 4 | Alert states | `docs/images/alert-states.svg` | `docs/USAGE.md` |
+| 5 | Six rule types | `docs/images/detection-rules.svg` | `docs/DETECTION_RULES.md` |
+| 6 | Front ends and shared layers | `docs/images/front-ends.svg` | `docs/ARCHITECTURE.md` |
+| 7 | Ingestion and backpressure | `docs/images/ingestion.svg` | `docs/ARCHITECTURE.md` |
+
+The interface decisions behind the screenshots and the widgets live in
+`docs/DESIGN.md`; every number there has a matching constant or test in
+`src/ui`.
+
+`scripts/check-diagram-render.py` verifies that each rendered file keeps its
+text as text, uses no external resource and no `foreignObject`, stays under
+760 units wide, and uses no font below 20 units.
+
+The screenshots and the social preview come from the application itself and
+are rendered by the `ui-gallery` binary. `./scripts/render-images.sh` rebuilds
+them, and the `lint` job fails when a committed image is behind its source.
 
 ## Releasing
 

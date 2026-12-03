@@ -1,10 +1,13 @@
 use super::*;
 use crate::lexer::{tokenize, Token, TokenKind};
 
+pub const MAX_NESTING: usize = 64;
+
 struct Parser {
     tokens: Vec<Token>,
     idx: usize,
     input_len: usize,
+    depth: usize,
 }
 
 impl Parser {
@@ -33,6 +36,22 @@ impl Parser {
             });
         }
         Ok(expr)
+    }
+
+    fn enter(&mut self, position: usize) -> Result<()> {
+        if self.depth >= MAX_NESTING {
+            return Err(LogforgeError::QuerySyntax {
+                position,
+                reason: format!("expression nests deeper than {MAX_NESTING} levels"),
+                fix: "Simplify the query or split it into several searches.".to_string(),
+            });
+        }
+        self.depth += 1;
+        Ok(())
+    }
+
+    fn leave(&mut self) {
+        self.depth = self.depth.saturating_sub(1);
     }
 
     fn parse_or(&mut self) -> Result<Expr> {
@@ -98,7 +117,9 @@ impl Parser {
                             .to_string(),
                     });
                 }
+                self.enter(pos)?;
                 let inner = self.parse_unary()?;
+                self.leave();
                 return Ok(Expr::Not(Box::new(inner)));
             }
         }
@@ -116,7 +137,9 @@ impl Parser {
 
         match tok.kind {
             TokenKind::LParen => {
+                self.enter(tok.pos)?;
                 if matches!(self.peek().map(|t| &t.kind), Some(TokenKind::RParen)) {
+                    self.leave();
                     return Err(LogforgeError::QuerySyntax {
                         position: tok.pos,
                         reason: "empty parentheses are not allowed".to_string(),
@@ -124,6 +147,7 @@ impl Parser {
                     });
                 }
                 let inner = self.parse_or()?;
+                self.leave();
                 match self.next() {
                     Some(Token {
                         kind: TokenKind::RParen,
@@ -302,6 +326,7 @@ pub fn parse_query(input: &str) -> Result<Expr> {
         tokens,
         idx: 0,
         input_len: input.len(),
+        depth: 0,
     };
     parser.parse_query()
 }

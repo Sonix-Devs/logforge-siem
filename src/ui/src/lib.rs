@@ -1,7 +1,22 @@
 pub mod canvas;
 pub mod charts;
+pub mod gallery;
+mod gallery_scene;
+mod gallery_screens;
+pub mod glass;
+pub mod icons;
+#[cfg(test)]
+mod layout_tests;
+pub mod material;
 pub mod motion;
+pub mod nav_items;
 pub mod nav_rail;
+pub mod presentation;
+pub mod rail_input;
+mod rail_paint;
+pub mod spring;
+pub mod squircle;
+pub mod text;
 pub mod theme;
 pub mod widgets;
 
@@ -11,8 +26,20 @@ pub use charts::{
     render_line_chart, render_ring_chart, render_sorted_horizontal_bar_chart,
     render_stacked_bar_chart, ChartSeries,
 };
+pub use gallery::{
+    collection, manifest, render_all, render_shot, Breakpoint, LookVariant, ScreenId, Shot,
+};
+pub use material::{
+    choose_look, material_for, snap_to_grid, GlassRecipe, Layer, Look, LookPreference, Material,
+    RadiusScale, RenderingBudget, SurfaceRequest, GRID, ROW_HEIGHTS, SPACING_STEPS,
+};
 pub use motion::{ease_in_cubic, ease_out_cubic, Tween};
 pub use nav_rail::{NavItem, NavRailState, NavSection, NAV_ITEMS};
+pub use rail_input::{accessible_name, RailInput, RailKey};
+pub use spring::{
+    project, projected_target, relative_velocity, rubberband, SpringConfig, SpringState,
+};
+pub use squircle::{squircle_path, squircle_signed_distance};
 pub use theme::{
     contrast_ratio, diverging_ramp, sequential_ramp, CategoricalPalette, Rgba, SeverityPalette,
     ThemeTokens,

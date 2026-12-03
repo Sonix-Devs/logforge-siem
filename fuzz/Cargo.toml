@@ -1,0 +1,43 @@
+[package]
+name = "logforge-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+chrono = "0.4"
+chrono-tz = "0.10"
+
+[dependencies.logforge-core]
+path = "../src/core"
+
+[dependencies.logforge-parse]
+path = "../src/parse"
+
+[dependencies.logforge-query]
+path = "../src/query"
+
+[[bin]]
+name = "query_lexer"
+path = "fuzz_targets/query_lexer.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "query_parser"
+path = "fuzz_targets/query_parser.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "event_line_parsers"
+path = "fuzz_targets/event_line_parsers.rs"
+test = false
+doc = false
+bench = false

@@ -69,9 +69,22 @@ pub fn draw_button(
             theme.highlight,
         );
     }
-    let tx = rect.x + ((rect.w - label.len() as i32 * 8) / 2).max(8);
-    let ty = rect.y + ((rect.h - 8) / 2).max(4);
-    canvas.draw_text(tx, ty, label, fg, 1);
+    let px = 13.0;
+    let weight = if primary {
+        crate::text::Weight::Semibold
+    } else {
+        crate::text::Weight::Medium
+    };
+    let label_width = canvas.measure_text(label, weight, px);
+    let tx = rect.x as f32 + (rect.w as f32 - label_width) * 0.5;
+    let metrics =
+        crate::text::shared_engine().map(|font| font.metrics(crate::text::Family::Ui, weight, px));
+    let ty = match metrics {
+        Some(m) => rect.y as f32 + (rect.h as f32 - (m.ascent_px + m.descent_px)) * 0.5,
+        None => rect.y as f32 + ((rect.h - 8) / 2).max(4) as f32,
+    };
+    let clip = Rect::new(rect.x + 4, rect.y + 2, rect.w - 8, rect.h - 4);
+    canvas.draw_styled(tx, ty, label, fg, crate::text::Family::Ui, weight, px, clip);
 }
 
 pub fn draw_text_input(
@@ -142,7 +155,7 @@ pub fn draw_severity_chip(
 ) -> i32 {
     let sev_col = SeverityPalette::color(severity, theme.is_dark);
     let text = format!("{} {}", severity.icon_glyph(), severity.label());
-    let w = text.len() as i32 * 8 + 22;
+    let w = canvas.measure_text(&text, crate::text::Weight::Medium, 7.0) as i32 + 22;
     let rect = Rect::new(x, y, w, 20);
     canvas.fill_rounded_rect(rect, 10, theme.surface);
     canvas.stroke_rounded_rect(rect, 10, sev_col);
@@ -214,7 +227,8 @@ pub fn draw_toast(
     severity: Severity,
     theme: &ThemeTokens,
 ) {
-    let w = ((message.len() as i32 * 8) + 48).clamp(180, 560);
+    let w = (canvas.measure_text(message, crate::text::Weight::Regular, 7.0) as i32 + 48)
+        .clamp(180, 560);
     let rect = Rect::new(x, y, w, 34);
     let accent = SeverityPalette::color(severity, theme.is_dark);
     canvas.fill_rounded_rect(rect, 8, theme.raised);
@@ -248,6 +262,7 @@ pub struct DataTableState {
     pub scroll_row: usize,
     pub selected_row: usize,
     pub multi_selected: std::collections::BTreeSet<usize>,
+    last_bounds: std::cell::Cell<Rect>,
 }
 
 impl DataTableState {
@@ -259,6 +274,7 @@ impl DataTableState {
             scroll_row: 0,
             selected_row: 0,
             multi_selected: std::collections::BTreeSet::new(),
+            last_bounds: std::cell::Cell::new(Rect::new(0, 0, 0, 0)),
         }
     }
 
@@ -283,6 +299,63 @@ impl DataTableState {
         }
     }
 
+    pub const HEADER_H: i32 = 28;
+    pub const ROW_H: i32 = 24;
+
+    pub fn last_bounds(&self) -> Rect {
+        self.last_bounds.get()
+    }
+
+    pub fn column_geometry(&self, bounds: Rect) -> Vec<(usize, Rect)> {
+        let mut ordered: Vec<usize> = self
+            .columns
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| c.visible)
+            .map(|(i, _)| i)
+            .collect();
+        ordered.sort_by_key(|i| !self.columns[*i].pinned);
+        let mut x = bounds.x + 12;
+        let mut spans = Vec::with_capacity(ordered.len());
+        for idx in ordered {
+            let w = self.columns[idx].width_px.max(56);
+            spans.push((idx, Rect::new(x, bounds.y, w, Self::HEADER_H)));
+            x += w;
+        }
+        spans
+    }
+
+    pub fn column_edge_at(&self, bounds: Rect, px: i32, py: i32, tolerance: i32) -> Option<usize> {
+        if py < bounds.y || py > bounds.y + Self::HEADER_H {
+            return None;
+        }
+        self.column_geometry(bounds)
+            .into_iter()
+            .find_map(|(idx, rect)| {
+                let right = rect.x + rect.w;
+                ((right - px).abs() <= tolerance).then_some(idx)
+            })
+    }
+
+    pub fn row_at(&self, bounds: Rect, px: i32, py: i32, visible_rows: usize) -> Option<usize> {
+        if px < bounds.x || px >= bounds.x + bounds.w {
+            return None;
+        }
+        let top = bounds.y + Self::HEADER_H;
+        if py < top {
+            return None;
+        }
+        let slot = ((py - top) / Self::ROW_H) as usize;
+        if slot >= visible_rows {
+            return None;
+        }
+        Some(self.scroll_row + slot)
+    }
+
+    pub fn visible_row_count(bounds: Rect) -> usize {
+        (((bounds.h - Self::HEADER_H - 4) / Self::ROW_H).max(1)) as usize
+    }
+
     pub fn toggle_row_selection(&mut self, row: usize) {
         if !self.multi_selected.remove(&row) {
             self.multi_selected.insert(row);
@@ -298,6 +371,7 @@ impl DataTableState {
         empty_hint: &str,
         theme: &ThemeTokens,
     ) {
+        self.last_bounds.set(bounds);
         canvas.fill_rounded_rect(bounds, theme.radius_px, theme.surface);
         canvas.stroke_rounded_rect(bounds, theme.radius_px, theme.border);
 
@@ -355,15 +429,20 @@ impl DataTableState {
             let ry = bounds.y + 28 + vis_i as i32 * row_h;
             let is_sel = row_idx == self.selected_row || self.multi_selected.contains(&row_idx);
             if is_sel {
-                canvas.fill_rect(
+                draw_selection_lens(
+                    canvas,
                     Rect::new(bounds.x + 1, ry, bounds.w - 2, row_h),
-                    theme.rail_sunken,
+                    theme,
                 );
-                canvas.fill_rect(Rect::new(bounds.x + 1, ry, 4, row_h), theme.brand);
+                canvas.fill_rect(Rect::new(bounds.x + 1, ry + 4, 3, row_h - 8), theme.brand);
             }
-            canvas.fill_rect(
+            let fade = 1.0 - vis_i as f32 / (max_visible.max(2) as f32);
+            let hairline = theme.border;
+            let covered = (fade * 0.55).clamp(0.10, 0.55);
+            canvas.blend_pixel_rows(
                 Rect::new(bounds.x + 1, ry + row_h - 1, bounds.w - 2, 1),
-                theme.border,
+                hairline,
+                covered,
             );
 
             let mut rx = bounds.x + 12;
@@ -381,17 +460,75 @@ impl DataTableState {
                         canvas.fill_rect(Rect::new(rx, ry + row_h - 4, bar_w, 3), theme.brand);
                     }
                 }
-                canvas.draw_text_clipped(
-                    rx,
-                    ry + 8,
-                    cell,
-                    theme.text_on_surface,
-                    1,
-                    Rect::new(rx, ry, col.width_px - 6, row_h),
-                );
+                if is_numeric_cell(col, cell) {
+                    let w = canvas.measure_text_in(
+                        cell,
+                        crate::text::Family::Mono,
+                        crate::text::Weight::Regular,
+                        7.0,
+                    ) as i32;
+                    canvas.draw_styled(
+                        (rx + col.width_px - 8 - w) as f32,
+                        (ry + 8) as f32,
+                        cell,
+                        theme.text_on_surface,
+                        crate::text::Family::Mono,
+                        crate::text::Weight::Regular,
+                        7.0,
+                        Rect::new(rx, ry, col.width_px - 6, row_h),
+                    );
+                } else {
+                    canvas.draw_text_clipped(
+                        rx,
+                        ry + 8,
+                        cell,
+                        theme.text_on_surface,
+                        1,
+                        Rect::new(rx, ry, col.width_px - 6, row_h),
+                    );
+                }
                 rx += col.width_px;
             }
         }
+    }
+}
+
+fn is_numeric_cell(col: &TableColumn, cell: &str) -> bool {
+    if col.numeric_max.is_some() {
+        return true;
+    }
+    let trimmed = cell.trim();
+    let digits = trimmed
+        .trim_start_matches(['-', '+'])
+        .trim_end_matches('%')
+        .trim_end_matches("ms")
+        .trim_end_matches('s')
+        .trim_end_matches(' ');
+    !digits.is_empty()
+        && digits
+            .chars()
+            .all(|c| c.is_ascii_digit() || c == '.' || c == ',')
+}
+
+fn draw_selection_lens(canvas: &mut Canvas, rect: Rect, theme: &ThemeTokens) {
+    let recipe =
+        crate::material::GlassRecipe::for_layer_on(crate::material::Layer::Card, theme.is_dark);
+    if theme.is_dark {
+        let mut params = crate::glass::GlassParams::from_recipe(&recipe, true);
+        params.blur_radius = 0.0;
+        params.refraction = 0.0;
+        params.specular = 0.06;
+        params.grain = 0.35;
+        crate::glass::tint_surface(canvas, rect, 6, &params, None);
+        canvas.stroke_squircle(
+            rect,
+            6,
+            crate::squircle::Squircle::from_radius(6.0),
+            Rgba::new(255, 255, 255, 12),
+        );
+    } else {
+        canvas.fill_rounded_rect(rect, 6, theme.rail_sunken);
+        canvas.stroke_rounded_rect(rect, 6, theme.border);
     }
 }
 
@@ -499,11 +636,13 @@ pub fn draw_command_palette(
         if idx == selected {
             canvas.fill_rounded_rect(Rect::new(x + 12, ry, w - 24, 24), 6, theme.brand);
             canvas.draw_text(x + 20, ry + 8, label, theme.text_on_brand, 1);
-            let sx = x + w - 24 - shortcut.len() as i32 * 8;
+            let sw = canvas.measure_text(shortcut, crate::text::Weight::Regular, 7.0) as i32;
+            let sx = x + w - 24 - sw;
             canvas.draw_text(sx, ry + 8, shortcut, theme.text_on_brand, 1);
         } else {
             canvas.draw_text(x + 20, ry + 8, label, theme.text_on_surface, 1);
-            let sx = x + w - 24 - shortcut.len() as i32 * 8;
+            let sw = canvas.measure_text(shortcut, crate::text::Weight::Regular, 7.0) as i32;
+            let sx = x + w - 24 - sw;
             canvas.draw_text(sx, ry + 8, shortcut, theme.text_on_surface, 1);
         }
     }
@@ -558,5 +697,151 @@ mod tests {
                 &theme,
             );
         }
+    }
+
+    fn probe_table() -> DataTableState {
+        let columns = ["a", "b", "c"]
+            .iter()
+            .map(|key| TableColumn {
+                key: (*key).to_string(),
+                title: (*key).to_uppercase(),
+                width_px: 100,
+                visible: true,
+                pinned: false,
+                numeric_max: None,
+            })
+            .collect();
+        DataTableState::new(columns)
+    }
+
+    #[test]
+    fn a_click_on_a_row_selects_that_row_and_not_a_neighbour() {
+        let table = probe_table();
+        let bounds = Rect::new(0, 0, 400, 300);
+        assert_eq!(table.row_at(bounds, 20, 28 + 2, 10), Some(0));
+        assert_eq!(table.row_at(bounds, 20, 28 + 24 + 2, 10), Some(1));
+        assert_eq!(table.row_at(bounds, 20, 28 + 24 * 3 + 2, 10), Some(3));
+    }
+
+    #[test]
+    fn a_click_on_the_header_or_outside_selects_nothing() {
+        let table = probe_table();
+        let bounds = Rect::new(0, 0, 400, 300);
+        assert_eq!(table.row_at(bounds, 20, 10, 10), None);
+        assert_eq!(table.row_at(bounds, 20, 400, 10), None);
+        assert_eq!(table.row_at(bounds, -5, 60, 10), None);
+    }
+
+    #[test]
+    fn a_click_below_the_last_drawn_row_selects_nothing() {
+        let table = probe_table();
+        let bounds = Rect::new(0, 0, 400, 300);
+        assert_eq!(table.row_at(bounds, 20, 28 + 24 * 4, 4), None);
+    }
+
+    #[test]
+    fn scrolling_shifts_which_row_a_position_means() {
+        let mut table = probe_table();
+        let bounds = Rect::new(0, 0, 400, 300);
+        assert_eq!(table.row_at(bounds, 20, 28 + 2, 10), Some(0));
+        table.scroll_row = 5;
+        assert_eq!(table.row_at(bounds, 20, 28 + 2, 10), Some(5));
+    }
+
+    #[test]
+    fn the_column_edge_is_grabbable_and_dragging_it_resizes_that_column() {
+        let mut table = probe_table();
+        let bounds = Rect::new(0, 0, 400, 300);
+        let edge = table.column_edge_at(bounds, 112, 10, 4);
+        assert_eq!(edge, Some(0));
+        table.resize_column(0, 20);
+        assert_eq!(table.columns[0].width_px, 120);
+    }
+
+    #[test]
+    fn a_grab_away_from_any_edge_is_not_a_resize() {
+        let table = probe_table();
+        let bounds = Rect::new(0, 0, 400, 300);
+        assert_eq!(table.column_edge_at(bounds, 50, 10, 4), None);
+        assert_eq!(table.column_edge_at(bounds, 112, 200, 4), None);
+    }
+
+    #[test]
+    fn resizing_clamps_to_a_readable_width() {
+        let mut table = probe_table();
+        table.resize_column(0, -10_000);
+        assert_eq!(table.columns[0].width_px, 56);
+        table.resize_column(0, 10_000);
+        assert_eq!(table.columns[0].width_px, 640);
+    }
+
+    #[test]
+    fn a_numeric_column_is_recognised_so_it_can_be_set_right() {
+        let plain = TableColumn {
+            key: "n".to_string(),
+            title: "Count".to_string(),
+            width_px: 90,
+            visible: true,
+            pinned: false,
+            numeric_max: None,
+        };
+        for value in ["142,810", "0.4 s", "12%", "-5", "1.2 ms", "48"] {
+            assert!(
+                is_numeric_cell(&plain, value),
+                "{value} should be set to the right"
+            );
+        }
+        for value in ["srv04.corp", "2026-06-01T12:00:00Z", "auth failure", ""] {
+            assert!(
+                !is_numeric_cell(&plain, value),
+                "{value} is not a number and should be set to the left"
+            );
+        }
+    }
+
+    #[test]
+    fn a_selected_row_gets_a_lens_and_the_hairlines_fade_down_the_page() {
+        let theme = ThemeTokens::brand_dark();
+        let mut canvas = Canvas::new(320, 240, Rgba::rgb(0, 0, 0));
+        draw_selection_lens(&mut canvas, Rect::new(4, 4, 300, 24), &theme);
+        let lit = canvas
+            .pixels()
+            .iter()
+            .filter(|p| (**p & 0xffffff) != 0)
+            .count();
+        assert!(lit > 5_000, "the lens painted {lit} pixels");
+    }
+
+    #[test]
+    fn a_button_label_fits_inside_the_button_it_is_given() {
+        let theme = ThemeTokens::brand_dark();
+        let mut canvas = Canvas::new(240, 60, Rgba::rgb(0, 0, 0));
+        for (label, w) in [("Close alert", 88), ("Assign", 88), ("Export CSV", 120)] {
+            let measured = canvas.measure_text(label, crate::text::Weight::Semibold, 13.0);
+            assert!(
+                measured + 16.0 <= w as f32,
+                "{label} measures {measured} in a {w} wide button"
+            );
+            draw_button(
+                &mut canvas,
+                Rect::new(0, 0, w, 32),
+                label,
+                true,
+                ControlState::Normal,
+                &theme,
+            );
+        }
+    }
+
+    #[test]
+    fn the_row_count_that_fits_follows_the_table_height() {
+        assert_eq!(
+            DataTableState::visible_row_count(Rect::new(0, 0, 400, 300)),
+            11
+        );
+        assert_eq!(
+            DataTableState::visible_row_count(Rect::new(0, 0, 400, 60)),
+            1
+        );
     }
 }

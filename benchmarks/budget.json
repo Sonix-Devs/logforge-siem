@@ -1,0 +1,9 @@
+{
+  "gui_first_frame_ms": 104.3,
+  "point_lookup_ms": 0.01,
+  "rss_cli_mb": 6.95,
+  "rss_tui_mb": 8.69,
+  "search_median_ms": 11.38,
+  "search_p99_ms": 12.5,
+  "tui_startup_ms": 1200.96
+}

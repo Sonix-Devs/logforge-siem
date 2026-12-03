@@ -1,13 +1,13 @@
 use super::*;
 
 #[derive(Debug, Clone, PartialEq)]
-pub(crate) struct Token {
+pub struct Token {
     pub(crate) kind: TokenKind,
     pub(crate) pos: usize,
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub(crate) enum TokenKind {
+pub enum TokenKind {
     LParen,
     RParen,
     LBracket,
@@ -22,7 +22,7 @@ pub(crate) enum TokenKind {
     Phrase(String),
 }
 
-pub(crate) fn tokenize(input: &str) -> Result<Vec<Token>> {
+pub fn tokenize(input: &str) -> Result<Vec<Token>> {
     let mut tokens = Vec::new();
     let bytes = input.as_bytes();
     let mut i = 0;

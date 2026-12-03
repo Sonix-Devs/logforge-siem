@@ -5,6 +5,7 @@ on:
     branches: [dev]
   push:
     branches: [dev]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -163,6 +164,68 @@ jobs:
             exit 1
           fi
 
+  readme-images:
+    name: readme images
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install the Rust toolchain
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
+        with:
+          toolchain: stable
+      - name: Cache the build
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          shared-key: readme-images
+      - name: Render the images
+        shell: bash
+        run: ./scripts/ci-run.sh bash scripts/render-images.sh target/readme-images
+      - name: Upload the images
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: readme-images
+          path: target/readme-images
+          if-no-files-found: ignore
+
+  bench:
+    name: bench
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Linux packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libx11-dev libxkbcommon-dev libwayland-dev
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build the command line binary the memory check runs
+        shell: bash
+        run: ./scripts/ci-run.sh cargo build --release --package logforge-cli --bin logforge
+      - name: Measure the budgets on one million events
+        shell: bash
+        env:
+          LOGFORGE_BENCH_1M: "1"
+        run: |
+          ./scripts/ci-run.sh cargo bench --package logforge-cli --bench pipeline_bench 2>&1 | tee bench.log
+      - name: Measure the resident memory of the two terminal front ends
+        shell: bash
+        run: ./scripts/ci-run.sh bash scripts/measure-rss.sh target/release/logforge | tee -a bench.log
+      - name: Fail when a budget is exceeded or a metric regressed
+        shell: bash
+        run: ./scripts/ci-run.sh python3 scripts/check-bench-budget.py bench.log benchmarks/budget.json
+      - name: Upload the measurements
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: benchmark-log
+          path: bench.log
+          if-no-files-found: warn
+
   docs:
     name: docs
     runs-on: ubuntu-latest
@@ -188,6 +251,18 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
         run: ./scripts/ci-run.sh cargo doc --workspace --no-deps
+      - name: Render the gallery, the screenshots and the social preview
+        shell: bash
+        run: |
+          ./scripts/ci-run.sh cargo run --release --package logforge-ui --bin ui-gallery -- --all target/gallery
+          ./scripts/ci-run.sh python3 scripts/render-social-preview.py target/gallery/social-preview.png
+          ./scripts/ci-run.sh bash scripts/check-image-sizes.sh
+      - name: Upload the rendered screenshots
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gallery
+          path: target/gallery
+          if-no-files-found: error
 
   smoke:
     name: smoke

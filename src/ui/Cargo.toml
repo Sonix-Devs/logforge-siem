@@ -11,7 +11,7 @@ name = "ui-gallery"
 path = "src/bin/ui_gallery.rs"
 
 [dependencies]
-font8x8.workspace = true
+ab_glyph.workspace = true
 logforge-core.workspace = true
 png.workspace = true
 serde.workspace = true

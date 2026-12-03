@@ -87,6 +87,7 @@ pub struct ThemeTokens {
     pub brand: Rgba,
     pub highlight: Rgba,
     pub radius_px: i32,
+    pub radii: crate::material::RadiusScale,
 }
 
 impl ThemeTokens {
@@ -109,7 +110,8 @@ impl ThemeTokens {
             text_on_highlight: Self::NEAR_BLACK,
             brand: Rgba::rgb(0x1E, 0x3A, 0x8A),
             highlight: Rgba::rgb(0xE0, 0xA5, 0x26),
-            radius_px: 8,
+            radius_px: 10,
+            radii: crate::material::RadiusScale::DEFAULT,
         }
     }
 
@@ -129,7 +131,8 @@ impl ThemeTokens {
             text_on_highlight: Self::NEAR_BLACK,
             brand: Rgba::rgb(0x35, 0x56, 0xBD),
             highlight: Rgba::rgb(0xE0, 0xA5, 0x26),
-            radius_px: 8,
+            radius_px: 10,
+            radii: crate::material::RadiusScale::DEFAULT,
         }
     }
 
@@ -149,7 +152,8 @@ impl ThemeTokens {
             text_on_highlight: Self::NEAR_BLACK,
             brand: Rgba::rgb(0x2E, 0x54, 0xBA),
             highlight: Rgba::rgb(0xF0, 0xB8, 0x30),
-            radius_px: 4,
+            radius_px: 6,
+            radii: crate::material::RadiusScale::DEFAULT,
         }
     }
 
@@ -199,6 +203,14 @@ impl ThemeTokens {
             base.brand = Rgba::rgb(0x2F, 0x68, 0x89);
         }
         base
+    }
+
+    pub fn preference(self) -> crate::material::LookPreference {
+        if self.radius_px < 10 {
+            crate::material::LookPreference::Solid
+        } else {
+            crate::material::LookPreference::Automatic
+        }
     }
 
     pub fn from_choice(choice: ThemeChoice) -> Self {
@@ -419,5 +431,102 @@ mod tests {
         let div = diverging_ramp(&ThemeTokens::brand_dark());
         assert_eq!(div[3], ThemeTokens::brand_dark().surface);
         assert_ne!(div[0], div[6]);
+    }
+
+    fn composite(tint: Rgba, alpha: u8, behind: Rgba) -> Rgba {
+        let a = f64::from(alpha) / 255.0;
+        let mix = |front: u8, back: u8| -> u8 {
+            (f64::from(front) * a + f64::from(back) * (1.0 - a)).round() as u8
+        };
+        Rgba::rgb(
+            mix(tint.r, behind.r),
+            mix(tint.g, behind.g),
+            mix(tint.b, behind.b),
+        )
+    }
+
+    #[test]
+    fn every_palette_has_a_glass_tint_that_keeps_text_readable() {
+        let mut themes = vec![ThemeTokens::brand_light(), ThemeTokens::brand_dark()];
+        for name in [
+            "forest_amber",
+            "crimson_amber",
+            "graphite_cyan",
+            "plum_brass",
+            "teal_coral",
+        ] {
+            themes.push(ThemeTokens::named_palette(name, false));
+            themes.push(ThemeTokens::named_palette(name, true));
+        }
+        for theme in &themes {
+            for layer in [
+                crate::material::Layer::Panel,
+                crate::material::Layer::Card,
+                crate::material::Layer::Floating,
+            ] {
+                let recipe = crate::material::GlassRecipe::for_layer_on(layer, theme.is_dark);
+                let over_base = composite(recipe.tint, recipe.tint_alpha, theme.base);
+                assert!(
+                    contrast_ratio(theme.text_on_base, over_base) >= 4.5,
+                    "{} {:?}: glass tint keeps {:.2}",
+                    theme.name,
+                    layer,
+                    contrast_ratio(theme.text_on_base, over_base)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn text_over_a_glass_surface_keeps_4_5_to_1() {
+        for theme in [
+            ThemeTokens::brand_light(),
+            ThemeTokens::brand_dark(),
+            ThemeTokens::high_contrast(),
+        ] {
+            for layer in [
+                crate::material::Layer::Panel,
+                crate::material::Layer::Card,
+                crate::material::Layer::Floating,
+            ] {
+                let recipe = crate::material::GlassRecipe::for_layer_on(layer, theme.is_dark);
+                let over_base = composite(recipe.tint, recipe.tint_alpha, theme.base);
+                let over_surface = composite(recipe.tint, recipe.tint_alpha, theme.surface);
+                assert!(
+                    contrast_ratio(theme.text_on_base, over_base) >= 4.5,
+                    "{} {:?}: text over glass at 4.5:1 ({:.2})",
+                    theme.name,
+                    layer,
+                    contrast_ratio(theme.text_on_base, over_base)
+                );
+                assert!(
+                    contrast_ratio(theme.text_on_surface, over_surface) >= 4.5,
+                    "{} {:?}: surface text over glass ({:.2})",
+                    theme.name,
+                    layer,
+                    contrast_ratio(theme.text_on_surface, over_surface)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn radii_are_ordered_and_on_the_agreed_scale() {
+        let radii = ThemeTokens::brand_dark().radii.values();
+        assert_eq!(radii, [6, 10, 14, 20, 28]);
+        assert!(radii.windows(2).all(|pair| pair[0] < pair[1]));
+        assert!(radii.iter().all(|value| value % 2 == 0));
+    }
+
+    #[test]
+    fn high_contrast_asks_for_solid_and_brand_dark_for_automatic() {
+        assert_eq!(
+            ThemeTokens::high_contrast().preference(),
+            crate::material::LookPreference::Solid
+        );
+        assert_eq!(
+            ThemeTokens::brand_dark().preference(),
+            crate::material::LookPreference::Automatic
+        );
     }
 }

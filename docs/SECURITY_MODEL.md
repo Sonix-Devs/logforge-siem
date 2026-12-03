@@ -27,6 +27,8 @@ LogForge-SIEM processes untrusted, attacker-controlled log lines locally on an a
 
 - `logforge-query` lexes and parses queries into a typed `Expr` AST, validates field identifiers against an explicit schema allowlist (or bound `json_extract(e.fields_json, ?)` paths), and emits only `?` placeholders paired with `SqlParam::Text` or `SqlParam::Int` values. FTS5 terms are double-quote escaped before binding to `events_fts MATCH ?`.
 - No `unsafe` blocks are used across the workspace. Every log parser handles arbitrary, truncated, and non-ASCII UTF-8 input without panicking and enforces `raw_line_limit_bytes` truncation on valid UTF-8 boundaries.
+- `Redactor::with_patterns` is the only place an operator's regularity comes in from outside, and it is bounded: at most 64 patterns, at most 4 KiB of pattern text each, and the engine's own 4 MiB compiled size limit. A pattern that exceeds a bound is refused by name instead of compiled.
+- Fuzz targets `query_lexer`, `query_parser`, and `event_line_parsers` live in `fuzz/` and run under `cargo fuzz`. Because stable CI cannot run libFuzzer, the same inputs are also a deterministic workspace test: each seed with a glyph inserted at every position, nesting to 1024 levels, 64 KiB tokens, unterminated quotes and escapes, every ASCII control character, and the bidi override characters. A parse returns a draft or an error; it does not panic.
 
 ## 5. Tamper-evident SHA-256 `audit_log` chain
 

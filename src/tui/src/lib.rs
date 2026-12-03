@@ -14,13 +14,14 @@ use logforge_core::*;
 use logforge_report::ExportFormat;
 use logforge_service::LogforgeService;
 use logforge_ui::{ThemeTokens, NAV_ITEMS};
+use std::cell::RefCell;
 use std::io::{stdout, Write};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 mod runner;
 mod screens;
 
-pub use runner::run_tui;
+pub use runner::{render_frames_headless, run_tui};
 
 pub const TUI_CAPABILITIES: &[&str] = &[
     "overview",
@@ -92,9 +93,28 @@ pub struct TuiApp {
     pub color_mode: TerminalColorMode,
     pub status_line: String,
     pub should_quit: bool,
+    overview_cache: RefCell<Option<(Instant, logforge_service::ServiceOverview)>>,
 }
 
+const OVERVIEW_TTL: Duration = Duration::from_secs(1);
+
 impl TuiApp {
+    pub fn cached_overview(&self) -> Option<logforge_service::ServiceOverview> {
+        let mut slot = self.overview_cache.borrow_mut();
+        if let Some((at, snapshot)) = slot.as_ref() {
+            if at.elapsed() < OVERVIEW_TTL {
+                return Some(snapshot.clone());
+            }
+        }
+        match self.service.overview() {
+            Ok(snapshot) => {
+                *slot = Some((Instant::now(), snapshot.clone()));
+                Some(snapshot)
+            }
+            Err(_) => None,
+        }
+    }
+
     pub fn new(service: LogforgeService, force_mono: bool) -> Result<Self> {
         let cfg = service.get_config()?;
         let selected_nav = NAV_ITEMS
@@ -114,6 +134,7 @@ impl TuiApp {
             status_line: "Ctrl+K Palette | [ Toggle Rail | / Search | a Ack Alert | q Quit"
                 .to_string(),
             should_quit: false,
+            overview_cache: RefCell::new(None),
         })
     }
 

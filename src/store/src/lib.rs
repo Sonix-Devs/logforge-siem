@@ -22,6 +22,7 @@ mod events;
 mod helpers;
 mod retention;
 mod rules;
+mod search_summary;
 mod settings;
 mod sources;
 
@@ -30,8 +31,12 @@ pub use helpers::golden_angle_oklch_pair;
 use helpers::*;
 
 const MIGRATION_0001: &str = include_str!("../migrations/0001_initial.sql");
+const MIGRATION_0002: &str = include_str!("../migrations/0002_summary_index.sql");
 
-const MIGRATIONS: &[(u32, &str, &str)] = &[(1, "0001_initial", MIGRATION_0001)];
+const MIGRATIONS: &[(u32, &str, &str)] = &[
+    (1, "0001_initial", MIGRATION_0001),
+    (2, "0002_summary_index", MIGRATION_0002),
+];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InsertEventOutcome {
@@ -60,6 +65,7 @@ pub struct SearchRequest {
     pub limit: usize,
     pub offset: usize,
     pub now: DateTime<Utc>,
+    pub summary: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

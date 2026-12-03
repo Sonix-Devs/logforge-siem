@@ -3,6 +3,7 @@ set -euo pipefail
 
 ./scripts/check-no-comments.sh
 ./scripts/check-diagrams.sh
+bash scripts/check-image-sizes.sh
 python3 scripts/check-docs.py
 python3 scripts/cli-surface.py --check
 python3 scripts/render-labels.py --check

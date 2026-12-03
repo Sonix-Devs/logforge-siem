@@ -32,6 +32,8 @@ pub enum Commands {
     Tui {
         #[arg(long)]
         monochrome: bool,
+        #[arg(long, help = "render this many frames without a terminal, then exit")]
+        frames: Option<u32>,
     },
     Source {
         #[command(subcommand)]

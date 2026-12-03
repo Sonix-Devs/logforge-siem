@@ -56,6 +56,7 @@ mod parser;
 
 pub use compiler::compile_query;
 pub use eval::{event_field_str, ip_matches_cidr, matches_event, suggest_completions};
+pub use lexer::{tokenize, Token, TokenKind};
 pub use parser::{parse_query, parse_time_expr};
 
 #[cfg(test)]
