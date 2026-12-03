@@ -20,6 +20,12 @@ shadow, where before it painted three solid rectangles. That is the trade the
 look is buying, and the stored baseline carries the cost so the gate stays
 honest about everything else.
 
+The gallery first frame is the noisiest number here: the same code measured
+sixty three, eighty eight, one hundred and four and one hundred and seventeen
+milliseconds on four consecutive runs, because it draws a whole window through
+the glass path on a shared runner. It gets a wider floor than the others so
+that gate reports a change in kind, not a change in luck.
+
 The twenty percent regression rule ignores a flat one millisecond, because
 several of these metrics are small enough that a single tick of the clock on a
 shared runner reads as a large percentage. The gate is there to catch a doubled

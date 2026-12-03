@@ -429,7 +429,11 @@ impl DataTableState {
             let ry = bounds.y + 28 + vis_i as i32 * row_h;
             let is_sel = row_idx == self.selected_row || self.multi_selected.contains(&row_idx);
             if is_sel {
-                draw_selection_lens(canvas, Rect::new(bounds.x + 1, ry, bounds.w - 2, row_h), theme);
+                draw_selection_lens(
+                    canvas,
+                    Rect::new(bounds.x + 1, ry, bounds.w - 2, row_h),
+                    theme,
+                );
                 canvas.fill_rect(Rect::new(bounds.x + 1, ry + 4, 3, row_h - 8), theme.brand);
             }
             let fade = 1.0 - vis_i as f32 / (max_visible.max(2) as f32);
@@ -512,7 +516,11 @@ fn draw_selection_lens(canvas: &mut Canvas, rect: Rect, theme: &ThemeTokens) {
         theme.is_dark,
     );
     if theme.is_dark {
-        let params = crate::glass::GlassParams::from_recipe(&recipe, true);
+        let mut params = crate::glass::GlassParams::from_recipe(&recipe, true);
+        params.blur_radius = 0.0;
+        params.refraction = 0.0;
+        params.specular = 0.06;
+        params.grain = 0.35;
         crate::glass::tint_surface(canvas, rect, 6, &params, None);
         canvas.stroke_squircle(
             rect,

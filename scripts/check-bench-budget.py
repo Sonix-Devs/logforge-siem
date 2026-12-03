@@ -20,6 +20,7 @@ BUDGETS = {
 REGRESSION_FRACTION = 0.20
 
 NOISE_FLOOR_MS = 1.0
+NOISY_KEYS = {"gui_first_frame_ms": 25.0}
 
 PATTERNS = {
     "search_median_ms": re.compile(r"MEASURED_SEARCH_MEDIAN_MS:\s*([0-9.]+)"),
@@ -68,7 +69,7 @@ def main() -> int:
         budget = BUDGETS.get(key)
         worst = baseline.get(key)
         over_budget = budget is not None and value > budget
-        floor = NOISE_FLOOR_MS if key.endswith("_ms") else 0.0
+        floor = NOISY_KEYS.get(key, NOISE_FLOOR_MS if key.endswith("_ms") else 0.0)
         regressed = (
             worst is not None
             and value > worst * (1.0 + REGRESSION_FRACTION) + floor
