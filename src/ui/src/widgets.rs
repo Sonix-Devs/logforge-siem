@@ -511,10 +511,8 @@ fn is_numeric_cell(col: &TableColumn, cell: &str) -> bool {
 }
 
 fn draw_selection_lens(canvas: &mut Canvas, rect: Rect, theme: &ThemeTokens) {
-    let recipe = crate::material::GlassRecipe::for_layer_on(
-        crate::material::Layer::Card,
-        theme.is_dark,
-    );
+    let recipe =
+        crate::material::GlassRecipe::for_layer_on(crate::material::Layer::Card, theme.is_dark);
     if theme.is_dark {
         let mut params = crate::glass::GlassParams::from_recipe(&recipe, true);
         params.blur_radius = 0.0;

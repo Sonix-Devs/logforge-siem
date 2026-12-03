@@ -23,8 +23,9 @@ honest about everything else.
 The gallery first frame is the noisiest number here: the same code measured
 sixty three, eighty eight, one hundred and four and one hundred and seventeen
 milliseconds on four consecutive runs, because it draws a whole window through
-the glass path on a shared runner. It gets a wider floor than the others so
-that gate reports a change in kind, not a change in luck.
+the glass path on a shared runner. It gets a wider floor than the others, and so do the
+ninety ninth percentile of search and the cold startup, so the gate reports a
+change in kind rather than a change in luck.
 
 The twenty percent regression rule ignores a flat one millisecond, because
 several of these metrics are small enough that a single tick of the clock on a

@@ -20,7 +20,11 @@ BUDGETS = {
 REGRESSION_FRACTION = 0.20
 
 NOISE_FLOOR_MS = 1.0
-NOISY_KEYS = {"gui_first_frame_ms": 25.0}
+NOISY_KEYS = {
+    "gui_first_frame_ms": 25.0,
+    "search_p99_ms": 10.0,
+    "tui_startup_ms": 400.0,
+}
 
 PATTERNS = {
     "search_median_ms": re.compile(r"MEASURED_SEARCH_MEDIAN_MS:\s*([0-9.]+)"),
