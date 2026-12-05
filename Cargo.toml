@@ -48,7 +48,7 @@ clap = { version = "4.6", features = ["derive", "env"] }
 clap_complete = "4.6"
 clap_mangen = "0.3"
 regex = "1.13"
-sha2 = "0.10"
+sha2 = "0.11"
 hex = "0.4"
 crossterm = "0.29"
 winit = { version = "0.30", default-features = false, features = ["rwh_06", "x11", "wayland", "wayland-dlopen"] }
