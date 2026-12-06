@@ -1140,15 +1140,27 @@ fn a_column_moves_left_and_right_and_undo_puts_it_back() {
 
     assert!(gui.undo_last(), "the move was not on the undo stack");
     assert_eq!(
-        gui.table.columns.iter().map(|c| c.title.clone()).collect::<Vec<_>>(),
+        gui.table
+            .columns
+            .iter()
+            .map(|c| c.title.clone())
+            .collect::<Vec<_>>(),
         titles,
         "undo did not restore the column order"
     );
 
     assert!(gui.move_column(0, 1));
-    assert_eq!(gui.table.columns[1].title, titles[0], "moving right did not land");
+    assert_eq!(
+        gui.table.columns[1].title, titles[0],
+        "moving right did not land"
+    );
 
-    let before = gui.table.columns.iter().map(|c| c.title.clone()).collect::<Vec<_>>();
+    let before = gui
+        .table
+        .columns
+        .iter()
+        .map(|c| c.title.clone())
+        .collect::<Vec<_>>();
     assert!(
         !gui.move_column(0, -1),
         "the first column moved past the left edge"
@@ -1159,7 +1171,11 @@ fn a_column_moves_left_and_right_and_undo_puts_it_back() {
         "the last column moved past the right edge"
     );
     assert_eq!(
-        gui.table.columns.iter().map(|c| c.title.clone()).collect::<Vec<_>>(),
+        gui.table
+            .columns
+            .iter()
+            .map(|c| c.title.clone())
+            .collect::<Vec<_>>(),
         before,
         "a refused move still reordered the columns"
     );
