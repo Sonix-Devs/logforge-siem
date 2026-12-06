@@ -1109,7 +1109,7 @@ mod view_capture_tests {
             "{json}"
         );
         assert_eq!(DataTableState::json_string("a\\b"), "\"a\\\\b\"");
-        assert_eq!(DataTableState::json_string("\\u{1}"), "\"\\u0001\"");
+        assert_eq!(DataTableState::json_string("\u{1}"), "\"\\u0001\"");
         assert_eq!(DataTableState::csv_field("plain"), "plain");
         assert_eq!(DataTableState::csv_field("a,b"), "\"a,b\"");
     }
