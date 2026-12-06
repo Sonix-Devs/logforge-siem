@@ -18,4 +18,5 @@ the product, then pick the page for your question.
 | [SECURITY_MODEL.md](SECURITY_MODEL.md) | The controls the product relies on and what each one protects. |
 | [THREAT_MODEL.md](THREAT_MODEL.md) | The trust boundaries and the inputs treated as hostile. |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Symptoms, their cause, and the command that fixes them. |
+| [QUALITY.md](QUALITY.md) | What is proven and by which test, and what is not proven yet. |
 | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) | User-visible limitations that are not fixed yet. |
