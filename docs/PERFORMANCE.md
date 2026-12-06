@@ -26,13 +26,18 @@ Last accepted run (`ubuntu-latest`, recorded in `benchmarks/budget.json`):
 
 | Metric | Measured | Budget | Baseline |
 |---|---|---|---|
-| `gui_first_frame_ms` | 108.59 | 200 | 108.59 |
-| `search_median_ms` | 13.05 | 50 | 13.05 |
-| `search_p99_ms` | 13.73 | 150 | 13.73 |
+| `gui_first_frame_ms` | 101.61 | 200 | 101.61 |
+| `search_median_ms` | 11.90 | 50 | 11.90 |
+| `search_p99_ms` | 13.24 | 150 | 13.24 |
 | `point_lookup_ms` | 0.01 | 1 | 0.01 |
-| `tui_startup_ms` | 1161.06 | 2500 | 1161.06 |
-| `rss_cli_mb` | 7.07 | 25 | 7.07 |
-| `rss_tui_mb` | 7.04 | 40 | 7.04 |
+| `tui_startup_ms` | 1090.55 | 2500 | 1090.55 |
+| `rss_cli_mb` | 5.95 | 25 | 5.95 |
+| `rss_tui_mb` | 5.89 | 40 | 5.89 |
+
+These numbers come from the `bench` job on the run of `d2c39b4`, read from the
+job's annotations. The run passed the gate against the previous baseline
+before the baseline was moved to match, so the numbers above are a step in the
+same range, not a hole opened by recording them.
 
 The same script was checked against a deliberately bad run: 160 ms for the
 first GUI frame and 60 ms for the median search both fail, so the gate is not
