@@ -1071,3 +1071,54 @@ fn a_row_copies_with_tabs_and_the_visible_view_exports_as_csv_and_json() {
     let _ = std::fs::remove_file(csv_path);
     let _ = std::fs::remove_file(json_path);
 }
+
+#[cfg(feature = "gui")]
+#[test]
+fn the_column_chooser_hides_a_column_from_the_table_and_from_an_export() {
+    let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
+    svc.load_demo_data("test").unwrap();
+    let mut gui = logforge_gui::GuiApp::new(svc, 1280).unwrap();
+    let mut canvas = logforge_ui::Canvas::new(1280, 800, gui.theme.base);
+
+    gui.select_screen("alerts");
+    gui.begin_frame_regions();
+    gui.render_frame(&mut canvas, 16.0);
+
+    let entries = gui.column_chooser_entries();
+    assert!(entries.len() >= 2, "the chooser listed no columns");
+    assert!(entries.iter().all(|(_, _, shown)| *shown));
+
+    let (idx, title, _) = entries[1].clone();
+    gui.toggle_column(idx);
+    assert!(
+        !gui.column_chooser_entries()[1].2,
+        "{title} did not hide"
+    );
+    assert!(gui.status_banner.contains("hidden"), "{}", gui.status_banner);
+
+    gui.begin_frame_regions();
+    gui.render_frame(&mut canvas, 16.0);
+    let path = gui
+        .export_view(logforge_gui::TableExport::Csv)
+        .expect("csv export failed");
+    let csv = std::fs::read_to_string(&path).unwrap();
+    assert!(
+        !csv.lines().next().unwrap().contains(&title),
+        "a hidden column reached the export header: {:?}",
+        csv.lines().next()
+    );
+    let _ = std::fs::remove_file(path);
+
+    let all: Vec<usize> = gui.column_chooser_entries().iter().map(|e| e.0).collect();
+    for i in all {
+        if gui.column_chooser_entries()[i].2 {
+            gui.toggle_column(i);
+        }
+    }
+    let still = gui.column_chooser_entries().iter().filter(|e| e.2).count();
+    assert_eq!(
+        still, 1,
+        "every column was hidden, leaving nothing to draw"
+    );
+}

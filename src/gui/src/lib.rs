@@ -75,6 +75,7 @@ pub enum SettingsAction {
     IconReset,
     Section(String),
     PreviewBanner,
+    ToggleColumn(usize),
 }
 
 pub struct GuiApp {
@@ -93,6 +94,7 @@ pub struct GuiApp {
     pub settings_section: usize,
     pub settings_search: String,
     pub edit_target: Option<EditTarget>,
+    pub column_chooser_open: bool,
     pub external_url_dialog: Option<(String, String)>,
     pub undo_stack: Vec<(String, String)>,
     pub status_banner: String,
@@ -129,6 +131,7 @@ impl GuiApp {
             settings_section: 0,
             settings_search: String::new(),
             edit_target: None,
+            column_chooser_open: false,
             external_url_dialog: None,
             undo_stack: Vec::new(),
             status_banner: "Ready (offline SQLite WAL mode)".to_string(),
@@ -139,6 +142,26 @@ impl GuiApp {
             settings_actions: std::cell::RefCell::new(Vec::new()),
             brand_logo,
         })
+    }
+
+    pub fn column_chooser_entries(&self) -> Vec<(usize, String, bool)> {
+        self.table
+            .columns
+            .iter()
+            .enumerate()
+            .map(|(i, c)| (i, c.title.clone(), c.visible))
+            .collect()
+    }
+
+    pub fn toggle_column(&mut self, col_idx: usize) {
+        self.table.toggle_column_visible(col_idx);
+        let visible = self.table.columns.iter().filter(|c| c.visible).count();
+        let hidden = self.table.columns.len() - visible;
+        self.status_banner = if hidden == 0 {
+            "Every column is shown".to_string()
+        } else {
+            format!("{visible} columns shown, {hidden} hidden")
+        };
     }
 
     pub fn command_matches(&self) -> Vec<&'static str> {
@@ -473,6 +496,10 @@ impl GuiApp {
                 self.config.icons.set(&category, &next);
             }
             SettingsAction::IconReset => self.config.icons.overrides.clear(),
+            SettingsAction::ToggleColumn(idx) => {
+                self.toggle_column(idx);
+                return;
+            }
             SettingsAction::Section(name) => {
                 if let Some(idx) = SETTINGS_SECTIONS.iter().position(|s| *s == name) {
                     self.settings_section = idx;
@@ -683,6 +710,28 @@ impl GuiApp {
                 self.command_selected,
                 &self.theme,
             );
+        }
+
+        if self.column_chooser_open {
+            let entries = self.column_chooser_entries();
+            let h = entries.len() as i32 * 26 + 52;
+            let panel = Rect::new(win_w - 300, 60, 268, h);
+            canvas.fill_rounded_rect(panel, 8, self.theme.raised);
+            canvas.stroke_rounded_rect(panel, 8, self.theme.border);
+            canvas.draw_text(
+                panel.x + 14,
+                panel.y + 14,
+                "Columns",
+                self.theme.text_on_surface,
+                1,
+            );
+            for (n, (idx, title, visible)) in entries.iter().enumerate() {
+                let row = Rect::new(panel.x + 10, panel.y + 36 + n as i32 * 26, 248, 24);
+                draw_checkbox(canvas, row.x, row.y, title, *visible, false, &self.theme);
+                self.settings_actions
+                    .borrow_mut()
+                    .push((SettingsAction::ToggleColumn(*idx), row));
+            }
         }
 
         if let Some(([title, summary], severity, _frames)) = &self.toast {

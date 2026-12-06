@@ -307,6 +307,23 @@ impl DataTableState {
         }
     }
 
+    pub fn set_column_visible(&mut self, col_idx: usize, visible: bool) {
+        if let Some(col) = self.columns.get_mut(col_idx) {
+            let kept = self.columns.iter().filter(|c| c.visible).count();
+            if !visible && kept <= 1 && col.visible {
+                return;
+            }
+            col.visible = visible;
+            self.sort_column = self.sort_column.min(self.columns.len().saturating_sub(1));
+        }
+    }
+
+    pub fn toggle_column_visible(&mut self, col_idx: usize) {
+        if let Some(visible) = self.columns.get(col_idx).map(|c| c.visible) {
+            self.set_column_visible(col_idx, !visible);
+        }
+    }
+
     pub fn swap_columns(&mut self, a: usize, b: usize) {
         if a < self.columns.len() && b < self.columns.len() {
             self.columns.swap(a, b);
@@ -1133,5 +1150,69 @@ mod view_capture_tests {
         t.remember_rows(&many[..3], &[None; 3]);
         assert!(!t.rows_truncated.get(), "the truncation flag never cleared");
         assert_eq!(t.rows.borrow().len(), 3);
+    }
+}
+
+#[cfg(test)]
+mod column_chooser_tests {
+    use super::*;
+
+    fn three() -> DataTableState {
+        DataTableState::new(
+            (0..3)
+                .map(|i| TableColumn {
+                    key: format!("c{i}"),
+                    title: format!("Column {i}"),
+                    width_px: 100,
+                    visible: true,
+                    pinned: false,
+                    numeric_max: None,
+                })
+                .collect(),
+        )
+    }
+
+    #[test]
+    fn a_column_can_be_hidden_and_shown_again() {
+        let mut t = three();
+        assert_eq!(t.visible_columns().len(), 3);
+        t.toggle_column_visible(1);
+        assert_eq!(t.visible_columns(), vec![0, 2]);
+        t.toggle_column_visible(1);
+        assert_eq!(t.visible_columns().len(), 3);
+    }
+
+    #[test]
+    fn the_last_visible_column_cannot_be_hidden() {
+        let mut t = three();
+        t.set_column_visible(0, false);
+        t.set_column_visible(1, false);
+        assert_eq!(t.visible_columns(), vec![2]);
+        t.set_column_visible(2, false);
+        assert_eq!(
+            t.visible_columns(),
+            vec![2],
+            "hiding the last column left nothing to draw"
+        );
+        t.set_column_visible(0, true);
+        t.set_column_visible(2, false);
+        assert_eq!(t.visible_columns(), vec![0]);
+    }
+
+    #[test]
+    fn hiding_a_column_keeps_a_sort_on_another_column() {
+        let mut t = three();
+        t.toggle_sort(2);
+        assert_eq!(t.sort_column, 2);
+        t.set_column_visible(0, false);
+        assert_eq!(t.sort_column, 2, "hiding a column moved the sort");
+    }
+
+    #[test]
+    fn an_index_past_the_end_is_ignored() {
+        let mut t = three();
+        t.toggle_column_visible(9);
+        t.set_column_visible(9, false);
+        assert_eq!(t.visible_columns().len(), 3);
     }
 }
