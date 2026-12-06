@@ -19,7 +19,7 @@
 
 ## Desktop GUI input controls
 
-- **Creation forms and advanced column layout:** Creating new log sources, authoring custom JSON correlation rules, and editing multi-field retention policies are performed through the CLI (`logforge source add`, `logforge rule add`, `logforge retention set`) or configuration imports (`logforge config import`). Inside `logforge gui`, navigation, search filtering, alert acknowledgement, demo loading, and undo actions operate via keyboard shortcuts (`Ctrl+K`, `[`, `/`, `a`, `d`, `z`) and left-click selection.
+- **Creation forms and advanced column layout:** Creating new log sources, authoring custom JSON correlation rules, and editing multi-field retention policies are performed through the CLI (`logforge source add`, `logforge rule add`, `logforge retention set`) or configuration imports (`logforge config import`). Inside `logforge gui`, navigation, search filtering, alert acknowledgement, demo loading and undo work from the keyboard (`Ctrl+K`, `[`, `/`, `a`, `d`, `Ctrl+Z`), from the mouse, or from both; the shortcut list is in `docs/USAGE.md`.
 
 ## Single-node local storage
 

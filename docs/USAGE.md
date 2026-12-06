@@ -51,7 +51,18 @@ logforge case export 1 --report-format html --out case-1.html
 
 ## 5. Navigation shortcuts (GUI and TUI)
 
-- `Ctrl+K`: Open global command palette
+- `Ctrl+K`: Open the global command palette, which filters on the screen name and its id
 - `[`: Collapse or expand the left navigation rail
-- `/`: Focus search query bar (TUI)
+- `/`: Focus the search query bar and type into it; `Enter` runs the query, `Esc` leaves
+- `Esc`: Leave whichever field has focus
+- `Ctrl+Z`: Undo the last navigation, query or column sort
+- `Ctrl+C`: Copy the focused field, or the selected table rows when no field has focus
+- `Ctrl+E`: Export the visible view to a CSV in the temporary directory
+- `Ctrl+Shift+E`: Export the visible view to JSON
+- `Ctrl+Shift+C`: Open and close the column chooser
 - `Alt+1` .. `Alt+0`, `Alt+N`, `Alt+A`, `Ctrl+,`, `F1`: Jump directly to screens
+
+Clicking a column header sorts by that column and a second click flips the
+direction; the press that lands on the trailing edge resizes instead. The
+Settings filter and the About guide search are ordinary fields: click one and
+type.

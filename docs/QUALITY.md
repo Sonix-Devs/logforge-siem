@@ -58,6 +58,8 @@ the same file:
 | Typing, backspace and Enter inside the search box | `typing_into_the_search_box_edits_the_query_and_enter_commits_it` |
 | Clicking any of the three text fields focuses only that field | `the_settings_filter_and_guide_search_take_typing_once_clicked` |
 | A header click sorts, a second flips, undo restores, and the resize edge does not sort | `clicking_a_column_header_sorts_it_and_undo_puts_the_order_back` |
+| A row copies with tabs and the view exports as CSV and JSON | `a_row_copies_with_tabs_and_the_visible_view_exports_as_csv_and_json` |
+| The column chooser hides a column from the table and from an export | `the_column_chooser_hides_a_column_from_the_table_and_from_an_export` |
 | Shift-click extending the selection without moving the anchor | `shift_click_toggles_a_row_without_disturbing_the_single_selection` |
 | Icon colours default to monochrome and persist per category | `icon_colours_default_to_monochrome_and_persist_per_category` |
 | A config written before icon colours existed still loads | `a_config_written_before_icon_colours_existed_still_loads` |
@@ -68,6 +70,11 @@ the same file:
 | Notification text cannot carry a control character | `the_notification_text_cannot_carry_a_shell_break_out` |
 | The Windows banner passes text through the environment | `the_windows_banner_passes_its_text_through_the_environment` |
 | The colour value itself, including refusal of a non-ASCII six-byte string | `a_colour_that_is_not_six_ascii_hex_digits_is_refused_not_panicked` |
+
+The table's view capture, both export formats and the column chooser are
+unit-tested in `src/ui/src/widgets.rs`: six tests cover the CSV quoting, the
+JSON escaping, the tab-joined row copy, the 5000-row cap and the refusal to
+hide the last visible column.
 
 The hostile-input tests are deterministic, not fuzz-only, so they run on
 stable CI: `src/query/tests/hostile_input.rs` (6 tests) and
