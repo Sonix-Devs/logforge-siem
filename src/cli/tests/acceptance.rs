@@ -1041,7 +1041,10 @@ fn a_row_copies_with_tabs_and_the_visible_view_exports_as_csv_and_json() {
         visible,
         "the header did not carry every visible column"
     );
-    let rows: Vec<_> = reader.records().collect::<std::result::Result<_, _>>().unwrap();
+    let rows: Vec<_> = reader
+        .records()
+        .collect::<std::result::Result<_, _>>()
+        .unwrap();
     assert_eq!(
         rows.len(),
         gui.table.rows.borrow().len(),
@@ -1091,11 +1094,12 @@ fn the_column_chooser_hides_a_column_from_the_table_and_from_an_export() {
 
     let (idx, title, _) = entries[1].clone();
     gui.toggle_column(idx);
+    assert!(!gui.column_chooser_entries()[1].2, "{title} did not hide");
     assert!(
-        !gui.column_chooser_entries()[1].2,
-        "{title} did not hide"
+        gui.status_banner.contains("hidden"),
+        "{}",
+        gui.status_banner
     );
-    assert!(gui.status_banner.contains("hidden"), "{}", gui.status_banner);
 
     gui.begin_frame_regions();
     gui.render_frame(&mut canvas, 16.0);
@@ -1117,8 +1121,5 @@ fn the_column_chooser_hides_a_column_from_the_table_and_from_an_export() {
         }
     }
     let still = gui.column_chooser_entries().iter().filter(|e| e.2).count();
-    assert_eq!(
-        still, 1,
-        "every column was hidden, leaving nothing to draw"
-    );
+    assert_eq!(still, 1, "every column was hidden, leaving nothing to draw");
 }

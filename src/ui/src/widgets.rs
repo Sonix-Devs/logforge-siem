@@ -308,14 +308,17 @@ impl DataTableState {
     }
 
     pub fn set_column_visible(&mut self, col_idx: usize, visible: bool) {
-        if let Some(col) = self.columns.get_mut(col_idx) {
-            let kept = self.columns.iter().filter(|c| c.visible).count();
-            if !visible && kept <= 1 && col.visible {
-                return;
-            }
-            col.visible = visible;
-            self.sort_column = self.sort_column.min(self.columns.len().saturating_sub(1));
+        let Some(currently) = self.columns.get(col_idx).map(|c| c.visible) else {
+            return;
+        };
+        let showing = self.columns.iter().filter(|c| c.visible).count();
+        if !visible && currently && showing <= 1 {
+            return;
         }
+        if let Some(col) = self.columns.get_mut(col_idx) {
+            col.visible = visible;
+        }
+        self.sort_column = self.sort_column.min(self.columns.len().saturating_sub(1));
     }
 
     pub fn toggle_column_visible(&mut self, col_idx: usize) {
@@ -372,10 +375,7 @@ impl DataTableState {
         } else {
             self.multi_selected.iter().copied().collect()
         };
-        let lines: Vec<String> = indices
-            .iter()
-            .filter_map(|r| self.copy_row(*r))
-            .collect();
+        let lines: Vec<String> = indices.iter().filter_map(|r| self.copy_row(*r)).collect();
         if lines.is_empty() {
             None
         } else {
@@ -430,10 +430,8 @@ impl DataTableState {
     }
 
     pub fn csv_field(text: &str) -> String {
-        let needs_quote = text.contains(',')
-            || text.contains('"')
-            || text.contains('\n')
-            || text.contains('\r');
+        let needs_quote =
+            text.contains(',') || text.contains('"') || text.contains('\n') || text.contains('\r');
         if needs_quote {
             format!("\"{}\"", text.replace('"', "\"\""))
         } else {
@@ -1075,8 +1073,14 @@ mod view_capture_tests {
         let t = table();
         let csv = t.view_as_csv();
         assert!(csv.starts_with("Host,Note\n"), "{csv}");
-        assert!(!csv.contains("hidden"), "a hidden column reached the export");
-        assert!(!csv.contains("invisible"), "a hidden cell reached the export");
+        assert!(
+            !csv.contains("hidden"),
+            "a hidden column reached the export"
+        );
+        assert!(
+            !csv.contains("invisible"),
+            "a hidden cell reached the export"
+        );
 
         let json = t.view_as_json();
         assert!(json.starts_with("["), "{json}");
@@ -1100,7 +1104,10 @@ mod view_capture_tests {
     fn the_json_escapes_the_characters_that_would_end_a_string() {
         let t = table();
         let json = t.view_as_json();
-        assert!(json.contains("has \\\"quotes\\\" and\\na newline"), "{json}");
+        assert!(
+            json.contains("has \\\"quotes\\\" and\\na newline"),
+            "{json}"
+        );
         assert_eq!(DataTableState::json_string("a\\b"), "\"a\\\\b\"");
         assert_eq!(DataTableState::json_string("\\u{1}"), "\"\\u0001\"");
         assert_eq!(DataTableState::csv_field("plain"), "plain");
@@ -1110,7 +1117,10 @@ mod view_capture_tests {
     #[test]
     fn copying_a_row_joins_every_column_with_a_tab() {
         let t = table();
-        assert_eq!(t.copy_row(0).as_deref(), Some("bastion01\tplain\tinvisible"));
+        assert_eq!(
+            t.copy_row(0).as_deref(),
+            Some("bastion01\tplain\tinvisible")
+        );
         assert_eq!(t.copy_cell(0, 1).as_deref(), Some("plain"));
         assert!(t.copy_row(99).is_none());
     }
@@ -1119,7 +1129,10 @@ mod view_capture_tests {
     fn copying_with_no_multi_selection_takes_the_row_under_the_cursor() {
         let mut t = table();
         t.selected_row = 1;
-        assert_eq!(t.copy_selection().as_deref(), Some("web,02\thas \"quotes\" and\na newline\tinvisible"));
+        assert_eq!(
+            t.copy_selection().as_deref(),
+            Some("web,02\thas \"quotes\" and\na newline\tinvisible")
+        );
 
         t.multi_selected.insert(0);
         t.multi_selected.insert(1);
