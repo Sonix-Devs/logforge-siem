@@ -8,7 +8,7 @@ A local-first SIEM in one SQLite file: a desktop GUI, a terminal UI and a
 scriptable CLI over the same data.
 
 ![Five layers stacked: front ends, service facade, pipeline, store and audit chain](docs/images/architecture.svg)
-*The 13 crates and the inward dependency direction. The gold card is the boundary every front end calls.*
+*The 13 crates and the inward dependency direction. The amber card is the boundary every front end calls.*
 
 ![One demo SSH line moving through intake, parsing, redaction, the writer, detection, the alert and the audit chain](docs/images/flow.svg)
 *One `[DEMO]` SSH log line traced end to end, from the source file to Alert #1 and its audit entry.*

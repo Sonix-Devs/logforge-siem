@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="1500" viewBox="0 0 720 1500" role="img" aria-label="LogForge-SIEM layers">
 <defs>
 <pattern id="minor" width="8" height="8" patternUnits="userSpaceOnUse">
-<path d="M8 0H0V8" fill="none" stroke="#141B25" stroke-width="0.5"/>
+<path d="M8 0H0V8" fill="none" stroke="#262626" stroke-width="0.5"/>
 </pattern>
 <pattern id="major" width="40" height="40" patternUnits="userSpaceOnUse">
 <rect width="40" height="40" fill="url(#minor)"/>
-<path d="M40 0H0V40" fill="none" stroke="#1D2735" stroke-width="0.8"/>
+<path d="M40 0H0V40" fill="none" stroke="#313131" stroke-width="0.8"/>
 </pattern>
 <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="#1C2637"/>
-<stop offset="1" stop-color="#121A26"/>
+<stop offset="0" stop-color="#333333"/>
+<stop offset="1" stop-color="#232323"/>
 </linearGradient>
 <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
 <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.5"/>
@@ -20,59 +20,59 @@
 <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.5"/>
 </filter>
 </defs>
-<rect width="720" height="1500" fill="#0A0E14"/>
+<rect width="720" height="1500" fill="#1E1E1E"/>
 <rect width="720" height="1500" fill="url(#major)"/>
-<text x="40" y="58" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="34" font-weight="700" fill="#F3F6FB">LogForge-SIEM layers</text>
-<text x="40" y="96" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">Five layers, thirteen crates, one service boundary. Every</text>
-<text x="40" y="126" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">front end calls the service layer; only the store writes</text>
-<text x="40" y="156" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">SQLite.</text>
-<path d="M 60.0 190.0L 660.0 190.0C 671.0 190.0 680.0 199.0 680.0 210.0L 680.0 1390.0C 680.0 1401.0 671.0 1410.0 660.0 1410.0L 60.0 1410.0C 49.0 1410.0 40.0 1401.0 40.0 1390.0L 40.0 210.0C 40.0 199.0 49.0 190.0 60.0 190.0Z" fill="url(#glass)" stroke="#3C4A5F" stroke-width="1.2" filter="url(#soft)"/>
-<path d="M 60.0 190.0L 660.0 190.0C 671.0 190.0 680.0 199.0 680.0 210.0L 680.0 234.0C 680.0 245.0 671.0 254.0 660.0 254.0L 60.0 254.0C 49.0 254.0 40.0 245.0 40.0 234.0L 40.0 210.0C 40.0 199.0 49.0 190.0 60.0 190.0Z" fill="#4A7BD4" fill-opacity="0.22"/>
-<path d="M 60.0 190.0L 660.0 190.0C 671.0 190.0 680.0 199.0 680.0 210.0L 680.0 234.0C 680.0 245.0 671.0 254.0 660.0 254.0L 60.0 254.0C 49.0 254.0 40.0 245.0 40.0 234.0L 40.0 210.0C 40.0 199.0 49.0 190.0 60.0 190.0Z" fill="none" stroke="#4A7BD4" stroke-width="1.2" stroke-opacity="0.7"/>
-<text x="60" y="231" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#F3F6FB">Layers top to bottom</text>
-<path d="M 74.0 262.0L 646.0 262.0C 653.7 262.0 660.0 268.3 660.0 276.0L 660.0 448.0C 660.0 455.7 653.7 462.0 646.0 462.0L 74.0 462.0C 66.3 462.0 60.0 455.7 60.0 448.0L 60.0 276.0C 60.0 268.3 66.3 262.0 74.0 262.0Z" fill="url(#glass)" stroke="#3C4A5F" stroke-width="1"/>
+<text x="40" y="58" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="34" font-weight="700" fill="#FFFFFF">LogForge-SIEM layers</text>
+<text x="40" y="96" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">Five layers, thirteen crates, one service boundary. Every</text>
+<text x="40" y="126" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">front end calls the service layer; only the store writes</text>
+<text x="40" y="156" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">SQLite.</text>
+<path d="M 60.0 190.0L 660.0 190.0C 671.0 190.0 680.0 199.0 680.0 210.0L 680.0 1390.0C 680.0 1401.0 671.0 1410.0 660.0 1410.0L 60.0 1410.0C 49.0 1410.0 40.0 1401.0 40.0 1390.0L 40.0 210.0C 40.0 199.0 49.0 190.0 60.0 190.0Z" fill="url(#glass)" stroke="#5A5A5A" stroke-width="1.2" filter="url(#soft)"/>
+<path d="M 60.0 190.0L 660.0 190.0C 671.0 190.0 680.0 199.0 680.0 210.0L 680.0 234.0C 680.0 245.0 671.0 254.0 660.0 254.0L 60.0 254.0C 49.0 254.0 40.0 245.0 40.0 234.0L 40.0 210.0C 40.0 199.0 49.0 190.0 60.0 190.0Z" fill="#6EA2F2" fill-opacity="0.22"/>
+<path d="M 60.0 190.0L 660.0 190.0C 671.0 190.0 680.0 199.0 680.0 210.0L 680.0 234.0C 680.0 245.0 671.0 254.0 660.0 254.0L 60.0 254.0C 49.0 254.0 40.0 245.0 40.0 234.0L 40.0 210.0C 40.0 199.0 49.0 190.0 60.0 190.0Z" fill="none" stroke="#6EA2F2" stroke-width="1.2" stroke-opacity="0.7"/>
+<text x="60" y="231" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF">Layers top to bottom</text>
+<path d="M 74.0 262.0L 646.0 262.0C 653.7 262.0 660.0 268.3 660.0 276.0L 660.0 448.0C 660.0 455.7 653.7 462.0 646.0 462.0L 74.0 462.0C 66.3 462.0 60.0 455.7 60.0 448.0L 60.0 276.0C 60.0 268.3 66.3 262.0 74.0 262.0Z" fill="url(#glass)" stroke="#5A5A5A" stroke-width="1"/>
 <path d="M 74.0 262.0L 646.0 262.0C 653.7 262.0 660.0 268.3 660.0 276.0L 660.0 448.0C 660.0 455.7 653.7 462.0 646.0 462.0L 74.0 462.0C 66.3 462.0 60.0 455.7 60.0 448.0L 60.0 276.0C 60.0 268.3 66.3 262.0 74.0 262.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
-<rect x="61" y="263" width="598" height="4" rx="2" fill="#4A7BD4" fill-opacity="0.9"/>
-<circle cx="94" cy="306" r="16" fill="#4A7BD4" fill-opacity="0.25" stroke="#4A7BD4"/>
-<text x="94" y="313" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#F3F6FB">1</text>
-<text x="120" y="314" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#F3F6FB">Front ends</text>
-<text x="88" y="354" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">GUI, terminal UI and CLI. Each one calls the</text>
-<text x="88" y="384" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">service façade and never touches SQL.</text>
-<text x="88" y="420" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#8795AA">logforge gui · tui · &lt;command&gt;</text>
-<path d="M 74.0 494.0L 646.0 494.0C 653.7 494.0 660.0 500.3 660.0 508.0L 660.0 680.0C 660.0 687.7 653.7 694.0 646.0 694.0L 74.0 694.0C 66.3 694.0 60.0 687.7 60.0 680.0L 60.0 508.0C 60.0 500.3 66.3 494.0 74.0 494.0Z" fill="url(#glass)" stroke="#3C4A5F" stroke-width="1"/>
+<rect x="61" y="263" width="598" height="4" rx="2" fill="#6EA2F2" fill-opacity="0.9"/>
+<circle cx="94" cy="306" r="16" fill="#6EA2F2" fill-opacity="0.25" stroke="#6EA2F2"/>
+<text x="94" y="313" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">1</text>
+<text x="120" y="314" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#FFFFFF">Front ends</text>
+<text x="88" y="354" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">GUI, terminal UI and CLI. Each one calls the</text>
+<text x="88" y="384" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">service façade and never touches SQL.</text>
+<text x="88" y="420" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#9E9E9E">logforge gui · tui · &lt;command&gt;</text>
+<path d="M 74.0 494.0L 646.0 494.0C 653.7 494.0 660.0 500.3 660.0 508.0L 660.0 680.0C 660.0 687.7 653.7 694.0 646.0 694.0L 74.0 694.0C 66.3 694.0 60.0 687.7 60.0 680.0L 60.0 508.0C 60.0 500.3 66.3 494.0 74.0 494.0Z" fill="url(#glass)" stroke="#5A5A5A" stroke-width="1"/>
 <path d="M 74.0 494.0L 646.0 494.0C 653.7 494.0 660.0 500.3 660.0 508.0L 660.0 680.0C 660.0 687.7 653.7 694.0 646.0 694.0L 74.0 694.0C 66.3 694.0 60.0 687.7 60.0 680.0L 60.0 508.0C 60.0 500.3 66.3 494.0 74.0 494.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
-<rect x="61" y="495" width="598" height="4" rx="2" fill="#E0A526" fill-opacity="0.9"/>
-<circle cx="94" cy="538" r="16" fill="#E0A526" fill-opacity="0.25" stroke="#E0A526"/>
-<text x="94" y="545" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#F3F6FB">2</text>
-<text x="120" y="546" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#F3F6FB">Service façade</text>
-<text x="88" y="586" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">One lock per process. Owns the store, the</text>
-<text x="88" y="616" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">correlation engine and the configuration.</text>
-<text x="88" y="652" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#8795AA">LogforgeService</text>
-<path d="M 74.0 726.0L 646.0 726.0C 653.7 726.0 660.0 732.3 660.0 740.0L 660.0 912.0C 660.0 919.7 653.7 926.0 646.0 926.0L 74.0 926.0C 66.3 926.0 60.0 919.7 60.0 912.0L 60.0 740.0C 60.0 732.3 66.3 726.0 74.0 726.0Z" fill="url(#glass)" stroke="#3C4A5F" stroke-width="1"/>
+<rect x="61" y="495" width="598" height="4" rx="2" fill="#F2A04D" fill-opacity="0.9"/>
+<circle cx="94" cy="538" r="16" fill="#F2A04D" fill-opacity="0.25" stroke="#F2A04D"/>
+<text x="94" y="545" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">2</text>
+<text x="120" y="546" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#FFFFFF">Service façade</text>
+<text x="88" y="586" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">One lock per process. Owns the store, the</text>
+<text x="88" y="616" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">correlation engine and the configuration.</text>
+<text x="88" y="652" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#9E9E9E">LogforgeService</text>
+<path d="M 74.0 726.0L 646.0 726.0C 653.7 726.0 660.0 732.3 660.0 740.0L 660.0 912.0C 660.0 919.7 653.7 926.0 646.0 926.0L 74.0 926.0C 66.3 926.0 60.0 919.7 60.0 912.0L 60.0 740.0C 60.0 732.3 66.3 726.0 74.0 726.0Z" fill="url(#glass)" stroke="#5A5A5A" stroke-width="1"/>
 <path d="M 74.0 726.0L 646.0 726.0C 653.7 726.0 660.0 732.3 660.0 740.0L 660.0 912.0C 660.0 919.7 653.7 926.0 646.0 926.0L 74.0 926.0C 66.3 926.0 60.0 919.7 60.0 912.0L 60.0 740.0C 60.0 732.3 66.3 726.0 74.0 726.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
-<rect x="61" y="727" width="598" height="4" rx="2" fill="#38A6AC" fill-opacity="0.9"/>
-<circle cx="94" cy="770" r="16" fill="#38A6AC" fill-opacity="0.25" stroke="#38A6AC"/>
-<text x="94" y="777" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#F3F6FB">3</text>
-<text x="120" y="778" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#F3F6FB">Pipeline</text>
-<text x="88" y="818" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">Intake queue, parsers, redaction, deduplication</text>
-<text x="88" y="848" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">and six rule evaluators.</text>
-<text x="88" y="884" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#8795AA">ingest · parse · detect</text>
-<path d="M 74.0 958.0L 646.0 958.0C 653.7 958.0 660.0 964.3 660.0 972.0L 660.0 1144.0C 660.0 1151.7 653.7 1158.0 646.0 1158.0L 74.0 1158.0C 66.3 1158.0 60.0 1151.7 60.0 1144.0L 60.0 972.0C 60.0 964.3 66.3 958.0 74.0 958.0Z" fill="url(#glass)" stroke="#3C4A5F" stroke-width="1"/>
+<rect x="61" y="727" width="598" height="4" rx="2" fill="#4CC796" fill-opacity="0.9"/>
+<circle cx="94" cy="770" r="16" fill="#4CC796" fill-opacity="0.25" stroke="#4CC796"/>
+<text x="94" y="777" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">3</text>
+<text x="120" y="778" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#FFFFFF">Pipeline</text>
+<text x="88" y="818" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">Intake queue, parsers, redaction, deduplication</text>
+<text x="88" y="848" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">and six rule evaluators.</text>
+<text x="88" y="884" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#9E9E9E">ingest · parse · detect</text>
+<path d="M 74.0 958.0L 646.0 958.0C 653.7 958.0 660.0 964.3 660.0 972.0L 660.0 1144.0C 660.0 1151.7 653.7 1158.0 646.0 1158.0L 74.0 1158.0C 66.3 1158.0 60.0 1151.7 60.0 1144.0L 60.0 972.0C 60.0 964.3 66.3 958.0 74.0 958.0Z" fill="url(#glass)" stroke="#5A5A5A" stroke-width="1"/>
 <path d="M 74.0 958.0L 646.0 958.0C 653.7 958.0 660.0 964.3 660.0 972.0L 660.0 1144.0C 660.0 1151.7 653.7 1158.0 646.0 1158.0L 74.0 1158.0C 66.3 1158.0 60.0 1151.7 60.0 1144.0L 60.0 972.0C 60.0 964.3 66.3 958.0 74.0 958.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
-<rect x="61" y="959" width="598" height="4" rx="2" fill="#4FA97A" fill-opacity="0.9"/>
-<circle cx="94" cy="1002" r="16" fill="#4FA97A" fill-opacity="0.25" stroke="#4FA97A"/>
-<text x="94" y="1009" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#F3F6FB">4</text>
-<text x="120" y="1010" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#F3F6FB">Store</text>
-<text x="88" y="1050" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">One SQLite file in WAL mode: migrations, FTS5</text>
-<text x="88" y="1080" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">index, retention, backups.</text>
-<text x="88" y="1116" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#8795AA">logforge-store</text>
-<path d="M 74.0 1190.0L 646.0 1190.0C 653.7 1190.0 660.0 1196.3 660.0 1204.0L 660.0 1376.0C 660.0 1383.7 653.7 1390.0 646.0 1390.0L 74.0 1390.0C 66.3 1390.0 60.0 1383.7 60.0 1376.0L 60.0 1204.0C 60.0 1196.3 66.3 1190.0 74.0 1190.0Z" fill="url(#glass)" stroke="#3C4A5F" stroke-width="1"/>
+<rect x="61" y="959" width="598" height="4" rx="2" fill="#F07AA3" fill-opacity="0.9"/>
+<circle cx="94" cy="1002" r="16" fill="#F07AA3" fill-opacity="0.25" stroke="#F07AA3"/>
+<text x="94" y="1009" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">4</text>
+<text x="120" y="1010" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#FFFFFF">Store</text>
+<text x="88" y="1050" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">One SQLite file in WAL mode: migrations, FTS5</text>
+<text x="88" y="1080" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">index, retention, backups.</text>
+<text x="88" y="1116" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#9E9E9E">logforge-store</text>
+<path d="M 74.0 1190.0L 646.0 1190.0C 653.7 1190.0 660.0 1196.3 660.0 1204.0L 660.0 1376.0C 660.0 1383.7 653.7 1390.0 646.0 1390.0L 74.0 1390.0C 66.3 1390.0 60.0 1383.7 60.0 1376.0L 60.0 1204.0C 60.0 1196.3 66.3 1190.0 74.0 1190.0Z" fill="url(#glass)" stroke="#5A5A5A" stroke-width="1"/>
 <path d="M 74.0 1190.0L 646.0 1190.0C 653.7 1190.0 660.0 1196.3 660.0 1204.0L 660.0 1376.0C 660.0 1383.7 653.7 1390.0 646.0 1390.0L 74.0 1390.0C 66.3 1390.0 60.0 1383.7 60.0 1376.0L 60.0 1204.0C 60.0 1196.3 66.3 1190.0 74.0 1190.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
-<rect x="61" y="1191" width="598" height="4" rx="2" fill="#A674C9" fill-opacity="0.9"/>
-<circle cx="94" cy="1234" r="16" fill="#A674C9" fill-opacity="0.25" stroke="#A674C9"/>
-<text x="94" y="1241" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#F3F6FB">5</text>
-<text x="120" y="1242" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#F3F6FB">Audit chain</text>
-<text x="88" y="1282" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">SHA-256 hash chain over every state change,</text>
-<text x="88" y="1312" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#BCC7D8">verified on demand.</text>
-<text x="88" y="1348" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#8795AA">logforge audit verify</text>
+<rect x="61" y="1191" width="598" height="4" rx="2" fill="#A58AF0" fill-opacity="0.9"/>
+<circle cx="94" cy="1234" r="16" fill="#A58AF0" fill-opacity="0.25" stroke="#A58AF0"/>
+<text x="94" y="1241" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">5</text>
+<text x="120" y="1242" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#FFFFFF">Audit chain</text>
+<text x="88" y="1282" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">SHA-256 hash chain over every state change,</text>
+<text x="88" y="1312" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">verified on demand.</text>
+<text x="88" y="1348" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#9E9E9E">logforge audit verify</text>
 </svg>

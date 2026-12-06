@@ -134,7 +134,6 @@ impl IconColors {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 /// The navigation rail's categories. Icon overrides must name one of these.
 pub const KNOWN_ICON_CATEGORIES: [&str; 14] = [
     "overview",

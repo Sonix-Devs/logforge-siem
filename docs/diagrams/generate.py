@@ -6,24 +6,28 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-CANVAS = "#0A0E14"
-GRID_MINOR = "#141B25"
-GRID_MAJOR = "#1D2735"
-GLASS_TOP = "#1C2637"
-GLASS_BOTTOM = "#121A26"
-GLASS_BORDER = "#3C4A5F"
-EDGE = "#7C93B5"
-TEXT = "#F3F6FB"
-TEXT_DIM = "#BCC7D8"
-TEXT_MUTED = "#8795AA"
+# The diagrams use the same neutral palette as the app: no brand hue.
+# CANVAS is the dark theme base, the glass values are its raised surface.
+CANVAS = "#1E1E1E"
+GRID_MINOR = "#262626"
+GRID_MAJOR = "#313131"
+GLASS_TOP = "#333333"
+GLASS_BOTTOM = "#232323"
+GLASS_BORDER = "#5A5A5A"
+EDGE = "#B8B8B8"
+TEXT = "#FFFFFF"
+TEXT_DIM = "#D0D0D0"
+TEXT_MUTED = "#9E9E9E"
 PURE_WHITE = "#FFFFFF"
 
+# The five layers take five slots of the categorical data palette, so the
+# diagram is not inventing colours the application does not already own.
 LAYER_COLORS = {
-    "ui": "#4A7BD4",
-    "service": "#E0A526",
-    "pipeline": "#38A6AC",
-    "storage": "#4FA97A",
-    "audit": "#A674C9",
+    "ui": "#6EA2F2",
+    "service": "#F2A04D",
+    "pipeline": "#4CC796",
+    "storage": "#F07AA3",
+    "audit": "#A58AF0",
 }
 
 FONT = "system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif"
@@ -562,8 +566,8 @@ def drawio(geoms: list[Geometry]) -> str:
             )
             cell.set(
                 "style",
-                f"rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#121A26;"
-                f"swimlaneFillColor=#121A26;strokeColor={group.color};"
+                f"rounded=1;arcSize=8;absoluteArcSize=0;fillColor={GLASS_BOTTOM};"
+                f"swimlaneFillColor={GLASS_BOTTOM};strokeColor={group.color};"
                 f"fontColor={TEXT};fontSize={GROUP_SIZE};fontStyle=1;startSize={GROUP_HEAD};"
                 f"html=1;",
             )

@@ -12,25 +12,90 @@ new analyst can read without a glossary.
 
 ## Colour
 
-| Role | Value | Where |
+There is no brand hue. The interface is drawn in neutral grey, and the only
+colour on screen is colour that carries meaning: severity, the eight
+categorical data colours, and the per-entity colours stored in the database.
+
+### Surfaces and type, per theme
+
+| Token | Light | Dark | High contrast |
+| --- | --- | --- | --- |
+| `base` (canvas) | `#FFFFFF` | `#1E1E1E` | `#0A0A0A` |
+| `rail_sunken` (navigation, darkest) | `#E9E9E9` | `#141414` | `#000000` |
+| `surface` (panels) | `#F3F3F3` | `#252526` | `#141414` |
+| `raised` (cards, the travelling tile) | `#FFFFFF` | `#2D2D2D` | `#1C1C1C` |
+| `hover` | `#E8E8E8` | `#2C2C2C` | `#262626` |
+| `selected` | `#E6E6E6` | `#393939` | `#333333` |
+| `border` (separators) | `#D4D4D4` | `#3C3C3C` | `#FFFFFF` |
+| `component_border` (control outlines) | `#888888` | `#858585` | `#FFFFFF` |
+| `text_on_base` / `text_on_surface` / `text_on_raised` | `#1A1A1A` | `#FFFFFF` | `#FFFFFF` |
+| `text_secondary` | `#5F5F5F` | `#B8B8B8` | `#D8D8D8` |
+| `primary` / `text_on_primary` | `#1A1A1A` / `#FFFFFF` | `#FFFFFF` / `#1A1A1A` | `#FFFFFF` / `#0A0A0A` |
+| `focus` | `#1A1A1A` | `#FFFFFF` | `#FFFFFF` |
+
+The navigation rail is always the darkest surface in its theme, and the
+travelling lens that marks the selected item is always lighter than the rail it
+slides over. The ordering base → surface → raised holds in both themes; a test
+asserts it rather than a comment.
+
+Two border tokens exist because one cannot do both jobs: `border` separates
+regions at about 1.5 to 1 (visible but quiet), while `component_border` draws
+the outline of an input, a switch or a chip and therefore has to reach 3 to 1
+against the surface behind it.
+
+### Icons
+
+Icons are monochrome by default and take the surrounding text colour, so the
+rail, the toolbar and the tables stay grey. Settings → Appearance offers a
+**Colourful** mode with one colour per navigation category:
+
+| Category | Dark default | Light default |
 | --- | --- | --- |
-| Light base | `#F6F7FA` | `ThemeTokens::brand_light` |
-| Light surface | `#FFFFFF` | `ThemeTokens::brand_light` |
-| Dark base | `#0D1320` | `ThemeTokens::brand_dark` |
-| Dark surface | `#121A2B` | `ThemeTokens::brand_dark` |
-| Text | near black `#0B0F14` or pure white | `text_on_base`, `text_on_surface` |
-| Accent | `#3556BD` dark, `#1E3A8A` light | `brand` |
-| Accent visible on the canvas | `#E0A526` | `highlight` |
+| overview | `#4A9EFF` | `#3E86D8` |
+| search | `#4A9EFF` | `#3E86D8` |
+| saved_queries | `#6FA8FF` | `#4C7FC4` |
+| sources | `#3DD6C4` | `#2A9387` |
+| schema | `#8FD694` | `#4F8A54` |
+| detections | `#C08CFF` | `#9B71CE` |
+| alerts | `#FF6B6B` | `#D85A5A` |
+| cases | `#FFB454` | `#AA7838` |
+| dashboards | `#5ADB7F` | `#3C9255` |
+| retention | `#D9A05B` | `#9A6B34` |
+| notifications | `#FF9558` | `#BF6F41` |
+| audit | `#9AA4B2` | `#7C8490` |
+| settings | `#A0A0A0` | `#848484` |
+| about | `#B0B0B0` | `#6E6E6E` |
 
-There is one neutral ramp, three text roles (base, surface, muted border) and
-one accent per theme. Text is never a tinted grey; the only greys are the
-borders, drawn at 6 to 10 percent of the text colour. There are no hue
-gradients, glows, coloured shadows or colour blobs anywhere in the interface.
+Every entry clears 3 to 1 against the rail, the raised travelling tile and the
+hover fill. A colour the user picks is checked against all three surfaces and
+lifted towards white (dark themes) or black (light themes) until it clears 3 to
+1; it is never silently swapped for something unrelated. **Reset** drops every
+override and returns to the table above. The setting lives in the config file,
+so the GUI, the TUI and `logforge config icons` all read the same values.
 
-Contrast is checked by `src/ui/src/theme.rs`: text on base, surface, brand and
-highlight reaches at least 4.5 to 1 in all three themes and all five palettes,
-non-text borders reach at least 3 to 1, and severity colours reach at least
-3 to 1 against their surface.
+### What is allowed to be coloured
+
+| Meaning | Palette | Fixed or user-controlled |
+| --- | --- | --- |
+| Severity | `SeverityPalette` | Fixed. Always paired with an icon and a label. |
+| Categorical series | `CategoricalPalette` (8) | Fixed meaning per slot. |
+| Entities (hosts, users, categories) | `golden_angle_oklch_pair` | User-editable, stored per row in `category_colors`. |
+| Navigation icons | `IconColorDefaults` | User-editable, monochrome by default. |
+
+Nothing else is coloured. There are no hue gradients, glows, coloured shadows,
+tinted greys or accent palettes, and no theme carries a blue cast: a test reads
+every neutral token and fails if a channel spread exceeds 3 of 255.
+
+### Contrast rules, enforced in `src/ui/src/theme.rs`
+
+- Text reaches at least 4.5 to 1 on base, surface and raised, in Light, Dark
+  and High contrast.
+- Control boundaries and focus rings reach at least 3 to 1 on the surface they
+  are drawn on.
+- Every icon colour reaches at least 3 to 1 on the rail, the raised tile and
+  the hover fill.
+- A glass tint composited over the worst-case backdrop keeps body text at
+  4.5 to 1 and is itself neutral.
 
 ## Type scale
 

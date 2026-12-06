@@ -1,238 +1,238 @@
 <mxfile host="app.diagrams.net">
   <diagram id="overview" name="LogForge-SIEM layers">
-    <mxGraphModel dx="0" dy="0" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="720" pageHeight="1500" background="#0A0E14" math="0" shadow="0">
+    <mxGraphModel dx="0" dy="0" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="720" pageHeight="1500" background="#1E1E1E" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="layers" value="Layers top to bottom" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#121A26;swimlaneFillColor=#121A26;strokeColor=#4A7BD4;fontColor=#F3F6FB;fontSize=24;fontStyle=1;startSize=64;html=1;">
+        <mxCell id="layers" value="Layers top to bottom" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#232323;swimlaneFillColor=#232323;strokeColor=#6EA2F2;fontColor=#FFFFFF;fontSize=24;fontStyle=1;startSize=64;html=1;">
           <mxGeometry x="40" y="190" width="640" height="1220" as="geometry" />
         </mxCell>
-        <mxCell id="overview_c0" value="1  Front ends&#10;GUI, terminal UI and CLI. Each one calls the service façade and never touches SQL." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4A7BD4;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="overview_c0" value="1  Front ends&#10;GUI, terminal UI and CLI. Each one calls the service façade and never touches SQL." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#6EA2F2;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="262" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="overview_c1" value="2  Service façade&#10;One lock per process. Owns the store, the correlation engine and the configuration." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#E0A526;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="overview_c1" value="2  Service façade&#10;One lock per process. Owns the store, the correlation engine and the configuration." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#F2A04D;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="494" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="overview_c2" value="3  Pipeline&#10;Intake queue, parsers, redaction, deduplication and six rule evaluators." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="overview_c2" value="3  Pipeline&#10;Intake queue, parsers, redaction, deduplication and six rule evaluators." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="726" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="overview_c3" value="4  Store&#10;One SQLite file in WAL mode: migrations, FTS5 index, retention, backups." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4FA97A;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="overview_c3" value="4  Store&#10;One SQLite file in WAL mode: migrations, FTS5 index, retention, backups." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#F07AA3;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="958" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="overview_c4" value="5  Audit chain&#10;SHA-256 hash chain over every state change, verified on demand." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#A674C9;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="overview_c4" value="5  Audit chain&#10;SHA-256 hash chain over every state change, verified on demand." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#A58AF0;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="1190" width="600" height="200" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="messages" name="One line through the pipeline">
-    <mxGraphModel dx="0" dy="0" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="720" pageHeight="2266" background="#0A0E14" math="0" shadow="0">
+    <mxGraphModel dx="0" dy="0" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="720" pageHeight="2266" background="#1E1E1E" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="intake" value="Intake and parsing" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#121A26;swimlaneFillColor=#121A26;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=24;fontStyle=1;startSize=64;html=1;">
+        <mxCell id="intake" value="Intake and parsing" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#232323;swimlaneFillColor=#232323;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=24;fontStyle=1;startSize=64;html=1;">
           <mxGeometry x="40" y="190" width="640" height="988" as="geometry" />
         </mxCell>
-        <mxCell id="store" value="Store and detection" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#121A26;swimlaneFillColor=#121A26;strokeColor=#4FA97A;fontColor=#F3F6FB;fontSize=24;fontStyle=1;startSize=64;html=1;">
+        <mxCell id="store" value="Store and detection" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#232323;swimlaneFillColor=#232323;strokeColor=#F07AA3;fontColor=#FFFFFF;fontSize=24;fontStyle=1;startSize=64;html=1;">
           <mxGeometry x="40" y="1218" width="640" height="958" as="geometry" />
         </mxCell>
-        <mxCell id="messages_c0" value="1  Source reader&#10;The file reader takes the next raw line and places it on the bounded queue." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="messages_c0" value="1  Source reader&#10;The file reader takes the next raw line and places it on the bounded queue." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="262" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="messages_c1" value="2  Queue&#10;8192 items by default. A full queue blocks the reader or drops the newest line." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="messages_c1" value="2  Queue&#10;8192 items by default. A full queue blocks the reader or drops the newest line." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="494" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="messages_c2" value="3  Parser&#10;RFC 5424 in this case. The parser fills host, user, src_ip, action and outcome." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="messages_c2" value="3  Parser&#10;RFC 5424 in this case. The parser fills host, user, src_ip, action and outcome." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="726" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="messages_c3" value="4  Redactor&#10;Secrets and card numbers are replaced before anything reaches the database." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="messages_c3" value="4  Redactor&#10;Secrets and card numbers are replaced before anything reaches the database." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="958" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="messages_c4" value="5  Writer&#10;The batch writer commits one transaction, then saves the byte offset." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4FA97A;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="messages_c4" value="5  Writer&#10;The batch writer commits one transaction, then saves the byte offset." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#F07AA3;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="1290" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="messages_c5" value="6  Detector&#10;Enabled rules run in time order and update their persisted windows." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="messages_c5" value="6  Detector&#10;Enabled rules run in time order and update their persisted windows." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="1522" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="messages_c6" value="7  Alert&#10;A threshold rule fires once: Alert #1 at high severity, linked to the event." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#E0A526;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="messages_c6" value="7  Alert&#10;A threshold rule fires once: Alert #1 at high severity, linked to the event." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#F2A04D;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="1754" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="messages_c7" value="8  Audit&#10;The state change is appended to the hash chain." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#A674C9;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="messages_c7" value="8  Audit&#10;The state change is appended to the hash chain." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#A58AF0;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="1986" width="600" height="170" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="schema" name="Tables and how they relate">
-    <mxGraphModel dx="0" dy="0" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="720" pageHeight="2628" background="#0A0E14" math="0" shadow="0">
+    <mxGraphModel dx="0" dy="0" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="720" pageHeight="2628" background="#1E1E1E" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="ingest" value="Ingestion and parsing" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#121A26;swimlaneFillColor=#121A26;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=24;fontStyle=1;startSize=64;html=1;">
+        <mxCell id="ingest" value="Ingestion and parsing" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#232323;swimlaneFillColor=#232323;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=24;fontStyle=1;startSize=64;html=1;">
           <mxGeometry x="40" y="190" width="640" height="756" as="geometry" />
         </mxCell>
-        <mxCell id="events" value="Events and rules" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#121A26;swimlaneFillColor=#121A26;strokeColor=#4FA97A;fontColor=#F3F6FB;fontSize=24;fontStyle=1;startSize=64;html=1;">
+        <mxCell id="events" value="Events and rules" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#232323;swimlaneFillColor=#232323;strokeColor=#F07AA3;fontColor=#FFFFFF;fontSize=24;fontStyle=1;startSize=64;html=1;">
           <mxGeometry x="40" y="986" width="640" height="756" as="geometry" />
         </mxCell>
-        <mxCell id="cases" value="Alerts, cases and audit" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#121A26;swimlaneFillColor=#121A26;strokeColor=#E0A526;fontColor=#F3F6FB;fontSize=24;fontStyle=1;startSize=64;html=1;">
+        <mxCell id="cases" value="Alerts, cases and audit" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#232323;swimlaneFillColor=#232323;strokeColor=#F2A04D;fontColor=#FFFFFF;fontSize=24;fontStyle=1;startSize=64;html=1;">
           <mxGeometry x="40" y="1782" width="640" height="756" as="geometry" />
         </mxCell>
-        <mxCell id="schema_c0" value="1  sources · source_offsets&#10;One row per configured input, one row per saved read position." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="schema_c0" value="1  sources · source_offsets&#10;One row per configured input, one row per saved read position." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="262" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="schema_c1" value="2  parsers · field_mappings&#10;Built-in parser metadata and raw-to-schema field maps." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="schema_c1" value="2  parsers · field_mappings&#10;Built-in parser metadata and raw-to-schema field maps." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="494" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="schema_c2" value="3  assets · watchlists&#10;Offline enrichment inputs: owners, CIDR ranges, names to watch." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="schema_c2" value="3  assets · watchlists&#10;Offline enrichment inputs: owners, CIDR ranges, names to watch." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="726" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="schema_c3" value="4  events · events_fts&#10;Normalised rows plus the FTS5 index kept in step by triggers." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4FA97A;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="schema_c3" value="4  events · events_fts&#10;Normalised rows plus the FTS5 index kept in step by triggers." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#F07AA3;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="1058" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="schema_c4" value="5  rules · rule_state&#10;Rule definitions, immutable versions, and open window state." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4FA97A;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="schema_c4" value="5  rules · rule_state&#10;Rule definitions, immutable versions, and open window state." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#F07AA3;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="1290" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="schema_c5" value="6  retention_policies&#10;Per-group age, count and byte limits with a dry run." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4FA97A;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="schema_c5" value="6  retention_policies&#10;Per-group age, count and byte limits with a dry run." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#F07AA3;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="1522" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="schema_c6" value="7  alerts · alert_events&#10;Deduplicated alerts joined many-to-many with the events that fired them." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#E0A526;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="schema_c6" value="7  alerts · alert_events&#10;Deduplicated alerts joined many-to-many with the events that fired them." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#F2A04D;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="1854" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="schema_c7" value="8  cases · case_alerts&#10;Cases with status history, notes, tasks and linked alerts." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#E0A526;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="schema_c7" value="8  cases · case_alerts&#10;Cases with status history, notes, tasks and linked alerts." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#F2A04D;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="2086" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="schema_c8" value="9  audit_log&#10;Append-only rows with previous hash and row hash." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#A674C9;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="schema_c8" value="9  audit_log&#10;Append-only rows with previous hash and row hash." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#A58AF0;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="2318" width="600" height="200" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="alerts" name="Alert states">
-    <mxGraphModel dx="0" dy="0" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="720" pageHeight="1500" background="#0A0E14" math="0" shadow="0">
+    <mxGraphModel dx="0" dy="0" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="720" pageHeight="1500" background="#1E1E1E" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="lifecycle" value="Lifecycle" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#121A26;swimlaneFillColor=#121A26;strokeColor=#E0A526;fontColor=#F3F6FB;fontSize=24;fontStyle=1;startSize=64;html=1;">
+        <mxCell id="lifecycle" value="Lifecycle" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#232323;swimlaneFillColor=#232323;strokeColor=#F2A04D;fontColor=#FFFFFF;fontSize=24;fontStyle=1;startSize=64;html=1;">
           <mxGeometry x="40" y="190" width="640" height="1220" as="geometry" />
         </mxCell>
-        <mxCell id="alerts_c0" value="1  Fired&#10;A rule matched. The engine checks suppressions before creating anything." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#E0A526;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="alerts_c0" value="1  Fired&#10;A rule matched. The engine checks suppressions before creating anything." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#F2A04D;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="262" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="alerts_c1" value="2  new&#10;Stored with hit_count 1 and an unread notification." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4A7BD4;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="alerts_c1" value="2  new&#10;Stored with hit_count 1 and an unread notification." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#6EA2F2;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="494" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="alerts_c2" value="3  acknowledged&#10;An analyst owns it. Notes and an assignee can be attached." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#E0A526;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="alerts_c2" value="3  acknowledged&#10;An analyst owns it. Notes and an assignee can be attached." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#F2A04D;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="726" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="alerts_c3" value="4  linked_to_case&#10;The alert belongs to an investigation and appears on its timeline." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#E0A526;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="alerts_c3" value="4  linked_to_case&#10;The alert belongs to an investigation and appears on its timeline." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#F2A04D;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="958" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="alerts_c4" value="5  closed&#10;Closed with a reason: resolved, false_positive or duplicate." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#A674C9;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="alerts_c4" value="5  closed&#10;Closed with a reason: resolved, false_positive or duplicate." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#A58AF0;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="1190" width="600" height="200" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="rules" name="Six rule types">
-    <mxGraphModel dx="0" dy="0" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="720" pageHeight="2296" background="#0A0E14" math="0" shadow="0">
+    <mxGraphModel dx="0" dy="0" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="720" pageHeight="2296" background="#1E1E1E" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="kinds" value="Evaluators" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#121A26;swimlaneFillColor=#121A26;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=24;fontStyle=1;startSize=64;html=1;">
+        <mxCell id="kinds" value="Evaluators" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#232323;swimlaneFillColor=#232323;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=24;fontStyle=1;startSize=64;html=1;">
           <mxGeometry x="40" y="190" width="640" height="1452" as="geometry" />
         </mxCell>
-        <mxCell id="state" value="State and dispatch" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#121A26;swimlaneFillColor=#121A26;strokeColor=#4FA97A;fontColor=#F3F6FB;fontSize=24;fontStyle=1;startSize=64;html=1;">
+        <mxCell id="state" value="State and dispatch" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#232323;swimlaneFillColor=#232323;strokeColor=#F07AA3;fontColor=#FFFFFF;fontSize=24;fontStyle=1;startSize=64;html=1;">
           <mxGeometry x="40" y="1682" width="640" height="524" as="geometry" />
         </mxCell>
-        <mxCell id="rules_c0" value="1  threshold&#10;Count of matching events reaches the threshold inside the window." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="rules_c0" value="1  threshold&#10;Count of matching events reaches the threshold inside the window." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="262" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="rules_c1" value="2  sequence&#10;Ordered steps match the same group key in order." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="rules_c1" value="2  sequence&#10;Ordered steps match the same group key in order." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="494" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="rules_c2" value="3  rate_change&#10;The short window runs faster than the baseline by a factor." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="rules_c2" value="3  rate_change&#10;The short window runs faster than the baseline by a factor." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="726" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="rules_c3" value="4  first_seen&#10;A value appears that was never seen for this scope." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="rules_c3" value="4  first_seen&#10;A value appears that was never seen for this scope." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="958" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="rules_c4" value="5  absence&#10;A group key goes quiet for longer than the allowed silence." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="rules_c4" value="5  absence&#10;A group key goes quiet for longer than the allowed silence." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="1190" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="rules_c5" value="6  distinct_count&#10;One key reaches the threshold across distinct values." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="rules_c5" value="6  distinct_count&#10;One key reaches the threshold across distinct values." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="1422" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="rules_c6" value="7  rule_state&#10;Open buckets, partial sequences and seen sets are written after each batch." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4FA97A;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="rules_c6" value="7  rule_state&#10;Open buckets, partial sequences and seen sets are written after each batch." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#F07AA3;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="1754" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="rules_c7" value="8  FiredAlert&#10;Every match becomes an alert, then continues through suppression." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#E0A526;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="rules_c7" value="8  FiredAlert&#10;Every match becomes an alert, then continues through suppression." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#F2A04D;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="1986" width="600" height="200" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="frontends" name="Front ends and shared layers">
-    <mxGraphModel dx="0" dy="0" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="720" pageHeight="1832" background="#0A0E14" math="0" shadow="0">
+    <mxGraphModel dx="0" dy="0" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="720" pageHeight="1832" background="#1E1E1E" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="fe" value="Front ends" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#121A26;swimlaneFillColor=#121A26;strokeColor=#4A7BD4;fontColor=#F3F6FB;fontSize=24;fontStyle=1;startSize=64;html=1;">
+        <mxCell id="fe" value="Front ends" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#232323;swimlaneFillColor=#232323;strokeColor=#6EA2F2;fontColor=#FFFFFF;fontSize=24;fontStyle=1;startSize=64;html=1;">
           <mxGeometry x="40" y="190" width="640" height="756" as="geometry" />
         </mxCell>
-        <mxCell id="shared" value="Shared layers" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#121A26;swimlaneFillColor=#121A26;strokeColor=#E0A526;fontColor=#F3F6FB;fontSize=24;fontStyle=1;startSize=64;html=1;">
+        <mxCell id="shared" value="Shared layers" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#232323;swimlaneFillColor=#232323;strokeColor=#F2A04D;fontColor=#FFFFFF;fontSize=24;fontStyle=1;startSize=64;html=1;">
           <mxGeometry x="40" y="986" width="640" height="756" as="geometry" />
         </mxCell>
-        <mxCell id="frontends_c0" value="1  Desktop GUI&#10;Screens drawn by the design system in a native window with keyboard and mouse." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4A7BD4;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="frontends_c0" value="1  Desktop GUI&#10;Screens drawn by the design system in a native window with keyboard and mouse." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#6EA2F2;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="262" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="frontends_c1" value="2  Terminal UI&#10;Full-screen interface over crossterm, TrueColor or ANSI-16." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4A7BD4;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="frontends_c1" value="2  Terminal UI&#10;Full-screen interface over crossterm, TrueColor or ANSI-16." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#6EA2F2;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="494" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="frontends_c2" value="3  CLI&#10;Scriptable commands with table, JSON and CSV output." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4A7BD4;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="frontends_c2" value="3  CLI&#10;Scriptable commands with table, JSON and CSV output." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#6EA2F2;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="726" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="frontends_c3" value="4  Design system&#10;Tokens, squircle paths, motion maths, widgets and the navigation rail." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4A7BD4;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="frontends_c3" value="4  Design system&#10;Tokens, squircle paths, motion maths, widgets and the navigation rail." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#6EA2F2;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="1058" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="frontends_c4" value="5  Service façade&#10;The only object a front end may call. Owns one lock for the process." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#E0A526;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="frontends_c4" value="5  Service façade&#10;The only object a front end may call. Owns one lock for the process." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#F2A04D;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="1290" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="frontends_c5" value="6  SQLite WAL&#10;One file, one writer, readers see committed state immediately." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4FA97A;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="frontends_c5" value="6  SQLite WAL&#10;One file, one writer, readers see committed state immediately." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#F07AA3;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="1522" width="600" height="200" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="ingest" name="Ingestion and backpressure">
-    <mxGraphModel dx="0" dy="0" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="720" pageHeight="1932" background="#0A0E14" math="0" shadow="0">
+    <mxGraphModel dx="0" dy="0" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="720" pageHeight="1932" background="#1E1E1E" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="prod" value="Producers" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#121A26;swimlaneFillColor=#121A26;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=24;fontStyle=1;startSize=64;html=1;">
+        <mxCell id="prod" value="Producers" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#232323;swimlaneFillColor=#232323;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=24;fontStyle=1;startSize=64;html=1;">
           <mxGeometry x="40" y="190" width="640" height="524" as="geometry" />
         </mxCell>
-        <mxCell id="policy" value="When the queue is full" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#121A26;swimlaneFillColor=#121A26;strokeColor=#E0A526;fontColor=#F3F6FB;fontSize=24;fontStyle=1;startSize=64;html=1;">
+        <mxCell id="policy" value="When the queue is full" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#232323;swimlaneFillColor=#232323;strokeColor=#F2A04D;fontColor=#FFFFFF;fontSize=24;fontStyle=1;startSize=64;html=1;">
           <mxGeometry x="40" y="754" width="640" height="524" as="geometry" />
         </mxCell>
-        <mxCell id="write" value="Writer and offsets" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#121A26;swimlaneFillColor=#121A26;strokeColor=#4FA97A;fontColor=#F3F6FB;fontSize=24;fontStyle=1;startSize=64;html=1;">
+        <mxCell id="write" value="Writer and offsets" vertex="1" parent="1" style="rounded=1;arcSize=8;absoluteArcSize=0;fillColor=#232323;swimlaneFillColor=#232323;strokeColor=#F07AA3;fontColor=#FFFFFF;fontSize=24;fontStyle=1;startSize=64;html=1;">
           <mxGeometry x="40" y="1318" width="640" height="524" as="geometry" />
         </mxCell>
-        <mxCell id="ingest_c0" value="1  Producers&#10;File batch, tailer, directory watcher and loopback listeners feed one queue." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="ingest_c0" value="1  Producers&#10;File batch, tailer, directory watcher and loopback listeners feed one queue." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="262" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="ingest_c1" value="2  Bounded queue&#10;Fixed capacity from 1 to 1 000 000. Memory does not grow with input size." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#38A6AC;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="ingest_c1" value="2  Bounded queue&#10;Fixed capacity from 1 to 1 000 000. Memory does not grow with input size." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4CC796;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="494" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="ingest_c2" value="3  block_reader&#10;The reader waits. Nothing is lost and the source stalls." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#E0A526;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="ingest_c2" value="3  block_reader&#10;The reader waits. Nothing is lost and the source stalls." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#F2A04D;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="826" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="ingest_c3" value="4  drop_newest&#10;The newest line is dropped and the per-source counter rises." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#E0A526;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="ingest_c3" value="4  drop_newest&#10;The newest line is dropped and the per-source counter rises." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#F2A04D;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="1058" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="ingest_c4" value="5  Batch writer&#10;Drains up to max_batch lines, commits one transaction, updates counters." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4FA97A;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="ingest_c4" value="5  Batch writer&#10;Drains up to max_batch lines, commits one transaction, updates counters." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#F07AA3;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="1390" width="600" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="ingest_c5" value="6  Saved offset&#10;The byte offset is stored after the commit, so a restart resumes cleanly." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#4FA97A;fontColor=#F3F6FB;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
+        <mxCell id="ingest_c5" value="6  Saved offset&#10;The byte offset is stored after the commit, so a restart resumes cleanly." vertex="1" parent="1" style="rounded=1;arcSize=6;fillColor=#1C2637;strokeColor=#F07AA3;fontColor=#FFFFFF;fontSize=22;align=left;verticalAlign=top;spacing=28;html=1;whiteSpace=wrap;">
           <mxGeometry x="60" y="1622" width="600" height="200" as="geometry" />
         </mxCell>
       </root>

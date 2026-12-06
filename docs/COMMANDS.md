@@ -191,9 +191,25 @@ logforge config export <file>
 logforge config get <key>
 logforge config import <file>
 logforge config list
+logforge config icons <cmd>
 logforge config set <key> <value>
 logforge config theme <choice>
 ```
+
+`config icons` controls icon colour. The default is monochrome, where every
+icon takes the surrounding text colour:
+
+```
+logforge config icons mode monochrome|colourful
+logforge config icons set <category> <#RRGGBB>
+logforge config icons reset
+logforge config icons show
+```
+
+`set` switches to colourful mode, refuses a category that is not on the
+navigation rail, and refuses a colour that is not `#RRGGBB`. A colour that is
+too dark to read on the rail is lifted until it reaches 3 to 1 rather than
+being rejected outright, so a pick is never silently thrown away.
 
 ### backup
 

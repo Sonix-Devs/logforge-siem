@@ -55,13 +55,16 @@ SANS = {
     "=": ["00000", "11111", "00000", "11111", "00000", "00000", "00000"],
 }
 
-BACKGROUND = (0x0B, 0x0F, 0x14)
-PANEL = (0x12, 0x1A, 0x2B)
-BORDER = (0x25, 0x30, 0x4A)
+# The dark theme's own neutrals: the preview carries the product's palette.
+BACKGROUND = (0x1E, 0x1E, 0x1E)
+PANEL = (0x25, 0x25, 0x26)
+BORDER = (0x3C, 0x3C, 0x3C)
 TEXT = (0xFF, 0xFF, 0xFF)
-MUTED = (0x8D, 0x99, 0xB3)
-BRAND = (0x35, 0x56, 0xBD)
-ACCENT = (0xE0, 0xA5, 0x26)
+MUTED = (0xB8, 0xB8, 0xB8)
+MARK = (0x2D, 0x2D, 0x2D)
+# Severity is the one thing allowed to be coloured, so the query line uses the
+# High severity colour rather than a brand accent.
+ACCENT = (0xF2, 0xA0, 0x4D)
 
 
 def blend(base, top, alpha):
@@ -157,13 +160,13 @@ def main() -> int:
     destination = Path(sys.argv[1])
     surface = Surface(WIDTH, HEIGHT, BACKGROUND)
 
-    surface.gradient(0, 0, WIDTH, HEIGHT, (0x0E, 0x14, 0x22), BACKGROUND)
+    surface.gradient(0, 0, WIDTH, HEIGHT, (0x2A, 0x2A, 0x2A), BACKGROUND)
     surface.fill_round_rect(96, 96, 1088, 448, 28, PANEL)
     surface.stroke_round_rect(96, 96, 1088, 448, 28, BORDER)
-    surface.fill(96, 96, 1088, 6, BRAND)
-    surface.fill(96, 96, 220, 6, ACCENT)
+    surface.fill(96, 96, 1088, 6, BORDER)
+    surface.fill(96, 96, 220, 6, TEXT)
 
-    surface.fill_round_rect(136, 144, 64, 64, 16, BRAND)
+    surface.fill_round_rect(136, 144, 64, 64, 16, MARK)
     surface.text(160, 164, "LF", TEXT, 2)
     surface.text(224, 156, "LOGFORGE-SIEM", TEXT, 4)
     surface.text(228, 206, "EVERY EVENT, ONE PLACE", MUTED, 2)
@@ -196,7 +199,7 @@ def main() -> int:
         2,
     )
 
-    surface.fill_round_rect(720, 168, 420, 300, 20, (0x0D, 0x13, 0x20))
+    surface.fill_round_rect(720, 168, 420, 300, 20, BACKGROUND)
     surface.stroke_round_rect(720, 168, 420, 300, 20, BORDER)
     lines = [
         ("SEVERITY >= HIGH", ACCENT),
