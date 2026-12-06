@@ -142,8 +142,10 @@ mod tests {
 
     #[test]
     fn colourful_rail_uses_a_different_colour_per_category_and_stays_readable() {
-        let mut icons = logforge_core::IconColors::default();
-        icons.mode = logforge_core::IconColorMode::Colourful;
+        let mut icons = logforge_core::IconColors {
+            mode: logforge_core::IconColorMode::Colourful,
+            ..Default::default()
+        };
         for theme in [ThemeTokens::light(), ThemeTokens::dark()] {
             let colours = rail_icon_colours(&theme, &icons);
             let distinct: std::collections::BTreeSet<(u8, u8, u8)> =

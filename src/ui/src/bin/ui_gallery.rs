@@ -352,8 +352,10 @@ fn paint_bars(canvas: &mut Canvas, theme: &ThemeTokens) {
 }
 
 fn paint_icon_colours(canvas: &mut Canvas, theme: &ThemeTokens) {
-    let mut icons = logforge_core::IconColors::default();
-    icons.mode = logforge_core::IconColorMode::Colourful;
+    let icons = logforge_core::IconColors {
+        mode: logforge_core::IconColorMode::Colourful,
+        ..Default::default()
+    };
     let y = 800;
     canvas.draw_text(268, y, "Icon colours (colourful)", theme.text_on_surface, 1);
     for (idx, (id, _)) in IconColorDefaults::DARK.iter().take(7).enumerate() {
