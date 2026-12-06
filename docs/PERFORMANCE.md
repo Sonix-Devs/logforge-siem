@@ -13,6 +13,31 @@ Numbers below were recorded with `cargo bench --package logforge-cli --bench pip
 | Rule evaluation (`evaluate_event`) | Per-event evaluation across the 8-rule starter correlation pack (`threshold`, `sequence`, `distinct_count`, `first_seen`, `rate_change`, `absence`) | `108.61 µs` mean (`[101.38 µs .. 114.76 µs]` 95% CI; `~9,207` events/sec across all 8 rules) | `ubuntu-latest` (`x86_64`, Criterion) |
 | Single-line parse + redaction (`parse_rfc5424_line`) | RFC 5424 syslog parse, UTC timestamp normalization, and multi-regex secret redaction scan | `769.23 µs` mean (`[768.41 µs .. 770.01 µs]` 95% CI) | `ubuntu-latest` (`x86_64`, Criterion) |
 
+## The regression gate
+
+`benchmarks/budget.json` holds the last accepted measurement for each metric,
+and `scripts/check-bench-budget.py` fails a run when a metric exceeds
+`baseline * 1.20 + noise floor`. The floor is 1 ms for steady-state metrics and
+higher for the three that move with runner load — 25 ms for the first GUI
+frame, 10 ms for the search p99, 400 ms for the TUI cold start — because those
+values spread by tens of percent between runs on a shared runner.
+
+Last accepted run (`ubuntu-latest`, recorded in `benchmarks/budget.json`):
+
+| Metric | Measured | Budget | Baseline |
+|---|---|---|---|
+| `gui_first_frame_ms` | 108.59 | 200 | 108.59 |
+| `search_median_ms` | 13.05 | 50 | 13.05 |
+| `search_p99_ms` | 13.73 | 150 | 13.73 |
+| `point_lookup_ms` | 0.01 | 1 | 0.01 |
+| `tui_startup_ms` | 1161.06 | 2500 | 1161.06 |
+| `rss_cli_mb` | 7.07 | 25 | 7.07 |
+| `rss_tui_mb` | 7.04 | 40 | 7.04 |
+
+The same script was checked against a deliberately bad run: 160 ms for the
+first GUI frame and 60 ms for the median search both fail, so the gate is not
+vacuous.
+
 ## Interface frame budget
 
 The windowed interface targets 8 ms per frame at 120 Hz. The only expensive
