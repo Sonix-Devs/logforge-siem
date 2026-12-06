@@ -120,7 +120,10 @@ fn notification_command(item: &NotificationItem) -> Option<std::process::Command
     {
         let script = "on run argv\n display notification (item 2 of argv) with title (item 1 of argv)\nend run";
         let mut cmd = std::process::Command::new("osascript");
-        cmd.arg("-e").arg(script).arg(&item.title).arg(&item.summary);
+        cmd.arg("-e")
+            .arg(script)
+            .arg(&item.title)
+            .arg(&item.summary);
         Some(cmd)
     }
     #[cfg(target_os = "windows")]

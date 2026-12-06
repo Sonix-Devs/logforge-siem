@@ -334,11 +334,11 @@ impl GuiApp {
     }
 
     pub fn apply_settings_action(&mut self, action: SettingsAction) {
-        if action == SettingsAction::PreviewBanner {
-            self.send_preview_banner();
-            return;
-        }
         match action {
+            SettingsAction::PreviewBanner => {
+                self.send_preview_banner();
+                return;
+            }
             SettingsAction::Theme(choice) => {
                 self.config.theme = choice;
                 self.sync_theme();

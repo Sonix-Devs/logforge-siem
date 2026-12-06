@@ -859,8 +859,7 @@ fn a_missing_desktop_notifier_falls_back_to_an_in_window_toast() {
 
     gui.apply_settings_action(logforge_gui::SettingsAction::PreviewBanner);
 
-    let (text, _severity, frames) =
-        gui.toast.as_ref().expect("no toast after the request");
+    let (text, _severity, frames) = gui.toast.as_ref().expect("no toast after the request");
     assert_eq!(frames, &240, "the toast did not get its full lifetime");
     let joined = format!("{}: {}", text[0], text[1]);
     assert!(
@@ -881,7 +880,11 @@ fn a_missing_desktop_notifier_falls_back_to_an_in_window_toast() {
     let mut canvas = logforge_ui::Canvas::new(1280, 800, gui.theme.base);
     gui.begin_frame_regions();
     gui.render_frame(&mut canvas, 100.0);
-    assert_eq!(gui.toast.as_ref().map(|t| t.2), Some(140), "the toast did not tick down");
+    assert_eq!(
+        gui.toast.as_ref().map(|t| t.2),
+        Some(140),
+        "the toast did not tick down"
+    );
 
     gui.render_frame(&mut canvas, 1000.0);
     assert_eq!(gui.toast.as_ref().map(|t| t.2), Some(0));
