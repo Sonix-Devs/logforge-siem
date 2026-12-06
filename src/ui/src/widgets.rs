@@ -30,7 +30,7 @@ pub fn draw_stat_tile(
 ) {
     canvas.fill_rounded_rect(rect, theme.radius_px, theme.surface);
     let border = if highlight_accent {
-        theme.highlight
+        theme.focus
     } else {
         theme.border
     };
@@ -38,7 +38,7 @@ pub fn draw_stat_tile(
     if highlight_accent {
         canvas.fill_rect(
             Rect::new(rect.x + 1, rect.y + 8, 4, rect.h - 16),
-            theme.highlight,
+            theme.focus,
         );
     }
     canvas.draw_text(rect.x + 16, rect.y + 12, label, theme.text_on_surface, 1);
@@ -54,9 +54,9 @@ pub fn draw_button(
     state: ControlState,
     theme: &ThemeTokens,
 ) {
-    let fill = if primary { theme.brand } else { theme.surface };
+    let fill = if primary { theme.primary } else { theme.surface };
     let fg = if primary {
-        theme.text_on_brand
+        theme.text_on_primary
     } else {
         theme.text_on_surface
     };
@@ -66,7 +66,7 @@ pub fn draw_button(
         canvas.stroke_rounded_rect(
             Rect::new(rect.x - 2, rect.y - 2, rect.w + 4, rect.h + 4),
             8,
-            theme.highlight,
+            theme.focus,
         );
     }
     let px = 13.0;
@@ -98,7 +98,7 @@ pub fn draw_text_input(
     canvas.draw_text(rect.x, rect.y - 14, label, theme.text_on_surface, 1);
     canvas.fill_rounded_rect(rect, 6, theme.surface);
     let border = if focused {
-        theme.brand
+        theme.primary
     } else {
         theme.component_border
     };
@@ -123,18 +123,18 @@ pub fn draw_switch(
     theme: &ThemeTokens,
 ) {
     let track = Rect::new(x, y, 44, 22);
-    let fill = if on { theme.brand } else { theme.rail_sunken };
+    let fill = if on { theme.primary } else { theme.rail_sunken };
     canvas.fill_rounded_rect(track, 11, fill);
     canvas.stroke_rounded_rect(track, 11, theme.component_border);
     let knob_x = if on { x + 24 } else { x + 4 };
     let knob_col = if on {
-        theme.text_on_brand
+        theme.text_on_primary
     } else {
         theme.text_on_base
     };
     canvas.fill_rounded_rect(Rect::new(knob_x, y + 3, 16, 16), 8, knob_col);
     if focused {
-        canvas.stroke_rounded_rect(Rect::new(x - 2, y - 2, 48, 26), 12, theme.highlight);
+        canvas.stroke_rounded_rect(Rect::new(x - 2, y - 2, 48, 26), 12, theme.focus);
     }
     let state_word = if on { "ON" } else { "OFF" };
     canvas.draw_text(
@@ -174,14 +174,14 @@ pub fn draw_checkbox(
     theme: &ThemeTokens,
 ) {
     let box_rect = Rect::new(x, y, 18, 18);
-    let fill = if checked { theme.brand } else { theme.surface };
+    let fill = if checked { theme.primary } else { theme.surface };
     canvas.fill_rounded_rect(box_rect, 4, fill);
     canvas.stroke_rounded_rect(box_rect, 4, theme.component_border);
     if checked {
-        canvas.draw_text(x + 5, y + 5, "v", theme.text_on_brand, 1);
+        canvas.draw_text(x + 5, y + 5, "v", theme.text_on_primary, 1);
     }
     if focused {
-        canvas.stroke_rounded_rect(Rect::new(x - 2, y - 2, 22, 22), 6, theme.highlight);
+        canvas.stroke_rounded_rect(Rect::new(x - 2, y - 2, 22, 22), 6, theme.focus);
     }
     canvas.draw_text(x + 26, y + 5, label, theme.text_on_surface, 1);
 }
@@ -197,7 +197,7 @@ pub fn draw_select(
     canvas.draw_text(rect.x, rect.y - 14, label, theme.text_on_surface, 1);
     canvas.fill_rounded_rect(rect, 6, theme.surface);
     let border = if focused {
-        theme.brand
+        theme.primary
     } else {
         theme.component_border
     };
@@ -376,7 +376,7 @@ impl DataTableState {
         canvas.stroke_rounded_rect(bounds, theme.radius_px, theme.border);
 
         let hdr = Rect::new(bounds.x, bounds.y, bounds.w, 28);
-        canvas.fill_rect(hdr, theme.brand);
+        canvas.fill_rect(hdr, theme.rail_sunken);
 
         let mut ordered_cols: Vec<(usize, &TableColumn)> = self
             .columns
@@ -402,7 +402,7 @@ impl DataTableState {
                 cx,
                 bounds.y + 10,
                 &title,
-                theme.text_on_brand,
+                theme.text_on_base,
                 1,
                 Rect::new(cx, bounds.y, col.width_px - 4, 28),
             );
@@ -434,7 +434,10 @@ impl DataTableState {
                     Rect::new(bounds.x + 1, ry, bounds.w - 2, row_h),
                     theme,
                 );
-                canvas.fill_rect(Rect::new(bounds.x + 1, ry + 4, 3, row_h - 8), theme.brand);
+                canvas.fill_rect(
+                    Rect::new(bounds.x + 1, ry + 4, 3, row_h - 8),
+                    theme.text_on_base,
+                );
             }
             let fade = 1.0 - vis_i as f32 / (max_visible.max(2) as f32);
             let hairline = theme.border;
@@ -457,7 +460,10 @@ impl DataTableState {
                     if let Ok(val) = cell.parse::<f64>() {
                         let bar_w = (((val / max_num.max(1.0)).clamp(0.0, 1.0))
                             * (col.width_px - 8) as f64) as i32;
-                        canvas.fill_rect(Rect::new(rx, ry + row_h - 4, bar_w, 3), theme.brand);
+                        canvas.fill_rect(
+                            Rect::new(rx, ry + row_h - 4, bar_w, 3),
+                            theme.text_secondary,
+                        );
                     }
                 }
                 if is_numeric_cell(col, cell) {
@@ -621,7 +627,7 @@ pub fn draw_command_palette(
     let modal = Rect::new(x, 64, w, h);
 
     canvas.fill_rounded_rect(modal, 10, theme.raised);
-    canvas.stroke_rounded_rect(modal, 10, theme.brand);
+    canvas.stroke_rounded_rect(modal, 10, theme.primary);
     draw_text_input(
         canvas,
         Rect::new(x + 16, 88, w - 32, 28),
@@ -634,11 +640,11 @@ pub fn draw_command_palette(
     for (idx, (label, shortcut)) in items.iter().take(10).enumerate() {
         let ry = 124 + idx as i32 * 26;
         if idx == selected {
-            canvas.fill_rounded_rect(Rect::new(x + 12, ry, w - 24, 24), 6, theme.brand);
-            canvas.draw_text(x + 20, ry + 8, label, theme.text_on_brand, 1);
+            canvas.fill_rounded_rect(Rect::new(x + 12, ry, w - 24, 24), 6, theme.selected);
+            canvas.draw_text(x + 20, ry + 8, label, theme.text_on_base, 1);
             let sw = canvas.measure_text(shortcut, crate::text::Weight::Regular, 7.0) as i32;
             let sx = x + w - 24 - sw;
-            canvas.draw_text(sx, ry + 8, shortcut, theme.text_on_brand, 1);
+            canvas.draw_text(sx, ry + 8, shortcut, theme.text_secondary, 1);
         } else {
             canvas.draw_text(x + 20, ry + 8, label, theme.text_on_surface, 1);
             let sw = canvas.measure_text(shortcut, crate::text::Weight::Regular, 7.0) as i32;
@@ -686,7 +692,7 @@ mod tests {
 
         let rows = vec![vec!["42".to_string(), "2026-06-01T12:00:00Z".to_string()]];
         for (w, h) in [(640, 480), (1280, 800), (1920, 1080)] {
-            let theme = ThemeTokens::brand_light();
+            let theme = ThemeTokens::light();
             let mut canvas = Canvas::new(w, h, theme.base);
             table.render(
                 &mut canvas,
@@ -801,7 +807,7 @@ mod tests {
 
     #[test]
     fn a_selected_row_gets_a_lens_and_the_hairlines_fade_down_the_page() {
-        let theme = ThemeTokens::brand_dark();
+        let theme = ThemeTokens::dark();
         let mut canvas = Canvas::new(320, 240, Rgba::rgb(0, 0, 0));
         draw_selection_lens(&mut canvas, Rect::new(4, 4, 300, 24), &theme);
         let lit = canvas
@@ -814,7 +820,7 @@ mod tests {
 
     #[test]
     fn a_button_label_fits_inside_the_button_it_is_given() {
-        let theme = ThemeTokens::brand_dark();
+        let theme = ThemeTokens::dark();
         let mut canvas = Canvas::new(240, 60, Rgba::rgb(0, 0, 0));
         for (label, w) in [("Close alert", 88), ("Assign", 88), ("Export CSV", 120)] {
             let measured = canvas.measure_text(label, crate::text::Weight::Semibold, 13.0);

@@ -322,6 +322,11 @@ impl TuiApp {
                         self.color_mode
                     ));
                     out.push(format!(
+                        "Icon colours: {} ({} custom) | press I to switch",
+                        cfg.icons.mode.as_str(),
+                        cfg.icons.overrides.len()
+                    ));
+                    out.push(format!(
                         "Queue Capacity: {} | Policy: {}",
                         cfg.queue_capacity,
                         cfg.drop_policy.as_str()

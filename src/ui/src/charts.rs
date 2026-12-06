@@ -100,7 +100,7 @@ pub fn render_line_chart(
 
     if let Some(th) = threshold {
         let ty = plot.y + plot.h - ((th / max_val).clamp(0.0, 1.0) * plot.h as f64) as i32;
-        canvas.fill_rect(Rect::new(plot.x, ty, plot.w, 1), theme.highlight);
+        canvas.fill_rect(Rect::new(plot.x, ty, plot.w, 1), theme.text_secondary);
     }
 
     for (s_idx, s) in series.iter().enumerate() {
@@ -108,7 +108,7 @@ pub fn render_line_chart(
             continue;
         }
         let col = if s.highlighted {
-            theme.highlight
+            theme.text_secondary
         } else {
             s.color
                 .unwrap_or_else(|| CategoricalPalette::color_at(s_idx, theme.is_dark))
@@ -132,7 +132,7 @@ pub fn render_line_chart(
         if max_len > 0 && h_idx < max_len {
             let denom = max_len.max(2) - 1;
             let hx = plot.x + ((h_idx as f64 / denom as f64) * plot.w as f64).round() as i32;
-            canvas.fill_rect(Rect::new(hx, plot.y, 1, plot.h), theme.brand);
+            canvas.fill_rect(Rect::new(hx, plot.y, 1, plot.h), theme.text_secondary);
 
             let tip_h = (series.len() as i32 * 14 + 12).max(24);
             let tip_rect = Rect::new((hx + 8).min(plot.x + plot.w - 140), plot.y + 4, 136, tip_h);
@@ -185,12 +185,16 @@ pub fn render_bar_chart(
         let bx = plot.x + idx as i32 * slot_w + 2;
         let bh = ((*val as f64 / max_v) * plot.h as f64).round() as i32;
         let by = plot.y + plot.h - bh;
-        let col = if selected_idx == Some(idx) {
-            theme.highlight
-        } else {
-            custom_col.unwrap_or_else(|| CategoricalPalette::color_at(idx, theme.is_dark))
-        };
+        // Selection never repaints a data bar in a UI colour: the bar keeps the
+        // colour that carries meaning and a rule underneath marks it instead.
+        let col = custom_col.unwrap_or_else(|| CategoricalPalette::color_at(idx, theme.is_dark));
         canvas.fill_rect(Rect::new(bx, by, bar_w, bh), col);
+        if selected_idx == Some(idx) {
+            canvas.fill_rect(
+                Rect::new(bx, plot.y + plot.h + 2, bar_w, 2),
+                theme.text_on_base,
+            );
+        }
 
         let label_px = canvas.measure_text(label, crate::text::Weight::Regular, 7.0) as i32;
         if bx >= last_label_end + 8 && bx + label_px <= plot.x + plot.w {

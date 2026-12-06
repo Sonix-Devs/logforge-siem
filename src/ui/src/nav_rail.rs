@@ -66,6 +66,9 @@ pub struct NavRailState {
     pub hovered_index: Option<usize>,
     pub open_alerts_badge: u64,
     pub unread_notifications_badge: u64,
+    /// Icon-colour mode and per-category overrides. Defaults to monochrome,
+    /// which makes every icon use the rail's text colour.
+    pub icons: logforge_core::IconColors,
     width_tween: Tween,
     tile_y_tween: Tween,
     page_transition_ms: f32,
@@ -96,6 +99,7 @@ impl NavRailState {
             hovered_index: None,
             open_alerts_badge: 0,
             unread_notifications_badge: 0,
+            icons: logforge_core::IconColors::default(),
             width_tween: Tween::new(target_w, target_w, MOTION_STANDARD_MS, true),
             tile_y_tween: Tween::new(initial_y, initial_y, MOTION_STANDARD_MS, true),
             page_transition_ms: MOTION_STANDARD_MS,
@@ -262,8 +266,8 @@ impl NavRailState {
         canvas.fill_rect(Rect::new(rail_w - 1, 0, 1, height), theme.border);
 
         let mark_rect = Rect::new(12, 12, 36, 36);
-        canvas.fill_rounded_rect(mark_rect, 8, theme.brand);
-        canvas.draw_text(20, 26, "LF", theme.text_on_brand, 1);
+        canvas.fill_rounded_rect(mark_rect, 8, theme.primary);
+        canvas.draw_text(20, 26, "LF", theme.text_on_primary, 1);
         if rail_w > 120 {
             canvas.draw_text(58, 24, "LogForge-SIEM", theme.text_on_base, 1);
         }
@@ -302,7 +306,7 @@ mod tests {
 
     #[test]
     fn the_dark_rail_is_glass_and_the_light_one_is_solid() {
-        let dark = ThemeTokens::brand_dark();
+        let dark = ThemeTokens::dark();
         let mut canvas = Canvas::new(160, 200, Rgba::rgb(0, 0, 0));
         for y in 0..200 {
             for x in 0..160 {

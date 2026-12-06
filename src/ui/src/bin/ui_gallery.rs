@@ -56,9 +56,9 @@ fn write_one(args: &[String], position: usize, dark: bool) {
 
 fn write_sheet(args: &[String], dark: bool) {
     let theme = if dark {
-        ThemeTokens::brand_dark()
+        ThemeTokens::dark()
     } else {
-        ThemeTokens::brand_light()
+        ThemeTokens::light()
     };
     let mut canvas = Canvas::new(1280, 800, theme.base);
     paint_widget_sheet(&mut canvas, &theme);

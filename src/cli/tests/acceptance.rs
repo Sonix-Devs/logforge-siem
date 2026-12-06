@@ -626,3 +626,117 @@ fn capability_matrix_and_case_export_integrity_across_cli_tui_and_gui() {
         }
     }
 }
+
+#[test]
+fn icon_colours_default_to_monochrome_and_persist_per_category() {
+    let dir = tempfile::tempdir().unwrap();
+    let db_path = dir.path().join("icons.db");
+    let svc = LogforgeService::open(&db_path).unwrap();
+
+    let cfg = svc.get_config().unwrap();
+    assert_eq!(cfg.icons.mode, IconColorMode::Monochrome);
+    assert!(cfg.icons.overrides.is_empty());
+    // Monochrome means no colour at all: the painter falls back to the text colour.
+    assert_eq!(cfg.icons.color_for("alerts", "#FF6B6B"), None);
+
+    let mut cfg = cfg;
+    cfg.icons.mode = IconColorMode::Colourful;
+    assert_eq!(
+        cfg.icons.color_for("alerts", "#FF6B6B").as_deref(),
+        Some("#FF6B6B")
+    );
+
+    cfg.icons.set("alerts", "#00d0ff");
+    assert_eq!(
+        cfg.icons.color_for("alerts", "#FF6B6B").as_deref(),
+        Some("#00D0FF"),
+        "a user colour is stored upper-case and wins over the default"
+    );
+
+    let saved = svc.update_config("test", cfg).unwrap();
+    assert_eq!(saved.icons.mode, IconColorMode::Colourful);
+    let reloaded = LogforgeService::open(&db_path).unwrap().get_config().unwrap();
+    assert_eq!(reloaded.icons.mode, IconColorMode::Colourful);
+    assert_eq!(
+        reloaded.icons.overrides.get("alerts").map(String::as_str),
+        Some("#00D0FF")
+    );
+
+    let mut reloaded = reloaded;
+    reloaded.icons.reset("alerts");
+    assert_eq!(reloaded.icons.color_for("alerts", "#FF6B6B").as_deref(), Some("#FF6B6B"));
+}
+
+#[test]
+fn a_config_written_before_icon_colours_existed_still_loads() {
+    let dir = tempfile::tempdir().unwrap();
+    let db_path = dir.path().join("legacy.db");
+    let svc = LogforgeService::open(&db_path).unwrap();
+    let mut cfg = svc.get_config().unwrap();
+    cfg.icons.mode = IconColorMode::Colourful;
+    cfg.icons.set("cases", "#ABCDEF");
+    svc.update_config("test", cfg).unwrap();
+
+    // Strip the whole `icons` key, as an older build would have written it.
+    let mut value = serde_json::to_value(svc.get_config().unwrap()).unwrap();
+    value.as_object_mut().unwrap().remove("icons");
+    let parsed: AppConfig = serde_json::from_value(value).unwrap();
+    assert_eq!(parsed.icons.mode, IconColorMode::Monochrome);
+    assert!(parsed.icons.overrides.is_empty());
+
+    // A hand-written `icons` block with overrides but no mode is also fine.
+    let partial: IconColors =
+        serde_json::from_value(serde_json::json!({ "overrides": { "cases": "#ABCDEF" } })).unwrap();
+    assert_eq!(partial.mode, IconColorMode::Monochrome);
+    assert_eq!(partial.overrides.get("cases").map(String::as_str), Some("#ABCDEF"));
+}
+
+#[test]
+fn the_tui_and_the_gui_share_one_icon_colour_setting() {
+    let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
+    let mut tui = TuiApp::new(svc.clone(), false).unwrap();
+
+    assert_eq!(
+        svc.get_config().unwrap().icons.mode,
+        IconColorMode::Monochrome
+    );
+    tui.handle_key(
+        logforge_tui::InputKey::Char('I'),
+        logforge_tui::InputModifiers::SHIFT,
+    );
+    assert_eq!(
+        svc.get_config().unwrap().icons.mode,
+        IconColorMode::Colourful,
+        "the TUI toggle must persist through the service"
+    );
+}
+
+#[test]
+fn icon_colours_are_validated_before_they_are_stored() {
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(
+        Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap(),
+    )))
+    .unwrap();
+
+    let mut cfg = svc.get_config().unwrap();
+    cfg.icons.set("not_a_screen", "#FF6B6B");
+    let err = svc.update_config("test", cfg.clone()).unwrap_err();
+    assert!(
+        format!("{err}").contains("not a navigation category"),
+        "unexpected error: {err}"
+    );
+
+    let mut cfg = svc.get_config().unwrap();
+    cfg.icons.set("alerts", "FF6B6");
+    let err = svc.update_config("test", cfg).unwrap_err();
+    assert!(
+        format!("{err}").contains("RRGGBB"),
+        "unexpected error: {err}"
+    );
+
+    // A well-formed override on a real category is accepted.
+    let mut cfg = svc.get_config().unwrap();
+    cfg.icons.set("alerts", "#FF6B6B");
+    assert!(svc.update_config("test", cfg).is_ok());
+}

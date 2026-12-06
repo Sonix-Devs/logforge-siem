@@ -41,7 +41,7 @@ pub use spring::{
 };
 pub use squircle::{squircle_path, squircle_signed_distance};
 pub use theme::{
-    contrast_ratio, diverging_ramp, sequential_ramp, CategoricalPalette, Rgba, SeverityPalette,
-    ThemeTokens,
+    contrast_ratio, diverging_ramp, icon_color, sequential_ramp, CategoricalPalette,
+    IconColorDefaults, Rgba, SeverityPalette, ThemeTokens,
 };
 pub use widgets::*;

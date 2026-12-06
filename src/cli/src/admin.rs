@@ -1,5 +1,6 @@
 use super::*;
 use logforge_service::SettingsBundle;
+use logforge_ui::theme::Rgba;
 use std::path::PathBuf;
 
 pub(crate) fn handle_dashboard_cmd(
@@ -289,6 +290,7 @@ pub(crate) fn handle_config_cmd(
                 &format!("Active theme set to {}", updated.theme.as_str()),
             )
         }
+        ConfigCmd::Icons { cmd } => handle_icon_cmd(service, cmd, fmt, out),
         ConfigCmd::Export { file } => {
             let bundle = service.export_settings_bundle()?;
             let json = serde_json::to_string_pretty(&bundle).map_err(|e| {
@@ -309,6 +311,83 @@ pub(crate) fn handle_config_cmd(
             service.import_settings_bundle("cli", bundle)?;
             writeln!(out, "Imported settings bundle from {}", file.display())
                 .map_err(|e| LogforgeError::io("stdout", &e))
+        }
+    }
+}
+
+fn handle_icon_cmd(
+    service: &LogforgeService,
+    cmd: IconCmd,
+    fmt: OutputFormat,
+    out: &mut impl Write,
+) -> Result<()> {
+    let mut cfg = service.get_config()?;
+    match cmd {
+        IconCmd::Mode { mode } => {
+            cfg.icons.mode = IconColorMode::parse(&mode).ok_or_else(|| {
+                LogforgeError::validation(
+                    "icons.mode",
+                    "must be `monochrome` or `colourful`",
+                    "Run `logforge config icons mode colourful`.",
+                )
+            })?;
+            let updated = service.update_config("cli", cfg)?;
+            print_item(
+                out,
+                fmt,
+                &updated,
+                &format!("Icon mode set to {}", updated.icons.mode.as_str()),
+            )
+        }
+        IconCmd::Set { category, hex } => {
+            let normalised = hex.trim();
+            let normalised = if normalised.starts_with('#') {
+                normalised.to_string()
+            } else {
+                format!("#{normalised}")
+            };
+            if Rgba::from_hex(&normalised).is_none() {
+                return Err(LogforgeError::validation(
+                    "icon_color",
+                    "must be a #RRGGBB colour",
+                    "Pass six hex digits, e.g. `#FF6B6B`.",
+                ));
+            }
+            cfg.icons.set(&category, &normalised);
+            cfg.icons.mode = IconColorMode::Colourful;
+            let updated = service.update_config("cli", cfg)?;
+            print_item(
+                out,
+                fmt,
+                &updated,
+                &format!("{category} icons now {normalised}"),
+            )
+        }
+        IconCmd::Reset => {
+            cfg.icons.overrides.clear();
+            let updated = service.update_config("cli", cfg)?;
+            print_item(
+                out,
+                fmt,
+                &updated,
+                "Icon colours reset to the defaults",
+            )
+        }
+        IconCmd::Show => {
+            let cfg = service.get_config()?;
+            let mut lines = vec![format!("mode: {}", cfg.icons.mode.as_str())];
+            // Report the dark-theme defaults; they are the reference table.
+            let theme = logforge_ui::theme::ThemeTokens::dark();
+            for (category, _) in logforge_ui::theme::IconColorDefaults::DARK {
+                let colour = logforge_ui::theme::icon_color(&category, &theme, &cfg.icons);
+                let source = if cfg.icons.overrides.contains_key(&category) {
+                    "custom"
+                } else {
+                    "default"
+                };
+                lines.push(format!("{category}: {} ({source})", colour.to_hex()));
+            }
+            print_item(out, fmt, &cfg.icons, &lines.join("\n"))
         }
     }
 }

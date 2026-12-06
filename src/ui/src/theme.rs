@@ -80,57 +80,66 @@ pub struct ThemeTokens {
     pub raised: Rgba,
     pub border: Rgba,
     pub component_border: Rgba,
+    pub hover: Rgba,
+    pub selected: Rgba,
     pub text_on_base: Rgba,
     pub text_on_surface: Rgba,
-    pub text_on_brand: Rgba,
-    pub text_on_highlight: Rgba,
-    pub brand: Rgba,
-    pub highlight: Rgba,
+    pub text_on_raised: Rgba,
+    pub text_secondary: Rgba,
+    pub text_on_primary: Rgba,
+    pub primary: Rgba,
+    pub focus: Rgba,
     pub radius_px: i32,
     pub radii: crate::material::RadiusScale,
 }
 
 impl ThemeTokens {
-    pub const NEAR_BLACK: Rgba = Rgba::rgb(0x0B, 0x0F, 0x14);
+    pub const NEAR_BLACK: Rgba = Rgba::rgb(0x1A, 0x1A, 0x1A);
     pub const PURE_WHITE: Rgba = Rgba::rgb(0xFF, 0xFF, 0xFF);
 
-    pub fn brand_light() -> Self {
+    pub fn light() -> Self {
         Self {
             name: "Light",
             is_dark: false,
-            base: Rgba::rgb(0xF6, 0xF7, 0xFA),
-            rail_sunken: Rgba::rgb(0xED, 0xEF, 0xF6),
-            surface: Self::PURE_WHITE,
+            base: Self::PURE_WHITE,
+            rail_sunken: Rgba::rgb(0xE9, 0xE9, 0xE9),
+            surface: Rgba::rgb(0xF3, 0xF3, 0xF3),
             raised: Self::PURE_WHITE,
-            border: Rgba::rgb(0xE0, 0xE3, 0xEF),
-            component_border: Rgba::rgb(0x6B, 0x74, 0x8B),
+            hover: Rgba::rgb(0xE8, 0xE8, 0xE8),
+            selected: Rgba::rgb(0xE6, 0xE6, 0xE6),
+            border: Rgba::rgb(0xD4, 0xD4, 0xD4),
+            component_border: Rgba::rgb(0x88, 0x88, 0x88),
             text_on_base: Self::NEAR_BLACK,
             text_on_surface: Self::NEAR_BLACK,
-            text_on_brand: Self::PURE_WHITE,
-            text_on_highlight: Self::NEAR_BLACK,
-            brand: Rgba::rgb(0x1E, 0x3A, 0x8A),
-            highlight: Rgba::rgb(0xE0, 0xA5, 0x26),
+            text_on_raised: Self::NEAR_BLACK,
+            text_secondary: Rgba::rgb(0x5F, 0x5F, 0x5F),
+            text_on_primary: Self::PURE_WHITE,
+            primary: Self::NEAR_BLACK,
+            focus: Self::NEAR_BLACK,
             radius_px: 10,
             radii: crate::material::RadiusScale::DEFAULT,
         }
     }
 
-    pub fn brand_dark() -> Self {
+    pub fn dark() -> Self {
         Self {
             name: "Dark",
             is_dark: true,
-            base: Rgba::rgb(0x0D, 0x13, 0x20),
-            rail_sunken: Rgba::rgb(0x0A, 0x0F, 0x19),
-            surface: Rgba::rgb(0x12, 0x1A, 0x2B),
-            raised: Rgba::rgb(0x18, 0x22, 0x3A),
-            border: Rgba::rgb(0x25, 0x30, 0x4A),
-            component_border: Rgba::rgb(0x6F, 0x7E, 0xA3),
+            base: Rgba::rgb(0x1E, 0x1E, 0x1E),
+            rail_sunken: Rgba::rgb(0x14, 0x14, 0x14),
+            surface: Rgba::rgb(0x25, 0x25, 0x26),
+            raised: Rgba::rgb(0x2D, 0x2D, 0x2D),
+            hover: Rgba::rgb(0x2C, 0x2C, 0x2C),
+            selected: Rgba::rgb(0x39, 0x39, 0x39),
+            border: Rgba::rgb(0x3C, 0x3C, 0x3C),
+            component_border: Rgba::rgb(0x85, 0x85, 0x85),
             text_on_base: Self::PURE_WHITE,
             text_on_surface: Self::PURE_WHITE,
-            text_on_brand: Self::PURE_WHITE,
-            text_on_highlight: Self::NEAR_BLACK,
-            brand: Rgba::rgb(0x35, 0x56, 0xBD),
-            highlight: Rgba::rgb(0xE0, 0xA5, 0x26),
+            text_on_raised: Self::PURE_WHITE,
+            text_secondary: Rgba::rgb(0xB8, 0xB8, 0xB8),
+            text_on_primary: Self::NEAR_BLACK,
+            primary: Self::PURE_WHITE,
+            focus: Self::PURE_WHITE,
             radius_px: 10,
             radii: crate::material::RadiusScale::DEFAULT,
         }
@@ -140,69 +149,24 @@ impl ThemeTokens {
         Self {
             name: "High Contrast",
             is_dark: true,
-            base: Self::NEAR_BLACK,
-            rail_sunken: Self::NEAR_BLACK,
-            surface: Rgba::rgb(0x10, 0x16, 0x22),
-            raised: Rgba::rgb(0x16, 0x20, 0x34),
+            base: Rgba::rgb(0x0A, 0x0A, 0x0A),
+            rail_sunken: Rgba::rgb(0x00, 0x00, 0x00),
+            surface: Rgba::rgb(0x14, 0x14, 0x14),
+            raised: Rgba::rgb(0x1C, 0x1C, 0x1C),
+            hover: Rgba::rgb(0x26, 0x26, 0x26),
+            selected: Rgba::rgb(0x33, 0x33, 0x33),
             border: Self::PURE_WHITE,
             component_border: Self::PURE_WHITE,
             text_on_base: Self::PURE_WHITE,
             text_on_surface: Self::PURE_WHITE,
-            text_on_brand: Self::PURE_WHITE,
-            text_on_highlight: Self::NEAR_BLACK,
-            brand: Rgba::rgb(0x2E, 0x54, 0xBA),
-            highlight: Rgba::rgb(0xF0, 0xB8, 0x30),
+            text_on_raised: Self::PURE_WHITE,
+            text_secondary: Rgba::rgb(0xD8, 0xD8, 0xD8),
+            text_on_primary: Rgba::rgb(0x0A, 0x0A, 0x0A),
+            primary: Self::PURE_WHITE,
+            focus: Self::PURE_WHITE,
             radius_px: 6,
             radii: crate::material::RadiusScale::DEFAULT,
         }
-    }
-
-    pub fn named_palette(preset: &str, dark: bool) -> Self {
-        let mut base = if dark {
-            Self::brand_dark()
-        } else {
-            Self::brand_light()
-        };
-        match preset {
-            "forest_amber" => {
-                base.name = if dark { "Forest Dark" } else { "Forest Light" };
-                base.brand = Rgba::rgb(0x1B, 0x5E, 0x3A);
-                base.highlight = Rgba::rgb(0xE0, 0xA5, 0x26);
-            }
-            "crimson_amber" => {
-                base.name = if dark {
-                    "Crimson Dark"
-                } else {
-                    "Crimson Light"
-                };
-                base.brand = Rgba::rgb(0x8E, 0x1C, 0x2C);
-                base.highlight = Rgba::rgb(0xE0, 0xA5, 0x26);
-            }
-            "graphite_cyan" => {
-                base.name = if dark {
-                    "Graphite Dark"
-                } else {
-                    "Graphite Light"
-                };
-                base.brand = Rgba::rgb(0x28, 0x4B, 0x63);
-                base.highlight = Rgba::rgb(0x52, 0xB7, 0xCC);
-            }
-            "plum_brass" => {
-                base.name = if dark { "Plum Dark" } else { "Plum Light" };
-                base.brand = Rgba::rgb(0x5B, 0x2C, 0x6F);
-                base.highlight = Rgba::rgb(0xD4, 0xAC, 0x3A);
-            }
-            "teal_coral" => {
-                base.name = if dark { "Teal Dark" } else { "Teal Light" };
-                base.brand = Rgba::rgb(0x11, 0x5E, 0x67);
-                base.highlight = Rgba::rgb(0xF2, 0x84, 0x6B);
-            }
-            _ => {}
-        }
-        if dark && contrast_ratio(base.brand, base.surface) < 3.0 {
-            base.brand = Rgba::rgb(0x2F, 0x68, 0x89);
-        }
-        base
     }
 
     pub fn preference(self) -> crate::material::LookPreference {
@@ -215,10 +179,109 @@ impl ThemeTokens {
 
     pub fn from_choice(choice: ThemeChoice) -> Self {
         match choice {
-            ThemeChoice::Light | ThemeChoice::FollowSystem => Self::brand_light(),
-            ThemeChoice::Dark => Self::brand_dark(),
+            ThemeChoice::Light | ThemeChoice::FollowSystem => Self::light(),
+            ThemeChoice::Dark => Self::dark(),
             ThemeChoice::HighContrast => Self::high_contrast(),
         }
+    }
+}
+
+pub struct IconColorDefaults;
+
+impl IconColorDefaults {
+    /// One colour per navigation category, ordered like `NAV_ITEMS` so the
+    /// Settings picker lists them in the same order the rail shows them.
+    /// Every entry clears 3:1 against the rail in its own theme.
+    pub const DARK: [(&'static str, &'static str); 14] = [
+        ("overview", "#4A9EFF"),
+        ("search", "#4A9EFF"),
+        ("saved_queries", "#6FA8FF"),
+        ("sources", "#3DD6C4"),
+        ("schema", "#8FD694"),
+        ("detections", "#C08CFF"),
+        ("alerts", "#FF6B6B"),
+        ("cases", "#FFB454"),
+        ("dashboards", "#5ADB7F"),
+        ("retention", "#D9A05B"),
+        ("notifications", "#FF9558"),
+        ("audit", "#9AA4B2"),
+        ("settings", "#A0A0A0"),
+        ("about", "#B0B0B0"),
+    ];
+
+    pub const LIGHT: [(&'static str, &'static str); 14] = [
+        ("overview", "#3E86D8"),
+        ("search", "#3E86D8"),
+        ("saved_queries", "#4C7FC4"),
+        ("sources", "#2A9387"),
+        ("schema", "#4F8A54"),
+        ("detections", "#9B71CE"),
+        ("alerts", "#D85A5A"),
+        ("cases", "#AA7838"),
+        ("dashboards", "#3C9255"),
+        ("retention", "#9A6B34"),
+        ("notifications", "#BF6F41"),
+        ("audit", "#7C8490"),
+        ("settings", "#848484"),
+        ("about", "#6E6E6E"),
+    ];
+
+    pub fn default_hex(nav_id: &str, dark: bool) -> Option<&'static str> {
+        let table = if dark { &Self::DARK } else { &Self::LIGHT };
+        table
+            .iter()
+            .find(|(id, _)| *id == nav_id)
+            .map(|(_, hex)| *hex)
+    }
+
+    pub fn surface_for(theme: &ThemeTokens) -> Rgba {
+        theme.rail_sunken
+    }
+
+    /// Nudge a user colour until it clears 3:1 on every surface the rail can
+    /// put behind an icon: the sunken rail itself, the raised travelling tile
+    /// and the hover fill. The worst of the three wins, so a colour that reads
+    /// on the bare rail but not inside the lens is lifted too.
+    pub fn nearest_readable(hex: &str, theme: &ThemeTokens) -> Rgba {
+        let mut candidate = Rgba::from_hex(hex).unwrap_or(theme.text_on_base);
+        let surfaces = [theme.rail_sunken, theme.raised, theme.hover];
+        let worst = |colour: Rgba| {
+            surfaces
+                .iter()
+                .map(|behind| contrast_ratio(colour, *behind))
+                .fold(f64::INFINITY, f64::min)
+        };
+        let mut lift = 1.0_f64;
+        while worst(candidate) < 3.0 && lift < 3.0 {
+            lift += 0.06;
+            candidate = lighten_towards(candidate, theme.is_dark, lift);
+        }
+        candidate
+    }
+}
+
+fn lighten_towards(color: Rgba, towards_light: bool, amount: f64) -> Rgba {
+    let t = (amount - 1.0).clamp(0.0, 1.0);
+    let (front, back) = if towards_light {
+        (Rgba::rgb(0xFF, 0xFF, 0xFF), color)
+    } else {
+        (Rgba::rgb(0x00, 0x00, 0x00), color)
+    };
+    lerp_rgba(back, front, t)
+}
+
+/// Resolves the colour an icon should be drawn in, given the theme and the
+/// user's icon colour setting. Monochrome returns the text colour.
+pub fn icon_color(
+    nav_id: &str,
+    theme: &ThemeTokens,
+    icons: &logforge_core::IconColors,
+) -> Rgba {
+    let default_hex =
+        IconColorDefaults::default_hex(nav_id, theme.is_dark).unwrap_or("#A0A0A0");
+    match icons.color_for(nav_id, default_hex) {
+        None => theme.text_on_base,
+        Some(hex) => IconColorDefaults::nearest_readable(&hex, theme),
     }
 }
 
@@ -286,10 +349,15 @@ impl SeverityPalette {
 }
 
 pub fn sequential_ramp(theme: &ThemeTokens) -> [Rgba; 7] {
+    let top = if theme.is_dark {
+        CategoricalPalette::DARK[0]
+    } else {
+        CategoricalPalette::LIGHT[0]
+    };
     let mut steps = [theme.base; 7];
     for (i, slot) in steps.iter_mut().enumerate() {
         let t = i as f64 / 6.0;
-        *slot = lerp_rgba(theme.base, theme.brand, t);
+        *slot = lerp_rgba(theme.base, top, t * 0.85 + 0.15);
     }
     steps
 }
@@ -322,115 +390,240 @@ fn lerp_rgba(a: Rgba, b: Rgba, t: f64) -> Rgba {
 mod tests {
     use super::*;
 
-    #[test]
-    fn wcag_22_aa_contrast_passes_in_every_theme_and_palette() {
-        let mut themes = vec![
-            ThemeTokens::brand_light(),
-            ThemeTokens::brand_dark(),
+    fn themes() -> Vec<ThemeTokens> {
+        vec![
+            ThemeTokens::light(),
+            ThemeTokens::dark(),
             ThemeTokens::high_contrast(),
-        ];
-        for p in [
-            "forest_amber",
-            "crimson_amber",
-            "graphite_cyan",
-            "plum_brass",
-            "teal_coral",
-        ] {
-            themes.push(ThemeTokens::named_palette(p, false));
-            themes.push(ThemeTokens::named_palette(p, true));
-        }
+        ]
+    }
 
-        for t in &themes {
-            for txt in [
-                t.text_on_base,
-                t.text_on_surface,
-                t.text_on_brand,
-                t.text_on_highlight,
+    #[test]
+    fn text_passes_four_and_a_half_to_one_on_every_surface() {
+        for t in themes() {
+            for (label, text, behind) in [
+                ("primary on base", t.text_on_base, t.base),
+                ("primary on rail", t.text_on_base, t.rail_sunken),
+                ("primary on panel", t.text_on_base, t.surface),
+                ("primary on raised", t.text_on_base, t.raised),
+                ("secondary on base", t.text_secondary, t.base),
+                ("secondary on rail", t.text_secondary, t.rail_sunken),
+                ("secondary on panel", t.text_secondary, t.surface),
+                ("secondary on raised", t.text_secondary, t.raised),
+                ("primary button label", t.text_on_primary, t.primary),
             ] {
+                let ratio = contrast_ratio(text, behind);
                 assert!(
-                    txt == ThemeTokens::NEAR_BLACK || txt == ThemeTokens::PURE_WHITE,
-                    "theme {} used grey/coloured text",
+                    ratio >= 4.5,
+                    "{}: {label} is {ratio:.2} to one",
                     t.name
                 );
             }
+        }
+    }
 
-            assert!(
-                contrast_ratio(t.text_on_base, t.base) >= 4.5,
-                "{}: text_on_base contrast < 4.5",
-                t.name
-            );
-            assert!(
-                contrast_ratio(t.text_on_surface, t.surface) >= 4.5,
-                "{}: text_on_surface contrast < 4.5",
-                t.name
-            );
-            assert!(
-                contrast_ratio(t.text_on_brand, t.brand) >= 4.5,
-                "{}: text_on_brand contrast < 4.5 ({:.2})",
-                t.name,
-                contrast_ratio(t.text_on_brand, t.brand)
-            );
-            assert!(
-                contrast_ratio(t.text_on_highlight, t.highlight) >= 4.5,
-                "{}: text_on_highlight contrast < 4.5 ({:.2})",
-                t.name,
-                contrast_ratio(t.text_on_highlight, t.highlight)
-            );
-            assert!(
-                contrast_ratio(t.component_border, t.surface) >= 3.0,
-                "{}: component_border contrast < 3.0",
-                t.name
-            );
-            assert!(
-                contrast_ratio(t.highlight, t.surface) >= 1.5,
-                "{}: highlight visibility check",
-                t.name
-            );
+    #[test]
+    fn control_boundaries_and_focus_rings_clear_three_to_one() {
+        for t in themes() {
+            for (label, behind) in [("base", t.base), ("panel", t.surface), ("raised", t.raised)] {
+                let boundary = contrast_ratio(t.component_border, behind);
+                assert!(
+                    boundary >= 3.0,
+                    "{}: control boundary on {label} is {boundary:.2} to one",
+                    t.name
+                );
+                let focus = contrast_ratio(t.focus, behind);
+                assert!(
+                    focus >= 3.0,
+                    "{}: focus ring on {label} is {focus:.2} to one",
+                    t.name
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_layers_are_visibly_apart_and_the_rail_is_the_darkest() {
+        for t in themes() {
+            let rail = t.rail_sunken.relative_luminance();
+            let base = t.base.relative_luminance();
+            let panel = t.surface.relative_luminance();
+            if t.is_dark {
+                assert!(
+                    rail < base && base < panel,
+                    "{}: the dark layers are not ordered rail < content < panel",
+                    t.name
+                );
+            } else {
+                assert!(
+                    rail < panel,
+                    "{}: the light rail is not darker than the panel",
+                    t.name
+                );
+            }
+            assert_ne!(t.base, t.surface, "{}: content and panel are one colour", t.name);
+            assert_ne!(t.hover, t.selected, "{}: hover and selected are one colour", t.name);
+        }
+    }
+
+    #[test]
+    fn greys_carry_no_hue() {
+        for t in themes() {
+            for (label, color) in [
+                ("base", t.base),
+                ("rail", t.rail_sunken),
+                ("surface", t.surface),
+                ("raised", t.raised),
+                ("hover", t.hover),
+                ("selected", t.selected),
+                ("border", t.border),
+                ("text", t.text_on_base),
+                ("secondary", t.text_secondary),
+            ] {
+                let max = color.r.max(color.g).max(color.b) as i32;
+                let min = color.r.min(color.g).min(color.b) as i32;
+                assert!(
+                    max - min <= 3,
+                    "{}: the {label} surface is tinted ({},{},{})",
+                    t.name,
+                    color.r,
+                    color.g,
+                    color.b
+                );
+            }
         }
     }
 
     #[test]
     fn severity_and_categorical_data_colors_have_3_to_1_surface_contrast() {
-        let light_surface = ThemeTokens::brand_light().surface;
-        let dark_surface = ThemeTokens::brand_dark().surface;
-
-        for sev in [
-            Severity::Critical,
-            Severity::High,
-            Severity::Medium,
-            Severity::Low,
-            Severity::Informational,
-        ] {
-            assert!(
-                contrast_ratio(SeverityPalette::color(sev, false), light_surface) >= 3.0,
-                "light severity {:?} < 3:1",
-                sev
-            );
-            assert!(
-                contrast_ratio(SeverityPalette::color(sev, true), dark_surface) >= 3.0,
-                "dark severity {:?} < 3:1",
-                sev
-            );
+        for t in themes() {
+            for sev in [
+                Severity::Critical,
+                Severity::High,
+                Severity::Medium,
+                Severity::Low,
+                Severity::Informational,
+            ] {
+                let ratio = contrast_ratio(SeverityPalette::color(sev, t.is_dark), t.base);
+                assert!(
+                    ratio >= 3.0,
+                    "{}: severity {:?} is {ratio:.2} to one",
+                    t.name,
+                    sev
+                );
+            }
         }
 
+        let light = ThemeTokens::light();
+        let dark = ThemeTokens::dark();
         for idx in 0..8 {
             assert!(
-                contrast_ratio(CategoricalPalette::color_at(idx, false), light_surface) >= 2.2,
+                contrast_ratio(CategoricalPalette::color_at(idx, false), light.base) >= 2.2,
                 "light categorical {idx}"
             );
             assert!(
-                contrast_ratio(CategoricalPalette::color_at(idx, true), dark_surface) >= 3.0,
+                contrast_ratio(CategoricalPalette::color_at(idx, true), dark.base) >= 3.0,
                 "dark categorical {idx}"
             );
         }
 
-        let seq = sequential_ramp(&ThemeTokens::brand_light());
-        assert_eq!(seq[0], ThemeTokens::brand_light().base);
-        assert_eq!(seq[6], ThemeTokens::brand_light().brand);
-
-        let div = diverging_ramp(&ThemeTokens::brand_dark());
-        assert_eq!(div[3], ThemeTokens::brand_dark().surface);
+        let seq = sequential_ramp(&light);
+        assert_eq!(seq[6], lerp_rgba(light.base, CategoricalPalette::LIGHT[0], 1.0));
+        let div = diverging_ramp(&dark);
+        assert_eq!(div[3], dark.surface);
         assert_ne!(div[0], div[6]);
+    }
+
+    #[test]
+    fn every_icon_colour_keeps_three_to_one_on_the_rail() {
+        for t in themes() {
+            for (id, hex) in IconColorDefaults::DARK.iter().chain(IconColorDefaults::LIGHT.iter()) {
+                let color = IconColorDefaults::nearest_readable(hex, &t);
+                let ratio = contrast_ratio(color, IconColorDefaults::surface_for(&t));
+                assert!(
+                    ratio >= 3.0,
+                    "{}: the {id} icon is {ratio:.2} to one on the rail",
+                    t.name
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_user_colour_that_is_too_dark_is_lifted_until_it_reads() {
+        for (theme, hex) in [
+            (ThemeTokens::dark(), "#101010"),
+            (ThemeTokens::dark(), "#123456"),
+            (ThemeTokens::light(), "#FAFAFA"),
+            (ThemeTokens::light(), "#CCCCCC"),
+        ] {
+            let fixed = IconColorDefaults::nearest_readable(hex, &theme);
+            for behind in [theme.rail_sunken, theme.raised, theme.hover] {
+                let ratio = contrast_ratio(fixed, behind);
+                assert!(
+                    ratio >= 3.0,
+                    "{} kept {hex} as {} at {ratio:.2}:1",
+                    theme.name,
+                    fixed.to_hex()
+                );
+            }
+            // The lift must stay close to what the user picked: it is a nudge,
+            // not a replacement.
+            let moved = (i32::from(fixed.r) - i32::from(Rgba::from_hex(hex).unwrap().r)).abs();
+            assert!(
+                moved <= 0x90,
+                "{} moved {hex} too far ({} on the red channel)",
+                theme.name,
+                moved
+            );
+        }
+    }
+
+    #[test]
+    fn monochrome_icons_follow_the_text_colour_and_colourful_ones_do_not() {
+        use logforge_core::{IconColorMode, IconColors};
+        let dark = ThemeTokens::dark();
+        let plain = IconColors::default();
+        assert_eq!(icon_color("alerts", &dark, &plain), dark.text_on_base);
+
+        let mut colourful = IconColors {
+            mode: IconColorMode::Colourful,
+            overrides: Default::default(),
+        };
+        let alerts = icon_color("alerts", &dark, &colourful);
+        assert_ne!(alerts, dark.text_on_base);
+
+        colourful.set("alerts", "#00FF00");
+        assert_eq!(
+            icon_color("alerts", &dark, &colourful),
+            Rgba::from_hex("#00FF00").unwrap()
+        );
+        colourful.reset("alerts");
+        assert_eq!(icon_color("alerts", &dark, &colourful), alerts);
+    }
+
+    #[test]
+    fn a_glass_tint_is_neutral_and_keeps_text_readable() {
+        for t in themes() {
+            for layer in [
+                crate::material::Layer::Panel,
+                crate::material::Layer::Card,
+                crate::material::Layer::Floating,
+            ] {
+                let recipe = crate::material::GlassRecipe::for_layer_on(layer, t.is_dark);
+                let spread = recipe.tint.r.max(recipe.tint.g).max(recipe.tint.b) as i32
+                    - recipe.tint.r.min(recipe.tint.g).min(recipe.tint.b) as i32;
+                assert!(spread <= 3, "{} {:?}: the glass tint is tinted", t.name, layer);
+                let over_base = composite(recipe.tint, recipe.tint_alpha, t.base);
+                assert!(
+                    contrast_ratio(t.text_on_base, over_base) >= 4.5,
+                    "{} {:?}: glass keeps {:.2}",
+                    t.name,
+                    layer,
+                    contrast_ratio(t.text_on_base, over_base)
+                );
+            }
+        }
     }
 
     fn composite(tint: Rgba, alpha: u8, behind: Rgba) -> Rgba {
@@ -446,86 +639,21 @@ mod tests {
     }
 
     #[test]
-    fn every_palette_has_a_glass_tint_that_keeps_text_readable() {
-        let mut themes = vec![ThemeTokens::brand_light(), ThemeTokens::brand_dark()];
-        for name in [
-            "forest_amber",
-            "crimson_amber",
-            "graphite_cyan",
-            "plum_brass",
-            "teal_coral",
-        ] {
-            themes.push(ThemeTokens::named_palette(name, false));
-            themes.push(ThemeTokens::named_palette(name, true));
-        }
-        for theme in &themes {
-            for layer in [
-                crate::material::Layer::Panel,
-                crate::material::Layer::Card,
-                crate::material::Layer::Floating,
-            ] {
-                let recipe = crate::material::GlassRecipe::for_layer_on(layer, theme.is_dark);
-                let over_base = composite(recipe.tint, recipe.tint_alpha, theme.base);
-                assert!(
-                    contrast_ratio(theme.text_on_base, over_base) >= 4.5,
-                    "{} {:?}: glass tint keeps {:.2}",
-                    theme.name,
-                    layer,
-                    contrast_ratio(theme.text_on_base, over_base)
-                );
-            }
-        }
-    }
-
-    #[test]
-    fn text_over_a_glass_surface_keeps_4_5_to_1() {
-        for theme in [
-            ThemeTokens::brand_light(),
-            ThemeTokens::brand_dark(),
-            ThemeTokens::high_contrast(),
-        ] {
-            for layer in [
-                crate::material::Layer::Panel,
-                crate::material::Layer::Card,
-                crate::material::Layer::Floating,
-            ] {
-                let recipe = crate::material::GlassRecipe::for_layer_on(layer, theme.is_dark);
-                let over_base = composite(recipe.tint, recipe.tint_alpha, theme.base);
-                let over_surface = composite(recipe.tint, recipe.tint_alpha, theme.surface);
-                assert!(
-                    contrast_ratio(theme.text_on_base, over_base) >= 4.5,
-                    "{} {:?}: text over glass at 4.5:1 ({:.2})",
-                    theme.name,
-                    layer,
-                    contrast_ratio(theme.text_on_base, over_base)
-                );
-                assert!(
-                    contrast_ratio(theme.text_on_surface, over_surface) >= 4.5,
-                    "{} {:?}: surface text over glass ({:.2})",
-                    theme.name,
-                    layer,
-                    contrast_ratio(theme.text_on_surface, over_surface)
-                );
-            }
-        }
-    }
-
-    #[test]
     fn radii_are_ordered_and_on_the_agreed_scale() {
-        let radii = ThemeTokens::brand_dark().radii.values();
+        let radii = ThemeTokens::dark().radii.values();
         assert_eq!(radii, [6, 10, 14, 20, 28]);
         assert!(radii.windows(2).all(|pair| pair[0] < pair[1]));
         assert!(radii.iter().all(|value| value % 2 == 0));
     }
 
     #[test]
-    fn high_contrast_asks_for_solid_and_brand_dark_for_automatic() {
+    fn high_contrast_asks_for_solid_and_dark_for_automatic() {
         assert_eq!(
             ThemeTokens::high_contrast().preference(),
             crate::material::LookPreference::Solid
         );
         assert_eq!(
-            ThemeTokens::brand_dark().preference(),
+            ThemeTokens::dark().preference(),
             crate::material::LookPreference::Automatic
         );
     }

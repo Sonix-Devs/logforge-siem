@@ -223,7 +223,13 @@ impl GuiApp {
                     .histogram
                     .iter()
                     .take(36)
-                    .map(|b| (String::new(), b.count, Some(self.theme.brand)))
+                    .map(|b| {
+                        (
+                            String::new(),
+                            b.count,
+                            Some(CategoricalPalette::color_at(0, self.theme.is_dark)),
+                        )
+                    })
                     .collect();
                 render_bar_chart(
                     canvas,
@@ -404,7 +410,7 @@ impl GuiApp {
             canvas,
             area,
             &rows,
-            &vec![Some(self.theme.brand); rows.len()],
+            &vec![Some(CategoricalPalette::color_at(0, self.theme.is_dark)); rows.len()],
             "No sources configured. Add a file or directory source.",
             &self.theme,
         );

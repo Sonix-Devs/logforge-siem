@@ -16,7 +16,9 @@ Terminal rendering additionally honors `NO_COLOR` (forces monochrome output) and
 |---|---|---|---|---|
 | `database_path` | Data | Platform local data dir | Writable parent directory + file path | `--db <PATH>`, `LOGFORGE_DB` |
 | `theme` | Appearance | `light` | `light`, `dark`, `follow_system`, `high_contrast` | `logforge config theme <THEME>` |
-| `palette` | Appearance | `brand` | `brand`, `forest_amber`, `crimson_amber`, `graphite_cyan`, `plum_brass`, `teal_coral`, `custom` | `SettingsBundle` JSON import |
+| `icons.mode` | Appearance | `monochrome` | `monochrome`, `colourful` | `logforge config icons mode <MODE>` |
+| `icons.overrides` | Appearance | `{}` (empty) | `"<category>": "#RRGGBB"`, one entry per navigation category | `logforge config icons set <CATEGORY> <HEX>` |
+| `icons` (reset) | Appearance | — | Clears every per-category override | `logforge config icons reset` |
 | `density_compact` | Appearance | `false` | `true`, `false` | `logforge config set density_compact` |
 | `text_scale_percent` | Appearance | `100` | `100..=200` (percent) | `logforge config set text_scale_percent` |
 | `reduced_motion` | Appearance | `false` | `true`, `false` (disables rail stagger and slide tweens) | `logforge config set reduced_motion` |

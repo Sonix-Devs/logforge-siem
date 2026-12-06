@@ -21,6 +21,7 @@ use std::time::{Duration, Instant};
 mod runner;
 mod screens;
 
+pub use crossterm::event::{KeyCode as InputKey, KeyModifiers as InputModifiers};
 pub use runner::{render_frames_headless, run_tui};
 
 pub const TUI_CAPABILITIES: &[&str] = &[
@@ -187,6 +188,20 @@ impl TuiApp {
         match code {
             KeyCode::Char('q') => self.should_quit = true,
             KeyCode::Char('[') => self.rail_expanded = !self.rail_expanded,
+            KeyCode::Char('I') => {
+                // Keep the TUI and the GUI on the same stored setting.
+                if let Ok(mut cfg) = self.service.get_config() {
+                    cfg.icons.mode = match cfg.icons.mode {
+                        IconColorMode::Monochrome => IconColorMode::Colourful,
+                        IconColorMode::Colourful => IconColorMode::Monochrome,
+                    };
+                    let label = cfg.icons.mode.as_str();
+                    match self.service.update_config("tui", cfg) {
+                        Ok(_) => self.status_line = format!("Icon colours: {label}"),
+                        Err(e) => self.status_line = format!("Could not save icon mode: {e}"),
+                    }
+                }
+            }
             KeyCode::Char('/') => {
                 self.selected_nav = 1;
                 self.editing_query = true;

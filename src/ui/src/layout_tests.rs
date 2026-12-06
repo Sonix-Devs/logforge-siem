@@ -105,7 +105,7 @@ fn every_shot_has_the_expected_pixel_size() {
 
 #[test]
 fn the_rail_paints_its_items_and_its_badges() {
-    let theme = ThemeTokens::brand_dark();
+    let theme = ThemeTokens::dark();
     let mut canvas = Canvas::new(1280, 800, theme.base);
     canvas.record_layout();
     let mut rail = NavRailState::new(true, "overview", 1280);
@@ -135,7 +135,7 @@ fn the_rail_paints_its_items_and_its_badges() {
 
 #[test]
 fn the_collapsed_rail_stays_narrow_and_keeps_its_short_codes() {
-    let theme = ThemeTokens::brand_dark();
+    let theme = ThemeTokens::dark();
     let mut canvas = Canvas::new(1280, 800, theme.base);
     canvas.record_layout();
     let rail = NavRailState::new(false, "overview", 1280);
@@ -151,7 +151,7 @@ fn the_collapsed_rail_stays_narrow_and_keeps_its_short_codes() {
 
 #[test]
 fn reduced_motion_does_not_change_the_layout() {
-    let theme = ThemeTokens::brand_dark();
+    let theme = ThemeTokens::dark();
     let render = |reduced: bool| {
         let mut canvas = Canvas::new(1280, 800, theme.base);
         canvas.record_layout();

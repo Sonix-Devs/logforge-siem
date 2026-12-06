@@ -65,9 +65,9 @@ impl GlassRecipe {
     pub fn for_layer_on(layer: Layer, dark: bool) -> Self {
         let base = Self {
             tint: if dark {
-                Rgba::new(14, 16, 22, 255)
+                Rgba::new(0x1E, 0x1E, 0x1E, 255)
             } else {
-                Rgba::new(0xF6, 0xF7, 0xFA, 255)
+                Rgba::new(0xF3, 0xF3, 0xF3, 255)
             },
             tint_alpha: 96,
             blur_radius: 16.0,

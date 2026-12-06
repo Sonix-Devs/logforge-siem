@@ -125,9 +125,9 @@ impl LookVariant {
 
     pub fn theme(self) -> ThemeTokens {
         if self.dark {
-            ThemeTokens::brand_dark()
+            ThemeTokens::dark()
         } else {
-            ThemeTokens::brand_light()
+            ThemeTokens::light()
         }
     }
 

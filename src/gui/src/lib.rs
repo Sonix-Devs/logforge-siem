@@ -6,6 +6,20 @@ use std::path::Path;
 
 const OFFLINE_USAGE_DOC: &str = include_str!("../../../docs/USAGE.md");
 
+pub const SETTINGS_SECTIONS: &[&str] = &[
+    "Appearance",
+    "Launch",
+    "Data",
+    "Notifications",
+    "Network (All Off)",
+    "Ingestion",
+    "Redaction",
+    "Detection",
+    "Retention",
+    "Category Colours",
+    "Advanced",
+];
+
 mod screens_intake;
 mod screens_ops;
 mod window;
@@ -31,6 +45,17 @@ pub const GUI_CAPABILITIES: &[&str] = &[
     "drag_drop_ingest",
 ];
 
+/// A clickable control drawn by the Settings screen. Kept separate from the
+/// generic focus regions because the names are per-category and therefore owned.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SettingsAction {
+    Theme(ThemeChoice),
+    IconMode(IconColorMode),
+    IconColour(String),
+    IconReset,
+    Section(String),
+}
+
 pub struct GuiApp {
     pub service: LogforgeService,
     pub config: AppConfig,
@@ -52,6 +77,7 @@ pub struct GuiApp {
     pub resize_drag: Option<(usize, i32)>,
     pub last_pointer: (i32, i32),
     pub focus_regions: std::cell::RefCell<Vec<(&'static str, Rect)>>,
+    pub settings_actions: std::cell::RefCell<Vec<(SettingsAction, Rect)>>,
     brand_logo: Option<(u32, u32, Vec<u8>)>,
 }
 
@@ -59,7 +85,8 @@ impl GuiApp {
     pub fn new(service: LogforgeService, width: u32) -> Result<Self> {
         let config = service.get_config()?;
         let theme = ThemeTokens::from_choice(config.theme);
-        let rail = NavRailState::new(config.rail_expanded, &config.last_screen, width);
+        let mut rail = NavRailState::new(config.rail_expanded, &config.last_screen, width);
+        rail.icons = config.icons.clone();
         let table = DataTableState::new(default_columns());
         let brand_logo = try_load_png_rgba(Path::new("assets/brand/sonix-devs.png"));
 
@@ -84,6 +111,7 @@ impl GuiApp {
             resize_drag: None,
             last_pointer: (0, 0),
             focus_regions: std::cell::RefCell::new(Vec::new()),
+            settings_actions: std::cell::RefCell::new(Vec::new()),
             brand_logo,
         })
     }
@@ -98,6 +126,7 @@ impl GuiApp {
 
     pub fn begin_frame_regions(&self) {
         self.focus_regions.borrow_mut().clear();
+        self.settings_actions.borrow_mut().clear();
     }
 
     pub fn focus_at(&self, x: i32, y: i32) -> Option<&'static str> {
@@ -109,6 +138,16 @@ impl GuiApp {
     }
 
     pub fn press_at(&mut self, x: i32, y: i32) {
+        let action = self
+            .settings_actions
+            .borrow()
+            .iter()
+            .rev()
+            .find_map(|(action, rect)| rect.contains(x, y).then(|| action.clone()));
+        if let Some(action) = action {
+            self.apply_settings_action(action);
+            return;
+        }
         if let Some(field) = self.focus_at(x, y) {
             self.search_editing = field == "search";
             self.status_banner = if self.search_editing {
@@ -243,6 +282,65 @@ impl GuiApp {
             }
             _ => false,
         }
+    }
+
+    /// Run one Settings -> Appearance control. Every change is persisted
+    /// through the service so the GUI, the TUI and the config file agree.
+    pub fn apply_settings_action(&mut self, action: SettingsAction) {
+        match action {
+            SettingsAction::Theme(choice) => {
+                self.config.theme = choice;
+                self.sync_theme();
+            }
+            SettingsAction::IconMode(mode) => self.config.icons.mode = mode,
+            SettingsAction::IconColour(category) => {
+                // Cycle to the next readable default for that category; a real
+                // picker would open the colour wheel here.
+                let next = Self::next_icon_colour(&category, &self.theme, &self.config.icons);
+                self.config.icons.set(&category, &next);
+            }
+            SettingsAction::IconReset => self.config.icons.overrides.clear(),
+            SettingsAction::Section(name) => {
+                if let Some(idx) = SETTINGS_SECTIONS.iter().position(|s| *s == name) {
+                    self.settings_section = idx;
+                }
+            }
+        }
+        self.sync_theme();
+        self.rail.icons = self.config.icons.clone();
+        match self.service.update_config("gui", self.config.clone()) {
+            Ok(saved) => {
+                self.config = saved;
+                self.status_banner = "Appearance saved".to_string();
+            }
+            Err(e) => self.status_banner = format!("Could not save appearance: {e}"),
+        }
+    }
+
+    /// The next distinct default colour after the category's current one, so
+    /// repeated presses walk a readable palette instead of a raw colour wheel.
+    fn next_icon_colour(category: &str, theme: &ThemeTokens, icons: &IconColors) -> String {
+        let catalogue = if theme.is_dark {
+            &IconColorDefaults::DARK
+        } else {
+            &IconColorDefaults::LIGHT
+        };
+        let current = icon_color(category, theme, icons).to_hex();
+        let at = catalogue
+            .iter()
+            .position(|(_, hex)| hex.eq_ignore_ascii_case(&current))
+            .unwrap_or(0);
+        catalogue[(at + 1) % catalogue.len()].1.to_string()
+    }
+
+    pub fn sync_theme(&mut self) {
+        self.theme = ThemeTokens::from_choice(self.config.theme);
+    }
+
+    /// Load the persisted appearance into the live widgets.
+    pub fn sync_appearance(&mut self) {
+        self.theme = ThemeTokens::from_choice(self.config.theme);
+        self.rail.icons = self.config.icons.clone();
     }
 
     pub fn toggle_rail(&mut self) {
@@ -383,7 +481,7 @@ impl GuiApp {
         if let Some((url, preview)) = &self.external_url_dialog {
             let dlg = Rect::new((win_w - 560) / 2, (win_h - 180) / 2, 560, 180);
             canvas.fill_rounded_rect(dlg, 10, self.theme.raised);
-            canvas.stroke_rounded_rect(dlg, 10, self.theme.brand);
+            canvas.stroke_rounded_rect(dlg, 10, self.theme.primary);
             canvas.draw_text(
                 dlg.x + 20,
                 dlg.y + 20,

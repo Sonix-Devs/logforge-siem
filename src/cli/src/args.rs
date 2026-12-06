@@ -406,6 +406,23 @@ pub enum ConfigCmd {
     Export { file: PathBuf },
     Import { file: PathBuf },
     Theme { choice: String },
+    /// Icon colours: monochrome (default) or colourful per category.
+    Icons {
+        #[command(subcommand)]
+        cmd: IconCmd,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum IconCmd {
+    /// Switch between monochrome and colourful icons.
+    Mode { mode: String },
+    /// Give one navigation category its own colour, e.g. `icons set alerts #FF6B6B`.
+    Set { category: String, hex: String },
+    /// Drop every per-category colour and return to the defaults.
+    Reset,
+    /// Print the active mode and every category colour.
+    Show,
 }
 
 #[derive(Debug, Subcommand)]
