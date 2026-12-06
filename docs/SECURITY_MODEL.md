@@ -41,3 +41,26 @@ LogForge-SIEM processes untrusted, attacker-controlled log lines locally on an a
 - `logforge notifier install` writes only per-user autostart entries (`~/.config/autostart/`, `~/Library/LaunchAgents/`, or `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\`), requiring no root or administrator privileges.
 - `sanitize_notification_text` emits only event category, severity label, record ID, and bounded summary metadata—never raw log lines or extracted credentials.
 - GitHub Actions workflows default to `permissions: contents: read`, pin every third-party action to a 40-character commit SHA, run CodeQL and OpenSSF Scorecard, and enforce permissive-only crate licenses via `cargo-deny` (`deny.toml`) and `dependency-review`.
+
+## 7. Operator-supplied appearance is bounded too
+
+Icon colours are the one piece of appearance an operator can type, and they
+reach a painter that runs on every frame, so they are treated as input rather
+than as a preference:
+
+- `AppConfig::validate` refuses a category that is not one of the fourteen
+  navigation ids and a value that is not six hex digits, with the field named.
+  The GUI, the TUI and `logforge config icons set` all save through
+  `LogforgeService::update_config`, so the check cannot be bypassed by picking
+  a different front end.
+- The stored value is never used as a shell string, a path or a format string.
+  It is parsed to three bytes and then blended towards white or black in RGB
+  until it clears 3 to 1 against the rail, the raised tile and the hover fill,
+  which bounds both what is drawn and how far a hostile value can push the
+  palette.
+- A value that does not parse at paint time falls back to the theme's text
+  colour, so a hand-edited config file with garbage in `icons.overrides` paints
+  monochrome icons instead of failing a frame.
+
+The full unit-by-unit audit that produced this section, including its one open
+finding, is in `docs/THREAT_MODEL.md`.

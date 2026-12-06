@@ -13,6 +13,14 @@ The format follows Keep a Changelog and Semantic Versioning.
 
 ### Changed
 
+- The interface has no brand colour: `ThemeTokens` is rebuilt around neutral
+  surfaces with a white or `#1E1E1E` canvas and a darker navigation rail, and
+  `PaletteName`, the ink-blue fill and the gold highlight are deleted.
+- Icons are monochrome by default and take the text colour; `icons.mode` and
+  per-category `icons.overrides` in the config file add an optional Colourful
+  mode that Settings, the TUI and `logforge config icons` all share.
+- The seven diagram pages and the social preview are drawn from the neutral
+  palette, and `docs/DESIGN.md` records the new tables.
 - Interface text is drawn from embedded Inter and JetBrains Mono outlines with anti-aliased, sub-pixel positioning and a cached glyph atlas, replacing the eight by eight bitmap font; every label is measured before layout so it truncates with an ellipsis instead of overflowing.
 - Navigation and action icons are vector line paths on a twenty four unit grid with a single stroke weight, replacing the two letter codes.
 - Canvas drawing gained coverage-based anti-aliased strokes, circles and polygons, and a shared blend primitive.
@@ -20,14 +28,18 @@ The format follows Keep a Changelog and Semantic Versioning.
 
 ### Security
 
+- Icon colours set through `AppConfig.icons` are validated before they are
+  stored: the category must be one of the fourteen navigation ids and the value
+  must be six hex digits. A bad entry is refused with the field named rather
+  than saved and painted later. Found by the round-five unit audit.
+- The round-five audit is written up in `docs/THREAT_MODEL.md`, unit by unit,
+  with its one open finding recorded and the reason it is not fixed in this
+  change.
 - The query parser refuses an expression that nests deeper than 64 levels, so a query built from thousands of parentheses or `NOT` operators returns a syntax error instead of overflowing the stack. Found by the new hostile input test.
 
 - Redaction patterns supplied through the admin bundle are now bounded to 64 patterns, 4 KiB of pattern text each, and the regex engine's 4 MiB compiled size limit, so a pattern with nested repetition can no longer stall ingest.
 - The default redactor no longer calls `expect`, removing the last panic on the ingest path.
 - Added libFuzzer targets for the query lexer, the query parser and compiler, and all seven line parsers, plus a deterministic hostile-input test that runs on stable CI.
-
-### Changed
-
 - Rebuilt all seven diagram pages on a 20 px grid with fixed card sizes, gutter-routed edges and labels placed on their own edge, so nothing overlaps and no text or label is clipped.
 - Streamlined documentation and contributor guide (`CONTRIBUTING.md`, `docs/KNOWN_ISSUES.md`, `docs/INSTALLATION.md`) and consolidated release instructions into `CONTRIBUTING.md`.
 - Updated `README.md`, `Makefile` (`make demo`, `make run`, `make run-tui`), `scripts/demo.sh`, and `docs/TROUBLESHOOTING.md` with step-by-step quick-start workflows across GUI, TUI, and CLI.

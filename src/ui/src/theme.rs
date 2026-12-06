@@ -20,13 +20,12 @@ impl Rgba {
 
     pub fn from_hex(hex: &str) -> Option<Self> {
         let s = hex.trim().strip_prefix('#').unwrap_or(hex.trim());
-        if s.len() != 6 {
+        let bytes = s.as_bytes();
+        if bytes.len() != 6 || !bytes.iter().all(u8::is_ascii_hexdigit) {
             return None;
         }
-        let r = u8::from_str_radix(&s[0..2], 16).ok()?;
-        let g = u8::from_str_radix(&s[2..4], 16).ok()?;
-        let b = u8::from_str_radix(&s[4..6], 16).ok()?;
-        Some(Self::rgb(r, g, b))
+        let pair = |i: usize| u8::from_str_radix(&s[i..i + 2], 16).ok();
+        Some(Self::rgb(pair(0)?, pair(2)?, pair(4)?))
     }
 
     pub fn to_hex(self) -> String {
@@ -636,6 +635,39 @@ mod tests {
             mix(tint.g, behind.g),
             mix(tint.b, behind.b),
         )
+    }
+
+    #[test]
+    fn a_colour_that_is_not_six_ascii_hex_digits_is_refused_not_panicked() {
+        for bad in [
+            "",
+            "#",
+            "#12345",
+            "#1234567",
+            "GGGGGG",
+            "#GG0000",
+            "\u{e9}\u{e9}\u{e9}",
+            "#\u{e9}\u{e9}\u{e9}",
+            "  ",
+        ] {
+            assert!(
+                Rgba::from_hex(bad).is_none(),
+                "{bad:?} was accepted as a colour"
+            );
+        }
+        for good in ["#FF6B6B", "ff6b6b", "FF6B6B", " #ff6b6b "] {
+            assert_eq!(
+                Rgba::from_hex(good),
+                Some(Rgba::rgb(0xFF, 0x6B, 0x6B)),
+                "{good:?} was refused"
+            );
+        }
+        let dark = ThemeTokens::dark();
+        assert_eq!(
+            IconColorDefaults::nearest_readable("\u{e9}\u{e9}\u{e9}", &dark),
+            dark.text_on_base,
+            "a garbage override must fall back to the text colour"
+        );
     }
 
     #[test]
