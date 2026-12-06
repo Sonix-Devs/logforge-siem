@@ -896,3 +896,43 @@ fn a_missing_desktop_notifier_falls_back_to_an_in_window_toast() {
     gui.render_frame(&mut canvas, 139.0);
     assert!(gui.toast.is_none(), "the toast outlived its lifetime");
 }
+
+#[cfg(feature = "gui")]
+#[test]
+fn the_settings_filter_and_guide_search_take_typing_once_clicked() {
+    let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
+    let mut gui = logforge_gui::GuiApp::new(svc, 1280).unwrap();
+
+    assert!(
+        gui.edit_target.is_none(),
+        "a field was focused before one was clicked"
+    );
+    gui.begin_edit(logforge_gui::EditTarget::SettingsFilter);
+    assert_eq!(gui.edit_target, Some(logforge_gui::EditTarget::SettingsFilter));
+    assert!(
+        !gui.search_editing,
+        "focusing the settings filter also claimed the search box"
+    );
+    for c in "icon".chars() {
+        gui.type_char(c);
+    }
+    assert_eq!(gui.settings_search, "icon");
+    gui.backspace();
+    assert_eq!(gui.settings_search, "ico");
+    assert_eq!(gui.search_input, "*", "the settings filter wrote to search");
+
+    gui.begin_edit(logforge_gui::EditTarget::AboutSearch);
+    for c in "export".chars() {
+        gui.type_char(c);
+    }
+    assert_eq!(gui.about_search, "export");
+    assert_eq!(
+        gui.settings_search, "ico",
+        "the guide search wrote to the settings filter"
+    );
+    gui.end_edit();
+    assert!(gui.edit_target.is_none());
+    gui.type_char('z');
+    assert_eq!(gui.about_search, "export", "typing still reached a field");
+}

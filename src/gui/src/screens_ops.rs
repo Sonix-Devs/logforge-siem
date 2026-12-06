@@ -372,12 +372,14 @@ impl GuiApp {
     pub(crate) fn render_settings(&self, canvas: &mut Canvas, area: Rect) {
         canvas.fill_rounded_rect(area, 8, self.theme.surface);
         canvas.stroke_rounded_rect(area, 8, self.theme.border);
+        let filter = Rect::new(area.x + 12, area.y + 24, 180, 24);
+        self.register_focus_region("settings_filter", filter);
         draw_text_input(
             canvas,
-            Rect::new(area.x + 12, area.y + 24, 180, 24),
+            filter,
             "Filter Settings",
             &self.settings_search,
-            false,
+            self.edit_target == Some(EditTarget::SettingsFilter),
             &self.theme,
         );
         let sections = SETTINGS_SECTIONS;
@@ -519,12 +521,14 @@ impl GuiApp {
                 );
             }
             1 => {
+                let guide = Rect::new(area.x + 20, body_y + 12, 320, 24);
+                self.register_focus_region("about_search", guide);
                 draw_text_input(
                     canvas,
-                    Rect::new(area.x + 20, body_y + 12, 320, 24),
+                    guide,
                     "Search Offline Usage Guide",
                     &self.about_search,
-                    false,
+                    self.edit_target == Some(EditTarget::AboutSearch),
                     &self.theme,
                 );
                 let needle = self.about_search.to_ascii_lowercase();

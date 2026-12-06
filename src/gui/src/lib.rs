@@ -46,6 +46,13 @@ pub const GUI_CAPABILITIES: &[&str] = &[
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EditTarget {
+    Search,
+    SettingsFilter,
+    AboutSearch,
+}
+
 pub enum SettingsAction {
     Theme(ThemeChoice),
     IconMode(IconColorMode),
@@ -70,6 +77,7 @@ pub struct GuiApp {
     pub about_search: String,
     pub settings_section: usize,
     pub settings_search: String,
+    pub edit_target: Option<EditTarget>,
     pub external_url_dialog: Option<(String, String)>,
     pub undo_stack: Vec<(String, String)>,
     pub status_banner: String,
@@ -105,6 +113,7 @@ impl GuiApp {
             about_search: String::new(),
             settings_section: 0,
             settings_search: String::new(),
+            edit_target: None,
             external_url_dialog: None,
             undo_stack: Vec::new(),
             status_banner: "Ready (offline SQLite WAL mode)".to_string(),
@@ -162,16 +171,17 @@ impl GuiApp {
             self.apply_settings_action(action);
             return;
         }
-        if let Some(field) = self.focus_at(x, y) {
-            self.search_editing = field == "search";
-            self.status_banner = if self.search_editing {
-                "Search focused".to_string()
-            } else {
-                "Search unfocused".to_string()
-            };
+        let target = match self.focus_at(x, y) {
+            Some("search") => Some(EditTarget::Search),
+            Some("settings_filter") => Some(EditTarget::SettingsFilter),
+            Some("about_search") => Some(EditTarget::AboutSearch),
+            _ => None,
+        };
+        if let Some(target) = target {
+            self.begin_edit(target);
             return;
         }
-        self.search_editing = false;
+        self.end_edit();
         let bounds = self.table.last_bounds();
         let row_count = DataTableState::visible_row_count(bounds);
         if let Some(column) = self
@@ -255,34 +265,66 @@ impl GuiApp {
     }
 
     pub fn type_char(&mut self, ch: char) {
-        if !self.search_editing || ch.is_control() {
+        if ch.is_control() {
             return;
         }
-        if self.search_input.chars().count() >= 4096 {
-            self.status_banner = "Search query is at the 4096 character limit".to_string();
+        let Some(target) = self.edit_target else {
+            return;
+        };
+        let field = match target {
+            EditTarget::Search => &mut self.search_input,
+            EditTarget::SettingsFilter => &mut self.settings_search,
+            EditTarget::AboutSearch => &mut self.about_search,
+        };
+        if field.chars().count() >= 4096 {
+            self.status_banner = "This field is at the 4096 character limit".to_string();
             return;
         }
-        self.search_input.push(ch);
+        field.push(ch);
+    }
+
+    pub fn begin_edit(&mut self, target: EditTarget) {
+        self.edit_target = Some(target);
+        self.search_editing = target == EditTarget::Search;
+        if self.search_editing {
+            self.active_screen = "search".to_string();
+        }
+        self.status_banner = match target {
+            EditTarget::Search => "Search focused".to_string(),
+            EditTarget::SettingsFilter => "Settings filter focused".to_string(),
+            EditTarget::AboutSearch => "Guide search focused".to_string(),
+        };
+    }
+
+    pub fn end_edit(&mut self) {
+        self.edit_target = None;
+        self.search_editing = false;
     }
 
     pub fn backspace(&mut self) {
-        if !self.search_editing {
+        let Some(target) = self.edit_target else {
             return;
-        }
-        self.search_input.pop();
+        };
+        let field = match target {
+            EditTarget::Search => &mut self.search_input,
+            EditTarget::SettingsFilter => &mut self.settings_search,
+            EditTarget::AboutSearch => &mut self.about_search,
+        };
+        field.pop();
     }
 
     pub fn begin_search(&mut self) {
-        self.select_screen("search");
-        self.search_editing = true;
-        self.status_banner = "Search focused".to_string();
+        if self.active_screen() != "search" {
+            self.select_screen("search");
+        }
+        self.begin_edit(EditTarget::Search);
     }
 
     pub fn commit_search(&mut self) {
         if !self.search_editing {
             return;
         }
-        self.search_editing = false;
+        self.end_edit();
         if self.search_input.trim().is_empty() {
             self.search_input = "*".to_string();
         }

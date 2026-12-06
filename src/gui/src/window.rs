@@ -137,13 +137,16 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                         Key::Named(NamedKey::Escape) => {
                             self.app.command_palette_open = false;
                             self.app.external_url_dialog = None;
-                            self.app.search_editing = false;
+                            self.app.end_edit();
                         }
-                        Key::Named(NamedKey::Backspace) if self.app.search_editing => {
+                        Key::Named(NamedKey::Backspace) if self.app.edit_target.is_some() => {
                             self.app.backspace();
                         }
                         Key::Named(NamedKey::Enter) if self.app.search_editing => {
                             self.app.commit_search();
+                        }
+                        Key::Named(NamedKey::Enter) if self.app.edit_target.is_some() => {
+                            self.app.end_edit();
                         }
                         Key::Named(NamedKey::F1) => self.app.select_screen("about"),
                         Key::Named(NamedKey::ArrowDown) => {
@@ -191,7 +194,7 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                                 }
                                 return;
                             }
-                            if self.app.search_editing && !ctrl {
+                            if self.app.edit_target.is_some() && !ctrl {
                                 for c in ch.chars() {
                                     self.app.type_char(c);
                                 }
@@ -220,7 +223,7 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                                 }
                             } else if ch.as_str() == "[" {
                                 self.app.toggle_rail();
-                            } else if ch.as_str() == "/" && !self.app.search_editing {
+                            } else if ch.as_str() == "/" && self.app.edit_target.is_none() {
                                 self.app.begin_search();
                             } else if ctrl && ch.eq_ignore_ascii_case("z") {
                                 let _ = self.app.undo_last();
