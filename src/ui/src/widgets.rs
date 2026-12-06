@@ -1107,8 +1107,9 @@ mod view_capture_tests {
         t.multi_selected.insert(0);
         t.multi_selected.insert(1);
         let both = t.copy_selection().unwrap();
-        assert_eq!(both.lines().count(), 3, "{both:?}");
+        assert_eq!(both.matches('\t').count(), 4, "two rows of three cells");
         assert!(both.starts_with("bastion01\tplain"));
+        assert!(both.contains("\nweb,02\t"), "{both:?}");
     }
 
     #[test]
@@ -1124,7 +1125,8 @@ mod view_capture_tests {
         let many: Vec<Vec<String>> = (0..DataTableState::REMEMBER_CAP + 25)
             .map(|i| vec![i.to_string()])
             .collect();
-        t.remember_rows(&many, &vec![None; many.len()]);
+        let marks = vec![None; many.len()];
+        t.remember_rows(&many, &marks);
         assert_eq!(t.rows.borrow().len(), DataTableState::REMEMBER_CAP);
         assert!(t.rows_truncated.get(), "the cap was not reported");
 

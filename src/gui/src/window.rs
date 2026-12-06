@@ -214,12 +214,12 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                                     }
                                 }
                             } else if ctrl && self.shift_down && ch.eq_ignore_ascii_case("e") {
-                                let _ = self.app.export_view(logforge_gui::TableExport::Json);
+                                let _ = self.app.export_view(crate::TableExport::Json);
                                 if let Some(win) = &self.window {
                                     win.request_redraw();
                                 }
                             } else if ctrl && ch.eq_ignore_ascii_case("e") {
-                                let _ = self.app.export_view(logforge_gui::TableExport::Csv);
+                                let _ = self.app.export_view(crate::TableExport::Csv);
                                 if let Some(win) = &self.window {
                                     win.request_redraw();
                                 }

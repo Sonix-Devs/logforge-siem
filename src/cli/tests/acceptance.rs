@@ -1023,6 +1023,9 @@ fn a_row_copies_with_tabs_and_the_visible_view_exports_as_csv_and_json() {
         "copy grabbed a table row while a text field had focus"
     );
     gui.end_edit();
+    gui.select_screen("alerts");
+    gui.begin_frame_regions();
+    gui.render_frame(&mut canvas, 16.0);
 
     let csv_path = gui
         .export_view(logforge_gui::TableExport::Csv)
