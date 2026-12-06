@@ -361,7 +361,7 @@ impl GuiApp {
             {
                 continue;
             }
-            let y = area.y + 62 + visible as i32 * 24;
+            let y = area.y + 62 + visible * 24;
             visible += 1;
             let row = Rect::new(area.x + 12, y - 4, 180, 22);
             if i == self.settings_section {
