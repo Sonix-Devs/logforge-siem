@@ -11,6 +11,7 @@ default = ["desktop-window"]
 desktop-window = ["dep:winit", "dep:softbuffer", "dep:arboard"]
 
 [dependencies]
+chrono.workspace = true
 logforge-core.workspace = true
 logforge-notify.workspace = true
 logforge-query.workspace = true

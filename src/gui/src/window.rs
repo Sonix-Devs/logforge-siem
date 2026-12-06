@@ -204,10 +204,24 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                                 return;
                             }
                             if ctrl && ch.eq_ignore_ascii_case("c") {
-                                if let Some(text) = self.app.copy_text() {
+                                let text = self.app.copy_text().or_else(|| self.app.copy_rows());
+                                if let Some(text) = text {
                                     if let Ok(mut board) = arboard::Clipboard::new() {
                                         let _ = board.set_text(text);
                                     }
+                                    if let Some(win) = &self.window {
+                                        win.request_redraw();
+                                    }
+                                }
+                            } else if ctrl && self.shift_down && ch.eq_ignore_ascii_case("e") {
+                                let _ = self.app.export_view(logforge_gui::TableExport::Json);
+                                if let Some(win) = &self.window {
+                                    win.request_redraw();
+                                }
+                            } else if ctrl && ch.eq_ignore_ascii_case("e") {
+                                let _ = self.app.export_view(logforge_gui::TableExport::Csv);
+                                if let Some(win) = &self.window {
+                                    win.request_redraw();
                                 }
                             } else if ctrl && ch.eq_ignore_ascii_case("v") {
                                 if let Ok(mut board) = arboard::Clipboard::new() {

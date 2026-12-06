@@ -46,6 +46,21 @@ pub const GUI_CAPABILITIES: &[&str] = &[
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TableExport {
+    Csv,
+    Json,
+}
+
+impl TableExport {
+    pub fn extension(self) -> &'static str {
+        match self {
+            Self::Csv => "csv",
+            Self::Json => "json",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EditTarget {
     Search,
     SettingsFilter,
@@ -287,6 +302,41 @@ impl GuiApp {
             return None;
         }
         Some(self.search_input.clone())
+    }
+
+    pub fn copy_rows(&self) -> Option<String> {
+        if self.edit_target.is_some() {
+            return None;
+        }
+        self.table.copy_selection()
+    }
+
+    pub fn export_view(&mut self, format: TableExport) -> std::result::Result<String, String> {
+        let text = match format {
+            TableExport::Csv => self.table.view_as_csv(),
+            TableExport::Json => self.table.view_as_json(),
+        };
+        if text.trim().is_empty() {
+            return Err("There are no rows on this screen to export.".to_string());
+        }
+        let dir = std::env::temp_dir().join("logforge-exports");
+        std::fs::create_dir_all(&dir)
+            .map_err(|e| format!("Could not create {}: {e}", dir.display()))?;
+        let name = format!(
+            "{}-{}.{}",
+            self.active_screen(),
+            chrono::Utc::now().format("%Y%m%d-%H%M%S"),
+            format.extension()
+        );
+        let path = dir.join(name);
+        std::fs::write(&path, &text).map_err(|e| format!("Could not write the export: {e}"))?;
+        let shown = self.table.rows.borrow().len();
+        self.status_banner = if self.table.rows_truncated.get() {
+            format!("Exported the first {shown} rows to {}", path.display())
+        } else {
+            format!("Exported {shown} rows to {}", path.display())
+        };
+        Ok(path.display().to_string())
     }
 
     pub fn type_char(&mut self, ch: char) {

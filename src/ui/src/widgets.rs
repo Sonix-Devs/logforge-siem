@@ -270,6 +270,9 @@ pub struct DataTableState {
     pub scroll_row: usize,
     pub selected_row: usize,
     pub multi_selected: std::collections::BTreeSet<usize>,
+    pub rows: std::cell::RefCell<Vec<Vec<String>>>,
+    pub row_markers: std::cell::RefCell<Vec<Option<Rgba>>>,
+    pub rows_truncated: std::cell::Cell<bool>,
     last_bounds: std::cell::Cell<Rect>,
 }
 
@@ -282,6 +285,9 @@ impl DataTableState {
             scroll_row: 0,
             selected_row: 0,
             multi_selected: std::collections::BTreeSet::new(),
+            rows: std::cell::RefCell::new(Vec::new()),
+            row_markers: std::cell::RefCell::new(Vec::new()),
+            rows_truncated: std::cell::Cell::new(false),
             last_bounds: std::cell::Cell::new(Rect::new(0, 0, 0, 0)),
         }
     }
@@ -309,6 +315,132 @@ impl DataTableState {
 
     pub const HEADER_H: i32 = 28;
     pub const ROW_H: i32 = 24;
+    pub const REMEMBER_CAP: usize = 5000;
+    pub const COPY_SEPARATOR: &'static str = "\t";
+
+    pub fn remember_rows(&self, rows: &[Vec<String>], markers: &[Option<Rgba>]) {
+        let keep = rows.len().min(Self::REMEMBER_CAP);
+        let mut stored = self.rows.borrow_mut();
+        stored.clear();
+        stored.extend(rows.iter().take(keep).cloned());
+        let mut marks = self.row_markers.borrow_mut();
+        marks.clear();
+        marks.extend(markers.iter().take(keep).copied());
+        self.rows_truncated.set(rows.len() > keep);
+    }
+
+    pub fn visible_columns(&self) -> Vec<usize> {
+        self.columns
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| c.visible)
+            .map(|(i, _)| i)
+            .collect()
+    }
+
+    pub fn copy_row(&self, row: usize) -> Option<String> {
+        let rows = self.rows.borrow();
+        let mut cells = rows.get(row)?.clone();
+        cells.truncate(self.columns.len());
+        Some(cells.join(Self::COPY_SEPARATOR))
+    }
+
+    pub fn copy_cell(&self, row: usize, col: usize) -> Option<String> {
+        self.rows.borrow().get(row)?.get(col).cloned()
+    }
+
+    pub fn copy_selection(&self) -> Option<String> {
+        let indices: Vec<usize> = if self.multi_selected.is_empty() {
+            vec![self.selected_row]
+        } else {
+            self.multi_selected.iter().copied().collect()
+        };
+        let lines: Vec<String> = indices
+            .iter()
+            .filter_map(|r| self.copy_row(*r))
+            .collect();
+        if lines.is_empty() {
+            None
+        } else {
+            Some(lines.join("\n"))
+        }
+    }
+
+    pub fn view_as_csv(&self) -> String {
+        let cols = self.visible_columns();
+        let mut out = String::new();
+        out.push_str(
+            &cols
+                .iter()
+                .map(|c| Self::csv_field(&self.columns[*c].title))
+                .collect::<Vec<_>>()
+                .join(","),
+        );
+        out.push('\n');
+        let rows = self.rows.borrow();
+        for row in rows.iter() {
+            let line = cols
+                .iter()
+                .map(|c| Self::csv_field(row.get(*c).map(String::as_str).unwrap_or("")))
+                .collect::<Vec<_>>()
+                .join(",");
+            out.push_str(&line);
+            out.push('\n');
+        }
+        out
+    }
+
+    pub fn view_as_json(&self) -> String {
+        let cols = self.visible_columns();
+        let stored = self.rows.borrow();
+        let mut rows = Vec::with_capacity(stored.len());
+        for row in stored.iter() {
+            let mut obj = String::from("{");
+            for (n, c) in cols.iter().enumerate() {
+                if n > 0 {
+                    obj.push(',');
+                }
+                obj.push_str(&Self::json_string(&self.columns[*c].key));
+                obj.push(':');
+                obj.push_str(&Self::json_string(
+                    row.get(*c).map(String::as_str).unwrap_or(""),
+                ));
+            }
+            obj.push('}');
+            rows.push(obj);
+        }
+        format!("[{}]", rows.join(","))
+    }
+
+    pub fn csv_field(text: &str) -> String {
+        let needs_quote = text.contains(',')
+            || text.contains('"')
+            || text.contains('\n')
+            || text.contains('\r');
+        if needs_quote {
+            format!("\"{}\"", text.replace('"', "\"\""))
+        } else {
+            text.to_string()
+        }
+    }
+
+    pub fn json_string(text: &str) -> String {
+        let mut out = String::with_capacity(text.len() + 2);
+        out.push('"');
+        for c in text.chars() {
+            match c {
+                '"' => out.push_str("\\\""),
+                '\\' => out.push_str("\\\\"),
+                '\n' => out.push_str("\\n"),
+                '\r' => out.push_str("\\r"),
+                '\t' => out.push_str("\\t"),
+                c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+                c => out.push(c),
+            }
+        }
+        out.push('"');
+        out
+    }
 
     pub fn last_bounds(&self) -> Rect {
         self.last_bounds.get()
@@ -380,6 +512,7 @@ impl DataTableState {
         theme: &ThemeTokens,
     ) {
         self.last_bounds.set(bounds);
+        self.remember_rows(rows, row_markers);
         canvas.fill_rounded_rect(bounds, theme.radius_px, theme.surface);
         canvas.stroke_rounded_rect(bounds, theme.radius_px, theme.border);
 
@@ -868,5 +1001,135 @@ mod tests {
             DataTableState::visible_row_count(Rect::new(0, 0, 400, 60)),
             1
         );
+    }
+}
+
+#[cfg(test)]
+mod view_capture_tests {
+    use super::*;
+
+    fn table() -> DataTableState {
+        let mut t = DataTableState::new(vec![
+            TableColumn {
+                key: "host".to_string(),
+                title: "Host".to_string(),
+                width_px: 100,
+                visible: true,
+                pinned: false,
+                numeric_max: None,
+            },
+            TableColumn {
+                key: "note".to_string(),
+                title: "Note".to_string(),
+                width_px: 100,
+                visible: true,
+                pinned: false,
+                numeric_max: None,
+            },
+            TableColumn {
+                key: "hidden".to_string(),
+                title: "Hidden".to_string(),
+                width_px: 100,
+                visible: false,
+                pinned: false,
+                numeric_max: None,
+            },
+        ]);
+        t.remember_rows(
+            &[
+                vec![
+                    "bastion01".to_string(),
+                    "plain".to_string(),
+                    "invisible".to_string(),
+                ],
+                vec![
+                    "web,02".to_string(),
+                    "has \"quotes\" and\na newline".to_string(),
+                    "invisible".to_string(),
+                ],
+            ],
+            &[None, None],
+        );
+        t
+    }
+
+    #[test]
+    fn the_visible_view_skips_a_hidden_column_in_both_formats() {
+        let t = table();
+        let csv = t.view_as_csv();
+        assert!(csv.starts_with("Host,Note\n"), "{csv}");
+        assert!(!csv.contains("hidden"), "a hidden column reached the export");
+        assert!(!csv.contains("invisible"), "a hidden cell reached the export");
+
+        let json = t.view_as_json();
+        assert!(json.starts_with("["), "{json}");
+        assert!(!json.contains("hidden"));
+        assert!(!json.contains("invisible"));
+        assert!(json.contains("\"host\":\"bastion01\""), "{json}");
+    }
+
+    #[test]
+    fn a_comma_or_a_quote_is_quoted_and_doubled_in_csv() {
+        let t = table();
+        let csv = t.view_as_csv();
+        assert!(csv.contains("\"web,02\""), "{csv}");
+        assert!(
+            csv.contains("\"has \"\"quotes\"\" and\na newline\""),
+            "{csv}"
+        );
+    }
+
+    #[test]
+    fn the_json_escapes_the_characters_that_would_end_a_string() {
+        let t = table();
+        let json = t.view_as_json();
+        assert!(json.contains("has \\\"quotes\\\" and\\na newline"), "{json}");
+        assert_eq!(DataTableState::json_string("a\\b"), "\"a\\\\b\"");
+        assert_eq!(DataTableState::json_string("\\u{1}"), "\"\\u0001\"");
+        assert_eq!(DataTableState::csv_field("plain"), "plain");
+        assert_eq!(DataTableState::csv_field("a,b"), "\"a,b\"");
+    }
+
+    #[test]
+    fn copying_a_row_joins_every_column_with_a_tab() {
+        let t = table();
+        assert_eq!(t.copy_row(0).as_deref(), Some("bastion01\tplain\tinvisible"));
+        assert_eq!(t.copy_cell(0, 1).as_deref(), Some("plain"));
+        assert!(t.copy_row(99).is_none());
+    }
+
+    #[test]
+    fn copying_with_no_multi_selection_takes_the_row_under_the_cursor() {
+        let mut t = table();
+        t.selected_row = 1;
+        assert_eq!(t.copy_selection().as_deref(), Some("web,02\thas \"quotes\" and\na newline\tinvisible"));
+
+        t.multi_selected.insert(0);
+        t.multi_selected.insert(1);
+        let both = t.copy_selection().unwrap();
+        assert_eq!(both.lines().count(), 3, "{both:?}");
+        assert!(both.starts_with("bastion01\tplain"));
+    }
+
+    #[test]
+    fn the_capture_stops_at_the_cap_and_says_so() {
+        let mut t = DataTableState::new(vec![TableColumn {
+            key: "n".to_string(),
+            title: "N".to_string(),
+            width_px: 80,
+            visible: true,
+            pinned: false,
+            numeric_max: None,
+        }]);
+        let many: Vec<Vec<String>> = (0..DataTableState::REMEMBER_CAP + 25)
+            .map(|i| vec![i.to_string()])
+            .collect();
+        t.remember_rows(&many, &vec![None; many.len()]);
+        assert_eq!(t.rows.borrow().len(), DataTableState::REMEMBER_CAP);
+        assert!(t.rows_truncated.get(), "the cap was not reported");
+
+        t.remember_rows(&many[..3], &[None; 3]);
+        assert!(!t.rows_truncated.get(), "the truncation flag never cleared");
+        assert_eq!(t.rows.borrow().len(), 3);
     }
 }

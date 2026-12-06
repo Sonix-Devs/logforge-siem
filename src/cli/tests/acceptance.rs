@@ -996,3 +996,75 @@ fn clicking_a_column_header_sorts_it_and_undo_puts_the_order_back() {
         "a click on the resize edge also sorted the column"
     );
 }
+
+#[cfg(feature = "gui")]
+#[test]
+fn a_row_copies_with_tabs_and_the_visible_view_exports_as_csv_and_json() {
+    let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
+    svc.load_demo_data("test").unwrap();
+    let mut gui = logforge_gui::GuiApp::new(svc, 1280).unwrap();
+    let mut canvas = logforge_ui::Canvas::new(1280, 800, gui.theme.base);
+
+    gui.select_screen("alerts");
+    gui.begin_frame_regions();
+    gui.render_frame(&mut canvas, 16.0);
+
+    let row = gui.copy_rows().expect("no row to copy");
+    assert!(
+        row.contains('\t'),
+        "the copied row was not tab separated: {row:?}"
+    );
+    assert!(!row.contains('\n'), "one row copied as several lines");
+
+    gui.begin_search();
+    assert!(
+        gui.copy_rows().is_none(),
+        "copy grabbed a table row while a text field had focus"
+    );
+    gui.end_edit();
+
+    let csv_path = gui
+        .export_view(logforge_gui::TableExport::Csv)
+        .expect("csv export failed");
+    let csv = std::fs::read_to_string(&csv_path).unwrap();
+    assert!(csv.ends_with('\n'), "the csv did not end with a newline");
+    let visible = gui.table.visible_columns().len();
+    let mut reader = csv::ReaderBuilder::new()
+        .has_headers(true)
+        .from_reader(csv.as_bytes());
+    assert_eq!(
+        reader.headers().unwrap().len(),
+        visible,
+        "the header did not carry every visible column"
+    );
+    let rows: Vec<_> = reader.records().collect::<std::result::Result<_, _>>().unwrap();
+    assert_eq!(
+        rows.len(),
+        gui.table.rows.borrow().len(),
+        "the csv did not carry every captured row"
+    );
+    assert!(!rows.is_empty(), "the alerts screen exported no rows");
+    for row in &rows {
+        assert_eq!(
+            row.len(),
+            visible,
+            "a row parsed with the wrong column count: {row:?}"
+        );
+    }
+    let first = &rows[0];
+    assert!(
+        !first.iter().any(|cell| cell.contains('\n')),
+        "a newline survived inside a parsed cell"
+    );
+
+    let json_path = gui
+        .export_view(logforge_gui::TableExport::Json)
+        .expect("json export failed");
+    let json = std::fs::read_to_string(&json_path).unwrap();
+    assert!(json.starts_with('[') && json.ends_with(']'), "{json}");
+    assert!(json.contains("\":\""), "the json has no key and value pair");
+
+    let _ = std::fs::remove_file(csv_path);
+    let _ = std::fs::remove_file(json_path);
+}
