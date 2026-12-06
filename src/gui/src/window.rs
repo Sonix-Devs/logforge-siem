@@ -167,9 +167,11 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                         }
                         Key::Named(NamedKey::Enter) if self.app.command_palette_open => {
                             let matches = self.app.command_matches();
-                            if let Some(item) = matches.get(self.app.command_selected.min(
-                                matches.len().saturating_sub(1),
-                            )) {
+                            if let Some(item) = matches.get(
+                                self.app
+                                    .command_selected
+                                    .min(matches.len().saturating_sub(1)),
+                            ) {
                                 self.app.select_screen(item);
                             }
                             self.app.command_palette_open = false;

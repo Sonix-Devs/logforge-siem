@@ -778,7 +778,10 @@ fn typing_into_the_search_box_edits_the_query_and_enter_commits_it() {
 
     gui.search_input = "*".to_string();
     gui.type_char('x');
-    assert_eq!(gui.search_input, "*", "typing outside edit mode must not edit");
+    assert_eq!(
+        gui.search_input, "*",
+        "typing outside edit mode must not edit"
+    );
 
     gui.begin_search();
     assert!(gui.search_editing);
@@ -801,7 +804,10 @@ fn typing_into_the_search_box_edits_the_query_and_enter_commits_it() {
     gui.begin_search();
     gui.search_input = "   ".to_string();
     gui.commit_search();
-    assert_eq!(gui.search_input, "*", "an empty query resets to the match-all star");
+    assert_eq!(
+        gui.search_input, "*",
+        "an empty query resets to the match-all star"
+    );
 }
 
 #[cfg(feature = "gui")]
@@ -827,8 +833,14 @@ fn shift_click_toggles_a_row_without_disturbing_the_single_selection() {
 
     gui.toggle_selection_at(bounds.x + 40, first + row_h * 2);
     assert_eq!(gui.table.multi_selected.len(), 1);
-    assert_eq!(gui.table.selected_row, 1, "shift-click moved the anchor row");
+    assert_eq!(
+        gui.table.selected_row, 1,
+        "shift-click moved the anchor row"
+    );
 
     gui.toggle_selection_at(bounds.x + 40, first + row_h * 2);
-    assert!(gui.table.multi_selected.is_empty(), "shift-click did not toggle off");
+    assert!(
+        gui.table.multi_selected.is_empty(),
+        "shift-click did not toggle off"
+    );
 }

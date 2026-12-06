@@ -647,7 +647,13 @@ pub fn draw_command_palette(
     );
 
     if items.is_empty() {
-        canvas.draw_text(x + 20, 130, "No screen matches that.", theme.text_secondary, 1);
+        canvas.draw_text(
+            x + 20,
+            130,
+            "No screen matches that.",
+            theme.text_secondary,
+            1,
+        );
         return;
     }
     for (idx, (label, shortcut)) in items.iter().take(10).enumerate() {
