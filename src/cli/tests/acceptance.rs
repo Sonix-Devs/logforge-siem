@@ -844,3 +844,47 @@ fn shift_click_toggles_a_row_without_disturbing_the_single_selection() {
         "shift-click did not toggle off"
     );
 }
+
+#[cfg(feature = "gui")]
+#[test]
+fn a_missing_desktop_notifier_falls_back_to_an_in_window_toast() {
+    let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
+    let mut gui = logforge_gui::GuiApp::new(svc, 1280).unwrap();
+
+    assert!(
+        gui.toast.is_none(),
+        "a toast appeared before one was asked for"
+    );
+
+    gui.apply_settings_action(logforge_gui::SettingsAction::PreviewBanner);
+
+    let (text, _severity, frames) =
+        gui.toast.as_ref().expect("no toast after the request");
+    assert_eq!(frames, &240, "the toast did not get its full lifetime");
+    let joined = format!("{}: {}", text[0], text[1]);
+    assert!(
+        !joined.contains('\u{1b}') && !joined.contains('\u{7}'),
+        "the toast carried a control character: {joined:?}"
+    );
+    assert!(
+        joined.contains("No notifications have been recorded yet"),
+        "with no notifications the toast should say so, got {joined:?}"
+    );
+    assert!(
+        gui.status_banner.contains("shown in the window")
+            || gui.status_banner.contains("Desktop banner sent"),
+        "the banner did not report which path it took: {}",
+        gui.status_banner
+    );
+
+    let mut canvas = logforge_ui::Canvas::new(1280, 800, gui.theme.base);
+    gui.begin_frame_regions();
+    gui.render_frame(&mut canvas, 100.0);
+    assert_eq!(gui.toast.as_ref().map(|t| t.2), Some(140), "the toast did not tick down");
+
+    gui.render_frame(&mut canvas, 1000.0);
+    assert_eq!(gui.toast.as_ref().map(|t| t.2), Some(0));
+    gui.render_frame(&mut canvas, 16.0);
+    assert!(gui.toast.is_none(), "the toast outlived its lifetime");
+}

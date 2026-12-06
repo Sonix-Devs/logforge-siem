@@ -284,6 +284,35 @@ impl GuiApp {
     }
 
     pub(crate) fn render_notifications(&self, canvas: &mut Canvas, area: Rect) {
+        let label = "Send a banner";
+        let w = canvas.measure_text(label, logforge_ui::text::Weight::Regular, 7.0) as i32 + 28;
+        let rect = Rect::new(area.x + 4, area.y, w, 26);
+        draw_button(
+            canvas,
+            rect,
+            label,
+            false,
+            ControlState::Normal,
+            &self.theme,
+        );
+        self.settings_actions
+            .borrow_mut()
+            .push((SettingsAction::PreviewBanner, rect));
+        let unread = self
+            .service
+            .list_notifications(false)
+            .unwrap_or_default()
+            .iter()
+            .filter(|n| !n.read)
+            .count();
+        canvas.draw_text(
+            rect.x + rect.w + 16,
+            area.y + 8,
+            &format!("{unread} unread"),
+            self.theme.text_on_surface,
+            1,
+        );
+        let area = Rect::new(area.x, area.y + 34, area.w, area.h - 34);
         let items = self.service.list_notifications(false).unwrap_or_default();
         let rows: Vec<Vec<String>> = items
             .iter()

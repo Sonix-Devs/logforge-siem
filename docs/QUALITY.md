@@ -61,6 +61,10 @@ the same file:
 | A config written before icon colours existed still loads | `a_config_written_before_icon_colours_existed_still_loads` |
 | The TUI and the GUI read the same icon setting | `the_tui_and_the_gui_share_one_icon_colour_setting` |
 | A colour is refused before it is stored | `icon_colours_are_validated_before_they_are_stored` |
+| The banner path falls back to a toast and ticks down | `a_missing_desktop_notifier_falls_back_to_an_in_window_toast` |
+| Each supported platform maps to its own notifier command | `every_supported_platform_maps_to_a_command_and_nowhere_else_does_not` |
+| Notification text cannot carry a control character | `the_notification_text_cannot_carry_a_shell_break_out` |
+| The Windows banner passes text through the environment | `the_windows_banner_passes_its_text_through_the_environment` |
 | The colour value itself, including refusal of a non-ASCII six-byte string | `a_colour_that_is_not_six_ascii_hex_digits_is_refused_not_panicked` |
 
 The hostile-input tests are deterministic, not fuzz-only, so they run on

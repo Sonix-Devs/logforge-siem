@@ -52,6 +52,7 @@ pub enum SettingsAction {
     IconColour(String),
     IconReset,
     Section(String),
+    PreviewBanner,
 }
 
 pub struct GuiApp {
@@ -72,6 +73,7 @@ pub struct GuiApp {
     pub external_url_dialog: Option<(String, String)>,
     pub undo_stack: Vec<(String, String)>,
     pub status_banner: String,
+    pub toast: Option<([String; 2], Severity, u32)>,
     pub resize_drag: Option<(usize, i32)>,
     pub last_pointer: (i32, i32),
     pub focus_regions: std::cell::RefCell<Vec<(&'static str, Rect)>>,
@@ -106,6 +108,7 @@ impl GuiApp {
             external_url_dialog: None,
             undo_stack: Vec::new(),
             status_banner: "Ready (offline SQLite WAL mode)".to_string(),
+            toast: None,
             resize_drag: None,
             last_pointer: (0, 0),
             focus_regions: std::cell::RefCell::new(Vec::new()),
@@ -331,6 +334,10 @@ impl GuiApp {
     }
 
     pub fn apply_settings_action(&mut self, action: SettingsAction) {
+        if action == SettingsAction::PreviewBanner {
+            self.send_preview_banner();
+            return;
+        }
         match action {
             SettingsAction::Theme(choice) => {
                 self.config.theme = choice;
@@ -357,6 +364,36 @@ impl GuiApp {
             }
             Err(e) => self.status_banner = format!("Could not save appearance: {e}"),
         }
+    }
+
+    pub fn send_preview_banner(&mut self) {
+        let newest = self.service.list_notifications(false).unwrap_or_default();
+        let (text, severity, desktop) = match newest.into_iter().next() {
+            Some(item) => {
+                let (title, summary) = logforge_notify::sanitize_notification_text(
+                    &item.event_kind,
+                    item.severity,
+                    &item.title,
+                    Some(item.id),
+                );
+                let desktop = logforge_notify::dispatch_desktop_banner(&item);
+                ([title, summary], item.severity, desktop)
+            }
+            None => (
+                [
+                    "LogForge-SIEM".to_string(),
+                    "No notifications have been recorded yet.".to_string(),
+                ],
+                Severity::Informational,
+                false,
+            ),
+        };
+        self.status_banner = if desktop {
+            "Desktop banner sent".to_string()
+        } else {
+            "No desktop notifier here, so it is shown in the window".to_string()
+        };
+        self.toast = Some((text, severity, 240));
     }
 
     fn next_icon_colour(category: &str, theme: &ThemeTokens, icons: &IconColors) -> String {
@@ -431,6 +468,17 @@ impl GuiApp {
 
     pub fn render_frame(&mut self, canvas: &mut Canvas, dt_ms: f32) {
         self.rail.tick(dt_ms, self.config.reduced_motion);
+        if let Some((_, _, frames)) = &mut self.toast {
+            let step = if dt_ms.is_finite() && dt_ms > 0.0 {
+                dt_ms.min(1000.0) as u32
+            } else {
+                0
+            };
+            *frames = frames.saturating_sub(step);
+        }
+        if matches!(&self.toast, Some((_, _, 0))) {
+            self.toast = None;
+        }
         if let Ok(ov) = self.service.overview() {
             self.rail.open_alerts_badge = ov.open_alerts;
             self.rail.unread_notifications_badge = ov.unread_notifications;
@@ -509,6 +557,17 @@ impl GuiApp {
                 &self.command_query,
                 &entries,
                 self.command_selected,
+                &self.theme,
+            );
+        }
+
+        if let Some(([title, summary], severity, _frames)) = &self.toast {
+            draw_toast(
+                canvas,
+                win_w - 596,
+                win_h - 60,
+                &format!("{title}: {summary}"),
+                *severity,
                 &self.theme,
             );
         }

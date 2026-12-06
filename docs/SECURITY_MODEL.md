@@ -39,7 +39,8 @@ LogForge-SIEM processes untrusted, attacker-controlled log lines locally on an a
 ## 6. Least-privilege notifications and supply-chain hygiene
 
 - `logforge notifier install` writes only per-user autostart entries (`~/.config/autostart/`, `~/Library/LaunchAgents/`, or `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\`), requiring no root or administrator privileges.
-- `sanitize_notification_text` emits only event category, severity label, record ID, and bounded summary metadata—never raw log lines or extracted credentials.
+- `sanitize_notification_text` emits only event category, severity label, record ID, and bounded summary metadata—never raw log lines or extracted credentials. It strips control characters and caps the label at 96 characters.
+- The banner is delivered by running `notify-send`, `osascript` or `powershell` with the text as an argument, never by building a shell string. The Windows script is a fixed `concat!` constant that reads `LOGFORGE_TITLE` and `LOGFORGE_SUMMARY` from the child environment, so a quote or a `$(...)` in a log field cannot leave the string it is in.
 - GitHub Actions workflows default to `permissions: contents: read`, pin every third-party action to a 40-character commit SHA, run CodeQL and OpenSSF Scorecard, and enforce permissive-only crate licenses via `cargo-deny` (`deny.toml`) and `dependency-review`.
 
 ## 7. Operator-supplied appearance is bounded too

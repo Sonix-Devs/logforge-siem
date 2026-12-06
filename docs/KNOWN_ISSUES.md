@@ -3,7 +3,19 @@
 ## Headless Linux environments
 
 - **Desktop GUI requires X11 or Wayland:** Running `logforge gui` over SSH or on a server without an active X11 or Wayland display exits with a display initialization error. Use `logforge tui` for the full-screen terminal interface or build without desktop dependencies using `cargo build --release --package logforge-cli --no-default-features --bin logforge`.
-- **Desktop notification popups require a notification session:** `logforge notifier run` delivers native banners through `notify-send` on Linux, Notification Center on macOS, and PowerShell notifications on Windows. On headless hosts without an active desktop session, alerts remain accessible in the in-app Notifications screen and via `logforge alert list`.
+- **Desktop notification popups need a desktop session and the platform tool:**
+  `logforge notifier run` and the Notifications screen's "Send a banner" button
+  shell out to `notify-send` on Linux, `osascript` on macOS and `powershell` on
+  Windows, and report failure when the tool or the session is missing. On a
+  headless host the banner is not delivered, and the same text is shown as a
+  toast inside the GUI and stays available in the Notifications screen and
+  `logforge alert list`. The Windows path passes the title and summary through
+  `LOGFORGE_TITLE` and `LOGFORGE_SUMMARY` rather than splicing them into the
+  script, so a hostile log field cannot become PowerShell.
+- **The macOS and Windows banner paths have not been run on a real desktop.**
+  CI has no display server and no notification session, so those two branches
+  are compiled and their command shape is tested, but nobody has watched a
+  banner appear on either system. Linux delivery is equally unproven in CI.
 
 ## Desktop GUI input controls
 
