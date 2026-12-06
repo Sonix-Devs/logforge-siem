@@ -60,6 +60,7 @@ logforge case export 1 --report-format html --out case-1.html
 - `Ctrl+E`: Export the visible view to a CSV in the temporary directory
 - `Ctrl+Shift+E`: Export the visible view to JSON
 - `Ctrl+Shift+C`: Open and close the column chooser
+- `Alt+Left`, `Alt+Right`: Move the sorted column one place; `Ctrl+Z` puts it back
 - `Alt+1` .. `Alt+0`, `Alt+N`, `Alt+A`, `Ctrl+,`, `F1`: Jump directly to screens
 
 Clicking a column header sorts by that column and a second click flips the

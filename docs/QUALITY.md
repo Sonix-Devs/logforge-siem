@@ -60,6 +60,7 @@ the same file:
 | A header click sorts, a second flips, undo restores, and the resize edge does not sort | `clicking_a_column_header_sorts_it_and_undo_puts_the_order_back` |
 | A row copies with tabs and the view exports as CSV and JSON | `a_row_copies_with_tabs_and_the_visible_view_exports_as_csv_and_json` |
 | The column chooser hides a column from the table and from an export | `the_column_chooser_hides_a_column_from_the_table_and_from_an_export` |
+| A column moves left and right, and undo restores the order | `a_column_moves_left_and_right_and_undo_puts_it_back` |
 | Shift-click extending the selection without moving the anchor | `shift_click_toggles_a_row_without_disturbing_the_single_selection` |
 | Icon colours default to monochrome and persist per category | `icon_colours_default_to_monochrome_and_persist_per_category` |
 | A config written before icon colours existed still loads | `a_config_written_before_icon_colours_existed_still_loads` |
