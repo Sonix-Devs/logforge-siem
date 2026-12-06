@@ -960,9 +960,15 @@ fn clicking_a_column_header_sorts_it_and_undo_puts_the_order_back() {
 
     let before = (gui.table.sort_column, gui.table.sort_ascending);
     gui.press_at(rect.x + rect.w / 2, header_y);
-    assert_eq!(gui.table.sort_column, third, "the third header did not sort");
+    assert_eq!(
+        gui.table.sort_column, third,
+        "the third header did not sort"
+    );
 
-    assert!(gui.table.sort_ascending, "a fresh column did not start ascending");
+    assert!(
+        gui.table.sort_ascending,
+        "a fresh column did not start ascending"
+    );
     gui.press_at(rect.x + rect.w / 2, header_y);
     assert!(
         !gui.table.sort_ascending,

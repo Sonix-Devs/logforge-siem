@@ -191,9 +191,12 @@ impl GuiApp {
             self.resize_drag = Some((column, x));
             return;
         }
-        if let Some(column) = self.table.column_geometry(bounds).into_iter().find_map(
-            |(idx, rect)| (rect.contains(x, y) && x < rect.x + rect.w - 6).then_some(idx),
-        ) {
+        if let Some(column) = self
+            .table
+            .column_geometry(bounds)
+            .into_iter()
+            .find_map(|(idx, rect)| (rect.contains(x, y) && x < rect.x + rect.w - 6).then_some(idx))
+        {
             let prev = format!("{}:{}", self.table.sort_column, self.table.sort_ascending);
             self.table.toggle_sort(column);
             self.undo_stack.push(("sort".to_string(), prev));
