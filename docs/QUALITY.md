@@ -57,6 +57,7 @@ the same file:
 | A palette that filters on label and screen id, and clamps its cursor | `the_gui_palette_filters_by_label_and_by_screen_id` |
 | Typing, backspace and Enter inside the search box | `typing_into_the_search_box_edits_the_query_and_enter_commits_it` |
 | Clicking any of the three text fields focuses only that field | `the_settings_filter_and_guide_search_take_typing_once_clicked` |
+| A header click sorts, a second flips, undo restores, and the resize edge does not sort | `clicking_a_column_header_sorts_it_and_undo_puts_the_order_back` |
 | Shift-click extending the selection without moving the anchor | `shift_click_toggles_a_row_without_disturbing_the_single_selection` |
 | Icon colours default to monochrome and persist per category | `icon_colours_default_to_monochrome_and_persist_per_category` |
 | A config written before icon colours existed still loads | `a_config_written_before_icon_colours_existed_still_loads` |
