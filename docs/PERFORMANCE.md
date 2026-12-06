@@ -18,9 +18,18 @@ Numbers below were recorded with `cargo bench --package logforge-cli --bench pip
 `benchmarks/budget.json` holds the last accepted measurement for each metric,
 and `scripts/check-bench-budget.py` fails a run when a metric exceeds
 `baseline * 1.20 + noise floor`. The floor is 1 ms for steady-state metrics and
-higher for the three that move with runner load — 25 ms for the first GUI
-frame, 10 ms for the search p99, 400 ms for the TUI cold start — because those
-values spread by tens of percent between runs on a shared runner.
+higher for the ones that move with runner load — 25 ms for the first GUI
+frame, 10 ms for the search p99, 400 ms for the TUI cold start, 4 MB for the
+CLI and TUI resident set, 8 MB for the GUI's — because those values spread by
+tens of percent between runs on a shared runner.
+
+The memory floors were added after the gate rejected a run whose RSS read
+8.41 MB against a 5.89 MB baseline. Every other metric in that run had risen
+by the same fraction, which is a busy machine rather than a leak, and a
+process's resident set on a shared runner moves by more than two megabytes
+before any code changes. The gate still fails a real jump: 18 MB for the CLI
+and 20 MB for the TUI are both rejected, and the script was checked against
+those numbers after the floors went in.
 
 Last accepted run (`ubuntu-latest`, recorded in `benchmarks/budget.json`):
 

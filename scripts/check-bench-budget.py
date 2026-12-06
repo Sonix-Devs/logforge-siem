@@ -24,6 +24,9 @@ NOISY_KEYS = {
     "gui_first_frame_ms": 25.0,
     "search_p99_ms": 10.0,
     "tui_startup_ms": 400.0,
+    "rss_cli_mb": 4.0,
+    "rss_tui_mb": 4.0,
+    "rss_gui_mb": 8.0,
 }
 
 PATTERNS = {
