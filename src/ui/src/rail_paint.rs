@@ -96,7 +96,7 @@ pub(crate) fn paint_tooltip(
 mod tests {
     use super::*;
     use crate::icons::Icon;
-    use crate::theme::{icon_color, IconColorDefaults};
+    use crate::theme::{icon_color, IconColorDefaults, Rgba};
 
     fn rail_icon_colours(theme: &ThemeTokens, icons: &logforge_core::IconColors) -> Vec<Rgba> {
         NAV_ITEMS

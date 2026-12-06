@@ -64,17 +64,12 @@ impl ThemeChoice {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum IconColorMode {
+    #[default]
     Monochrome,
     Colourful,
-}
-
-impl Default for IconColorMode {
-    fn default() -> Self {
-        Self::Monochrome
-    }
 }
 
 impl IconColorMode {
@@ -94,21 +89,12 @@ impl IconColorMode {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct IconColors {
     #[serde(default)]
     pub mode: IconColorMode,
     #[serde(default)]
     pub overrides: std::collections::BTreeMap<String, String>,
-}
-
-impl Default for IconColors {
-    fn default() -> Self {
-        Self {
-            mode: IconColorMode::Monochrome,
-            overrides: std::collections::BTreeMap::new(),
-        }
-    }
 }
 
 impl IconColors {
