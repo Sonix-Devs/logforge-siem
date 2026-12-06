@@ -40,6 +40,7 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
         surface: Option<softbuffer::Surface<Rc<Window>, Rc<Window>>>,
         last_frame: Instant,
         ctrl_down: bool,
+        shift_down: bool,
     }
 
     impl ApplicationHandler for DesktopRunner {
@@ -84,6 +85,7 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                 }
                 WindowEvent::ModifiersChanged(modifiers) => {
                     self.ctrl_down = modifiers.state().control_key();
+                    self.shift_down = modifiers.state().shift_key();
                 }
                 WindowEvent::CursorMoved { position, .. } => {
                     self.app.drag_to(position.x.round() as i32);
@@ -96,7 +98,13 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                 } => {
                     let (x, y) = self.app.last_pointer;
                     match state {
-                        ElementState::Pressed => self.app.press_at(x, y),
+                        ElementState::Pressed => {
+                            if self.shift_down {
+                                self.app.toggle_selection_at(x, y);
+                            } else {
+                                self.app.press_at(x, y);
+                            }
+                        }
                         ElementState::Released => self.app.release_at(),
                     }
                     if let Some(win) = &self.window {
@@ -129,12 +137,20 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                         Key::Named(NamedKey::Escape) => {
                             self.app.command_palette_open = false;
                             self.app.external_url_dialog = None;
+                            self.app.search_editing = false;
+                        }
+                        Key::Named(NamedKey::Backspace) if self.app.search_editing => {
+                            self.app.backspace();
+                        }
+                        Key::Named(NamedKey::Enter) if self.app.search_editing => {
+                            self.app.commit_search();
                         }
                         Key::Named(NamedKey::F1) => self.app.select_screen("about"),
                         Key::Named(NamedKey::ArrowDown) => {
                             if self.app.command_palette_open {
+                                let last = self.app.command_matches().len().saturating_sub(1);
                                 self.app.command_selected =
-                                    (self.app.command_selected + 1).min(NAV_ITEMS.len() - 1);
+                                    (self.app.command_selected + 1).min(last);
                             } else {
                                 self.app.table.selected_row =
                                     self.app.table.selected_row.saturating_add(1);
@@ -150,8 +166,12 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                             }
                         }
                         Key::Named(NamedKey::Enter) if self.app.command_palette_open => {
-                            let idx = self.app.command_selected.min(NAV_ITEMS.len() - 1);
-                            self.app.select_screen(NAV_ITEMS[idx].id);
+                            let matches = self.app.command_matches();
+                            if let Some(item) = matches.get(self.app.command_selected.min(
+                                matches.len().saturating_sub(1),
+                            )) {
+                                self.app.select_screen(item);
+                            }
                             self.app.command_palette_open = false;
                         }
                         Key::Named(NamedKey::Tab) => {
@@ -161,6 +181,23 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                         }
                         Key::Character(ch) => {
                             let ctrl = self.ctrl_down;
+                            if self.app.command_palette_open && !ctrl {
+                                self.app.command_query.push_str(ch);
+                                self.app.command_selected = 0;
+                                if let Some(win) = &self.window {
+                                    win.request_redraw();
+                                }
+                                return;
+                            }
+                            if self.app.search_editing && !ctrl {
+                                for c in ch.chars() {
+                                    self.app.type_char(c);
+                                }
+                                if let Some(win) = &self.window {
+                                    win.request_redraw();
+                                }
+                                return;
+                            }
                             if ctrl && ch.eq_ignore_ascii_case("c") {
                                 if let Some(text) = self.app.copy_text() {
                                     if let Ok(mut board) = arboard::Clipboard::new() {
@@ -182,10 +219,13 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                             } else if ch.as_str() == "[" {
                                 self.app.toggle_rail();
                             } else if ch.as_str() == "/" && !self.app.search_editing {
-                                self.app.select_screen("search");
-                                self.app.search_editing = true;
-                            } else if ch.eq_ignore_ascii_case("z") && !self.app.search_editing {
+                                self.app.begin_search();
+                            } else if ctrl && ch.eq_ignore_ascii_case("z") {
                                 let _ = self.app.undo_last();
+                            } else if ctrl && ch.eq_ignore_ascii_case("k") {
+                                self.app.command_palette_open = !self.app.command_palette_open;
+                                self.app.command_query.clear();
+                                self.app.command_selected = 0;
                             } else if ch.eq_ignore_ascii_case("d")
                                 && self.app.active_screen() == "overview"
                                 && !self.app.search_editing
@@ -207,8 +247,6 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                                             format!("Acknowledged alert #{}", a.id);
                                     }
                                 }
-                            } else if ch.eq_ignore_ascii_case("k") && !self.app.search_editing {
-                                self.app.command_palette_open = !self.app.command_palette_open;
                             }
                         }
                         _ => {}
@@ -253,6 +291,7 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
         surface: None,
         last_frame: Instant::now(),
         ctrl_down: false,
+        shift_down: false,
     };
     event_loop.run_app(&mut runner).map_err(|e| {
         LogforgeError::storage(

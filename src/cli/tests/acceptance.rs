@@ -745,3 +745,90 @@ fn icon_colours_are_validated_before_they_are_stored() {
     cfg.icons.set("alerts", "#FF6B6B");
     assert!(svc.update_config("test", cfg).is_ok());
 }
+
+#[cfg(feature = "gui")]
+#[test]
+fn the_gui_palette_filters_by_label_and_by_screen_id() {
+    let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
+    let mut gui = logforge_gui::GuiApp::new(svc, 1280).unwrap();
+
+    gui.command_query.clear();
+    assert_eq!(gui.command_matches().len(), NAV_ITEMS.len());
+
+    gui.command_query = "case".to_string();
+    assert_eq!(gui.command_matches(), vec!["cases"]);
+
+    gui.command_query = "saved".to_string();
+    assert_eq!(gui.command_matches(), vec!["saved_queries"]);
+
+    gui.command_query = "zzzz".to_string();
+    assert!(gui.command_matches().is_empty());
+
+    gui.command_query = String::new();
+    gui.command_selected = 0;
+}
+
+#[cfg(feature = "gui")]
+#[test]
+fn typing_into_the_search_box_edits_the_query_and_enter_commits_it() {
+    let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
+    let mut gui = logforge_gui::GuiApp::new(svc, 1280).unwrap();
+
+    gui.search_input = "*".to_string();
+    gui.type_char('x');
+    assert_eq!(gui.search_input, "*", "typing outside edit mode must not edit");
+
+    gui.begin_search();
+    assert!(gui.search_editing);
+    assert_eq!(gui.active_screen(), "search");
+    gui.search_input.clear();
+    for c in "host:bastion01".chars() {
+        gui.type_char(c);
+    }
+    assert_eq!(gui.search_input, "host:bastion01");
+
+    gui.backspace();
+    assert_eq!(gui.search_input, "host:bastion0");
+    gui.backspace();
+    assert_eq!(gui.search_input, "host:bastion");
+
+    gui.commit_search();
+    assert!(!gui.search_editing);
+    assert!(gui.status_banner.contains("host:bastion"));
+
+    gui.begin_search();
+    gui.search_input = "   ".to_string();
+    gui.commit_search();
+    assert_eq!(gui.search_input, "*", "an empty query resets to the match-all star");
+}
+
+#[cfg(feature = "gui")]
+#[test]
+fn shift_click_toggles_a_row_without_disturbing_the_single_selection() {
+    let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
+    svc.load_demo_data("test").unwrap();
+    let mut gui = logforge_gui::GuiApp::new(svc, 1280).unwrap();
+    let mut canvas = logforge_ui::Canvas::new(1280, 800, gui.theme.base);
+
+    gui.select_screen("alerts");
+    gui.begin_frame_regions();
+    gui.render_frame(&mut canvas, 16.0);
+
+    let bounds = gui.table.last_bounds();
+    let row_h = logforge_ui::DataTableState::ROW_H;
+    let first = bounds.y + logforge_ui::DataTableState::HEADER_H + 2;
+
+    gui.press_at(bounds.x + 40, first + row_h);
+    assert_eq!(gui.table.selected_row, 1);
+    assert!(gui.table.multi_selected.is_empty());
+
+    gui.toggle_selection_at(bounds.x + 40, first + row_h * 2);
+    assert_eq!(gui.table.multi_selected.len(), 1);
+    assert_eq!(gui.table.selected_row, 1, "shift-click moved the anchor row");
+
+    gui.toggle_selection_at(bounds.x + 40, first + row_h * 2);
+    assert!(gui.table.multi_selected.is_empty(), "shift-click did not toggle off");
+}

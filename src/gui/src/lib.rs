@@ -114,6 +114,19 @@ impl GuiApp {
         })
     }
 
+    pub fn command_matches(&self) -> Vec<&'static str> {
+        let needle = self.command_query.to_ascii_lowercase();
+        NAV_ITEMS
+            .iter()
+            .filter(|item| {
+                needle.is_empty()
+                    || item.label.to_ascii_lowercase().contains(&needle)
+                    || item.id.contains(&needle)
+            })
+            .map(|item| item.id)
+            .collect()
+    }
+
     pub fn active_screen(&self) -> &'static str {
         self.rail.current_item().id
     }
@@ -236,6 +249,41 @@ impl GuiApp {
             return None;
         }
         Some(self.search_input.clone())
+    }
+
+    pub fn type_char(&mut self, ch: char) {
+        if !self.search_editing || ch.is_control() {
+            return;
+        }
+        if self.search_input.chars().count() >= 4096 {
+            self.status_banner = "Search query is at the 4096 character limit".to_string();
+            return;
+        }
+        self.search_input.push(ch);
+    }
+
+    pub fn backspace(&mut self) {
+        if !self.search_editing {
+            return;
+        }
+        self.search_input.pop();
+    }
+
+    pub fn begin_search(&mut self) {
+        self.select_screen("search");
+        self.search_editing = true;
+        self.status_banner = "Search focused".to_string();
+    }
+
+    pub fn commit_search(&mut self) {
+        if !self.search_editing {
+            return;
+        }
+        self.search_editing = false;
+        if self.search_input.trim().is_empty() {
+            self.search_input = "*".to_string();
+        }
+        self.status_banner = format!("Searching for {}", self.search_input);
     }
 
     pub fn paste_text(&mut self, text: &str) {
@@ -449,14 +497,10 @@ impl GuiApp {
         }
 
         if self.command_palette_open {
-            let entries: Vec<(&str, &str)> = NAV_ITEMS
-                .iter()
-                .filter(|n| {
-                    self.command_query.is_empty()
-                        || n.label
-                            .to_ascii_lowercase()
-                            .contains(&self.command_query.to_ascii_lowercase())
-                })
+            let entries: Vec<(&str, &str)> = self
+                .command_matches()
+                .into_iter()
+                .filter_map(|id| NAV_ITEMS.iter().find(|n| n.id == id))
                 .map(|n| (n.label, n.shortcut))
                 .collect();
             draw_command_palette(

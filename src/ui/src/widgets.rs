@@ -631,7 +631,8 @@ pub fn draw_command_palette(
 ) {
     let w = 520.min(window_w - 40);
     let x = (window_w - w) / 2;
-    let h = (items.len().min(10) as i32 * 26 + 68).max(96);
+    let shown = items.len().min(10);
+    let h = (shown as i32 * 26 + 68).max(96);
     let modal = Rect::new(x, 64, w, h);
 
     canvas.fill_rounded_rect(modal, 10, theme.raised);
@@ -645,6 +646,10 @@ pub fn draw_command_palette(
         theme,
     );
 
+    if items.is_empty() {
+        canvas.draw_text(x + 20, 130, "No screen matches that.", theme.text_secondary, 1);
+        return;
+    }
     for (idx, (label, shortcut)) in items.iter().take(10).enumerate() {
         let ry = 124 + idx as i32 * 26;
         if idx == selected {
