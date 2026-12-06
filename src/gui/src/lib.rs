@@ -153,6 +153,27 @@ impl GuiApp {
             .collect()
     }
 
+    pub fn move_column(&mut self, col_idx: usize, delta: i32) -> bool {
+        let len = self.table.columns.len();
+        if col_idx >= len || len < 2 {
+            return false;
+        }
+        let target = col_idx as i32 + delta;
+        if target < 0 || target as usize >= len {
+            return false;
+        }
+        let target = target as usize;
+        let prev = format!("{col_idx}:{target}");
+        self.table.swap_columns(col_idx, target);
+        self.undo_stack.push(("columns".to_string(), prev));
+        self.status_banner = format!(
+            "Moved {} to position {}",
+            self.table.columns[target].title,
+            target + 1
+        );
+        true
+    }
+
     pub fn toggle_column(&mut self, col_idx: usize) {
         self.table.toggle_column_visible(col_idx);
         let visible = self.table.columns.iter().filter(|c| c.visible).count();
@@ -468,6 +489,16 @@ impl GuiApp {
                 self.rail.select_by_id(&prev, self.config.reduced_motion);
                 self.status_banner = format!("Returned to {prev}");
                 true
+            }
+            "columns" => {
+                if let Some((a, b)) = prev.split_once(':') {
+                    if let (Ok(a), Ok(b)) = (a.parse::<usize>(), b.parse::<usize>()) {
+                        self.table.swap_columns(a, b);
+                        self.status_banner = "Column order restored".to_string();
+                        return true;
+                    }
+                }
+                false
             }
             "sort" => {
                 let (col, dir) = prev.split_once(':').unwrap_or(("0", "true"));

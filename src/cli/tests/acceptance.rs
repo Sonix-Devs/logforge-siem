@@ -1123,3 +1123,44 @@ fn the_column_chooser_hides_a_column_from_the_table_and_from_an_export() {
     let still = gui.column_chooser_entries().iter().filter(|e| e.2).count();
     assert_eq!(still, 1, "every column was hidden, leaving nothing to draw");
 }
+
+#[cfg(feature = "gui")]
+#[test]
+fn a_column_moves_left_and_right_and_undo_puts_it_back() {
+    let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
+    let mut gui = logforge_gui::GuiApp::new(svc, 1280).unwrap();
+
+    let titles: Vec<String> = gui.table.columns.iter().map(|c| c.title.clone()).collect();
+    assert!(titles.len() >= 3, "not enough columns to move");
+
+    assert!(gui.move_column(1, -1), "moving left was refused");
+    assert_eq!(gui.table.columns[0].title, titles[1]);
+    assert_eq!(gui.table.columns[1].title, titles[0]);
+
+    assert!(gui.undo_last(), "the move was not on the undo stack");
+    assert_eq!(
+        gui.table.columns.iter().map(|c| c.title.clone()).collect::<Vec<_>>(),
+        titles,
+        "undo did not restore the column order"
+    );
+
+    assert!(gui.move_column(0, 1));
+    assert_eq!(gui.table.columns[1].title, titles[0], "moving right did not land");
+
+    let before = gui.table.columns.iter().map(|c| c.title.clone()).collect::<Vec<_>>();
+    assert!(
+        !gui.move_column(0, -1),
+        "the first column moved past the left edge"
+    );
+    let last = gui.table.columns.len() - 1;
+    assert!(
+        !gui.move_column(last, 1),
+        "the last column moved past the right edge"
+    );
+    assert_eq!(
+        gui.table.columns.iter().map(|c| c.title.clone()).collect::<Vec<_>>(),
+        before,
+        "a refused move still reordered the columns"
+    );
+}

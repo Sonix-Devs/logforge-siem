@@ -41,6 +41,7 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
         last_frame: Instant,
         ctrl_down: bool,
         shift_down: bool,
+        alt_down: bool,
     }
 
     impl ApplicationHandler for DesktopRunner {
@@ -86,6 +87,7 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                 WindowEvent::ModifiersChanged(modifiers) => {
                     self.ctrl_down = modifiers.state().control_key();
                     self.shift_down = modifiers.state().shift_key();
+                    self.alt_down = modifiers.state().alt_key();
                 }
                 WindowEvent::CursorMoved { position, .. } => {
                     self.app.drag_to(position.x.round() as i32);
@@ -147,6 +149,22 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                         }
                         Key::Named(NamedKey::Enter) if self.app.edit_target.is_some() => {
                             self.app.end_edit();
+                        }
+                        Key::Named(NamedKey::ArrowLeft) if self.alt_down => {
+                            let col = self.app.table.sort_column;
+                            if self.app.move_column(col, -1) {
+                                if let Some(win) = &self.window {
+                                    win.request_redraw();
+                                }
+                            }
+                        }
+                        Key::Named(NamedKey::ArrowRight) if self.alt_down => {
+                            let col = self.app.table.sort_column;
+                            if self.app.move_column(col, 1) {
+                                if let Some(win) = &self.window {
+                                    win.request_redraw();
+                                }
+                            }
                         }
                         Key::Named(NamedKey::F1) => self.app.select_screen("about"),
                         Key::Named(NamedKey::ArrowDown) => {
@@ -316,6 +334,7 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
         last_frame: Instant::now(),
         ctrl_down: false,
         shift_down: false,
+        alt_down: false,
     };
     event_loop.run_app(&mut runner).map_err(|e| {
         LogforgeError::storage(
