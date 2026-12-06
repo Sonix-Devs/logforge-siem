@@ -886,8 +886,13 @@ fn a_missing_desktop_notifier_falls_back_to_an_in_window_toast() {
         "the toast did not tick down"
     );
 
-    gui.render_frame(&mut canvas, 1000.0);
-    assert_eq!(gui.toast.as_ref().map(|t| t.2), Some(0));
-    gui.render_frame(&mut canvas, 16.0);
+    gui.render_frame(&mut canvas, 139.0);
+    assert_eq!(
+        gui.toast.as_ref().map(|t| t.2),
+        Some(1),
+        "the toast did not nearly reach the end of its life"
+    );
+
+    gui.render_frame(&mut canvas, 139.0);
     assert!(gui.toast.is_none(), "the toast outlived its lifetime");
 }
