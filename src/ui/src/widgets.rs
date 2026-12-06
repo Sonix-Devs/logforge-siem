@@ -1024,7 +1024,7 @@ mod view_capture_tests {
     use super::*;
 
     fn table() -> DataTableState {
-        let mut t = DataTableState::new(vec![
+        let t = DataTableState::new(vec![
             TableColumn {
                 key: "host".to_string(),
                 title: "Host".to_string(),
@@ -1144,7 +1144,7 @@ mod view_capture_tests {
 
     #[test]
     fn the_capture_stops_at_the_cap_and_says_so() {
-        let mut t = DataTableState::new(vec![TableColumn {
+        let t = DataTableState::new(vec![TableColumn {
             key: "n".to_string(),
             title: "N".to_string(),
             width_px: 80,
