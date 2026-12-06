@@ -191,6 +191,28 @@ impl GuiApp {
             self.resize_drag = Some((column, x));
             return;
         }
+        if let Some(column) = self.table.column_geometry(bounds).into_iter().find_map(
+            |(idx, rect)| (rect.contains(x, y) && x < rect.x + rect.w - 6).then_some(idx),
+        ) {
+            let prev = format!("{}:{}", self.table.sort_column, self.table.sort_ascending);
+            self.table.toggle_sort(column);
+            self.undo_stack.push(("sort".to_string(), prev));
+            let title = self
+                .table
+                .columns
+                .get(column)
+                .map(|c| c.title.clone())
+                .unwrap_or_default();
+            self.status_banner = format!(
+                "Sorted by {title}, {}",
+                if self.table.sort_ascending {
+                    "ascending"
+                } else {
+                    "descending"
+                }
+            );
+            return;
+        }
         if let Some(row) = self.table.row_at(bounds, x, y, row_count) {
             self.table.selected_row = row;
             self.status_banner = format!("Selected row {}", row + 1);
@@ -369,6 +391,13 @@ impl GuiApp {
             "screen" => {
                 self.rail.select_by_id(&prev, self.config.reduced_motion);
                 self.status_banner = format!("Returned to {prev}");
+                true
+            }
+            "sort" => {
+                let (col, dir) = prev.split_once(':').unwrap_or(("0", "true"));
+                self.table.sort_column = col.parse().unwrap_or(0);
+                self.table.sort_ascending = dir != "false";
+                self.status_banner = "Sort order restored".to_string();
                 true
             }
             _ => false,

@@ -939,3 +939,54 @@ fn the_settings_filter_and_guide_search_take_typing_once_clicked() {
     gui.type_char('z');
     assert_eq!(gui.about_search, "export", "typing still reached a field");
 }
+
+#[cfg(feature = "gui")]
+#[test]
+fn clicking_a_column_header_sorts_it_and_undo_puts_the_order_back() {
+    let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
+    svc.load_demo_data("test").unwrap();
+    let mut gui = logforge_gui::GuiApp::new(svc, 1280).unwrap();
+    let mut canvas = logforge_ui::Canvas::new(1280, 800, gui.theme.base);
+
+    gui.select_screen("alerts");
+    gui.begin_frame_regions();
+    gui.render_frame(&mut canvas, 16.0);
+
+    let bounds = gui.table.last_bounds();
+    let header_y = bounds.y + logforge_ui::DataTableState::HEADER_H / 2;
+    let geometry = gui.table.column_geometry(bounds);
+    let (third, rect) = geometry[2];
+
+    let before = (gui.table.sort_column, gui.table.sort_ascending);
+    gui.press_at(rect.x + rect.w / 2, header_y);
+    assert_eq!(gui.table.sort_column, third, "the third header did not sort");
+
+    assert!(gui.table.sort_ascending, "a fresh column did not start ascending");
+    gui.press_at(rect.x + rect.w / 2, header_y);
+    assert!(
+        !gui.table.sort_ascending,
+        "a second click on the same header did not flip the direction"
+    );
+
+    assert!(gui.undo_last(), "the sort was not on the undo stack");
+    assert_eq!(
+        (gui.table.sort_column, gui.table.sort_ascending),
+        (third, true),
+        "undo did not restore the previous order"
+    );
+
+    assert!(gui.undo_last());
+    assert_eq!(
+        (gui.table.sort_column, gui.table.sort_ascending),
+        before,
+        "undo did not walk back to where the clicking started"
+    );
+
+    gui.press_at(rect.x + rect.w - 2, header_y);
+    assert_eq!(
+        (gui.table.sort_column, gui.table.sort_ascending),
+        before,
+        "a click on the resize edge also sorted the column"
+    );
+}
