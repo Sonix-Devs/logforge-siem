@@ -909,7 +909,10 @@ fn the_settings_filter_and_guide_search_take_typing_once_clicked() {
         "a field was focused before one was clicked"
     );
     gui.begin_edit(logforge_gui::EditTarget::SettingsFilter);
-    assert_eq!(gui.edit_target, Some(logforge_gui::EditTarget::SettingsFilter));
+    assert_eq!(
+        gui.edit_target,
+        Some(logforge_gui::EditTarget::SettingsFilter)
+    );
     assert!(
         !gui.search_editing,
         "focusing the settings filter also claimed the search box"

@@ -45,7 +45,6 @@ pub const GUI_CAPABILITIES: &[&str] = &[
     "drag_drop_ingest",
 ];
 
-#[derive(Debug, Clone, PartialEq, Eq)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EditTarget {
     Search,
@@ -53,6 +52,7 @@ pub enum EditTarget {
     AboutSearch,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SettingsAction {
     Theme(ThemeChoice),
     IconMode(IconColorMode),
@@ -286,8 +286,8 @@ impl GuiApp {
     pub fn begin_edit(&mut self, target: EditTarget) {
         self.edit_target = Some(target);
         self.search_editing = target == EditTarget::Search;
-        if self.search_editing {
-            self.active_screen = "search".to_string();
+        if self.search_editing && self.active_screen() != "search" {
+            self.select_screen("search");
         }
         self.status_banner = match target {
             EditTarget::Search => "Search focused".to_string(),
