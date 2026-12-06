@@ -23,9 +23,6 @@ pub(crate) fn compute_audit_hash(
     hex::encode(hasher.finalize())
 }
 
-/// The two colours a newly created category gets: a dark and a light variant
-/// of one golden-angle hue. There is no reserved brand hue any more, so the
-/// sequence is a plain golden-angle walk from slot 0 onwards.
 pub fn golden_angle_oklch_pair(slot: usize) -> (String, String) {
     let hue_deg = (slot as f64 * 137.5).rem_euclid(360.0);
     (
@@ -277,13 +274,9 @@ mod tests {
 
     #[test]
     fn the_first_slots_match_the_fixed_categorical_palette_by_hue_family() {
-        // Slot 1 is 137.5 degrees. The old code skipped forward whenever a hue
-        // landed within 15 degrees of the reserved brand hue, so slot 1 came
-        // out at 275 degrees instead. A plain walk is the whole point now.
         let (light, _dark) = golden_angle_oklch_pair(1);
         let (slot2_light, _) = golden_angle_oklch_pair(2);
         assert_ne!(light, slot2_light);
-        // Slot 0 is 0 degrees (red family): red is the strongest channel.
         let h = golden_angle_oklch_pair(0).0;
         let h = h.trim_start_matches('#');
         let r = i32::from_str_radix(&h[0..2], 16).unwrap();

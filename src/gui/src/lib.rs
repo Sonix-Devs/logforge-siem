@@ -45,8 +45,6 @@ pub const GUI_CAPABILITIES: &[&str] = &[
     "drag_drop_ingest",
 ];
 
-/// A clickable control drawn by the Settings screen. Kept separate from the
-/// generic focus regions because the names are per-category and therefore owned.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SettingsAction {
     Theme(ThemeChoice),
@@ -284,8 +282,6 @@ impl GuiApp {
         }
     }
 
-    /// Run one Settings -> Appearance control. Every change is persisted
-    /// through the service so the GUI, the TUI and the config file agree.
     pub fn apply_settings_action(&mut self, action: SettingsAction) {
         match action {
             SettingsAction::Theme(choice) => {
@@ -294,8 +290,6 @@ impl GuiApp {
             }
             SettingsAction::IconMode(mode) => self.config.icons.mode = mode,
             SettingsAction::IconColour(category) => {
-                // Cycle to the next readable default for that category; a real
-                // picker would open the colour wheel here.
                 let next = Self::next_icon_colour(&category, &self.theme, &self.config.icons);
                 self.config.icons.set(&category, &next);
             }
@@ -317,8 +311,6 @@ impl GuiApp {
         }
     }
 
-    /// The next distinct default colour after the category's current one, so
-    /// repeated presses walk a readable palette instead of a raw colour wheel.
     fn next_icon_colour(category: &str, theme: &ThemeTokens, icons: &IconColors) -> String {
         let catalogue = if theme.is_dark {
             &IconColorDefaults::DARK
@@ -337,7 +329,6 @@ impl GuiApp {
         self.theme = ThemeTokens::from_choice(self.config.theme);
     }
 
-    /// Load the persisted appearance into the live widgets.
     pub fn sync_appearance(&mut self) {
         self.theme = ThemeTokens::from_choice(self.config.theme);
         self.rail.icons = self.config.icons.clone();

@@ -33,8 +33,6 @@ pub(crate) fn paint_items(
             theme.text_on_base
         };
 
-        // In monochrome mode `icon_color` hands back the text colour, so the
-        // rail looks exactly as before unless the user asked for colour.
         let coloured = icons.mode == logforge_core::IconColorMode::Colourful
             && idx != rail.selected_index;
         let icon_col = if coloured {
@@ -100,9 +98,6 @@ mod tests {
     use crate::icons::Icon;
     use crate::theme::{icon_color, IconColorDefaults};
 
-    /// The colour each rail icon is painted with, following the same rule the
-    /// painter uses: selected rows keep the text colour, the rest may take a
-    /// category colour.
     fn rail_icon_colours(theme: &ThemeTokens, icons: &logforge_core::IconColors) -> Vec<Rgba> {
         NAV_ITEMS
             .iter()
@@ -175,7 +170,6 @@ mod tests {
                 }
             }
         }
-        // A user override wins for its own category and nothing else.
         icons.set("alerts", "#123456");
         let theme = ThemeTokens::dark();
         let colours = rail_icon_colours(&theme, &icons);

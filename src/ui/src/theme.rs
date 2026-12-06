@@ -189,9 +189,6 @@ impl ThemeTokens {
 pub struct IconColorDefaults;
 
 impl IconColorDefaults {
-    /// One colour per navigation category, ordered like `NAV_ITEMS` so the
-    /// Settings picker lists them in the same order the rail shows them.
-    /// Every entry clears 3:1 against the rail in its own theme.
     pub const DARK: [(&'static str, &'static str); 14] = [
         ("overview", "#4A9EFF"),
         ("search", "#4A9EFF"),
@@ -238,10 +235,6 @@ impl IconColorDefaults {
         theme.rail_sunken
     }
 
-    /// Nudge a user colour until it clears 3:1 on every surface the rail can
-    /// put behind an icon: the sunken rail itself, the raised travelling tile
-    /// and the hover fill. The worst of the three wins, so a colour that reads
-    /// on the bare rail but not inside the lens is lifted too.
     pub fn nearest_readable(hex: &str, theme: &ThemeTokens) -> Rgba {
         let mut candidate = Rgba::from_hex(hex).unwrap_or(theme.text_on_base);
         let surfaces = [theme.rail_sunken, theme.raised, theme.hover];
@@ -270,8 +263,6 @@ fn lighten_towards(color: Rgba, towards_light: bool, amount: f64) -> Rgba {
     lerp_rgba(back, front, t)
 }
 
-/// Resolves the colour an icon should be drawn in, given the theme and the
-/// user's icon colour setting. Monochrome returns the text colour.
 pub fn icon_color(
     nav_id: &str,
     theme: &ThemeTokens,
@@ -461,8 +452,16 @@ mod tests {
                     t.name
                 );
             }
-            assert_ne!(t.base, t.surface, "{}: content and panel are one colour", t.name);
-            assert_ne!(t.hover, t.selected, "{}: hover and selected are one colour", t.name);
+            assert_ne!(
+                t.base, t.surface,
+                "{}: content and panel are one colour",
+                t.name
+            );
+            assert_ne!(
+                t.hover, t.selected,
+                "{}: hover and selected are one colour",
+                t.name
+            );
         }
     }
 
@@ -528,7 +527,10 @@ mod tests {
         }
 
         let seq = sequential_ramp(&light);
-        assert_eq!(seq[6], lerp_rgba(light.base, CategoricalPalette::LIGHT[0], 1.0));
+        assert_eq!(
+            seq[6],
+            lerp_rgba(light.base, CategoricalPalette::LIGHT[0], 1.0)
+        );
         let div = diverging_ramp(&dark);
         assert_eq!(div[3], dark.surface);
         assert_ne!(div[0], div[6]);
@@ -567,8 +569,6 @@ mod tests {
                     fixed.to_hex()
                 );
             }
-            // The lift must stay close to what the user picked: it is a nudge,
-            // not a replacement.
             let moved = (i32::from(fixed.r) - i32::from(Rgba::from_hex(hex).unwrap().r)).abs();
             assert!(
                 moved <= 0x90,
@@ -611,8 +611,9 @@ mod tests {
                 crate::material::Layer::Floating,
             ] {
                 let recipe = crate::material::GlassRecipe::for_layer_on(layer, t.is_dark);
-                let spread = recipe.tint.r.max(recipe.tint.g).max(recipe.tint.b) as i32
-                    - recipe.tint.r.min(recipe.tint.g).min(recipe.tint.b) as i32;
+                let high = recipe.tint.r.max(recipe.tint.g).max(recipe.tint.b) as i32;
+                let low = recipe.tint.r.min(recipe.tint.g).min(recipe.tint.b) as i32;
+                let spread = high - low;
                 assert!(spread <= 3, "{} {:?}: the glass tint is tinted", t.name, layer);
                 let over_base = composite(recipe.tint, recipe.tint_alpha, t.base);
                 assert!(

@@ -5,8 +5,8 @@ pub mod error;
 
 pub use clock::{Clock, FixedClock, SystemClock};
 pub use config::{
-    validate_loopback_bind, AppConfig, DropPolicy, IconColorMode, IconColors, ThemeChoice,
-    KNOWN_ICON_CATEGORIES,
+    normalize_hex_color, validate_loopback_bind, AppConfig, DropPolicy, IconColorMode, IconColors,
+    ThemeChoice, KNOWN_ICON_CATEGORIES,
 };
 pub use domain::*;
 pub use error::{LogforgeError, Result};

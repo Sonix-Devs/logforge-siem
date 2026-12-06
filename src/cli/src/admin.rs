@@ -1,6 +1,5 @@
 use super::*;
 use logforge_service::SettingsBundle;
-use logforge_ui::theme::Rgba;
 use std::path::PathBuf;
 
 pub(crate) fn handle_dashboard_cmd(
@@ -340,19 +339,13 @@ fn handle_icon_cmd(
             )
         }
         IconCmd::Set { category, hex } => {
-            let normalised = hex.trim();
-            let normalised = if normalised.starts_with('#') {
-                normalised.to_string()
-            } else {
-                format!("#{normalised}")
-            };
-            if Rgba::from_hex(&normalised).is_none() {
-                return Err(LogforgeError::validation(
+            let normalised = normalize_hex_color(&hex).ok_or_else(|| {
+                LogforgeError::validation(
                     "icon_color",
                     "must be a #RRGGBB colour",
                     "Pass six hex digits, e.g. `#FF6B6B`.",
-                ));
-            }
+                )
+            })?;
             cfg.icons.set(&category, &normalised);
             cfg.icons.mode = IconColorMode::Colourful;
             let updated = service.update_config("cli", cfg)?;
@@ -366,26 +359,19 @@ fn handle_icon_cmd(
         IconCmd::Reset => {
             cfg.icons.overrides.clear();
             let updated = service.update_config("cli", cfg)?;
-            print_item(
-                out,
-                fmt,
-                &updated,
-                "Icon colours reset to the defaults",
-            )
+            print_item(out, fmt, &updated, "Icon colours reset to the defaults")
         }
         IconCmd::Show => {
             let cfg = service.get_config()?;
             let mut lines = vec![format!("mode: {}", cfg.icons.mode.as_str())];
-            // Report the dark-theme defaults; they are the reference table.
-            let theme = logforge_ui::theme::ThemeTokens::dark();
-            for (category, _) in logforge_ui::theme::IconColorDefaults::DARK {
-                let colour = logforge_ui::theme::icon_color(&category, &theme, &cfg.icons);
-                let source = if cfg.icons.overrides.contains_key(&category) {
-                    "custom"
-                } else {
-                    "default"
-                };
-                lines.push(format!("{category}: {} ({source})", colour.to_hex()));
+            for category in KNOWN_ICON_CATEGORIES {
+                let colour = cfg
+                    .icons
+                    .overrides
+                    .get(category)
+                    .cloned()
+                    .unwrap_or_else(|| "default".to_string());
+                lines.push(format!("{category}: {colour}"));
             }
             print_item(out, fmt, &cfg.icons, &lines.join("\n"))
         }

@@ -400,13 +400,23 @@ pub enum AuditCmd {
 
 #[derive(Debug, Subcommand)]
 pub enum ConfigCmd {
-    Get { key: String },
-    Set { key: String, value: String },
+    Get {
+        key: String,
+    },
+    Set {
+        key: String,
+        value: String,
+    },
     List,
-    Export { file: PathBuf },
-    Import { file: PathBuf },
-    Theme { choice: String },
-    /// Icon colours: monochrome (default) or colourful per category.
+    Export {
+        file: PathBuf,
+    },
+    Import {
+        file: PathBuf,
+    },
+    Theme {
+        choice: String,
+    },
     Icons {
         #[command(subcommand)]
         cmd: IconCmd,
@@ -415,13 +425,14 @@ pub enum ConfigCmd {
 
 #[derive(Debug, Subcommand)]
 pub enum IconCmd {
-    /// Switch between monochrome and colourful icons.
-    Mode { mode: String },
-    /// Give one navigation category its own colour, e.g. `icons set alerts #FF6B6B`.
-    Set { category: String, hex: String },
-    /// Drop every per-category colour and return to the defaults.
+    Mode {
+        mode: String,
+    },
+    Set {
+        category: String,
+        hex: String,
+    },
     Reset,
-    /// Print the active mode and every category colour.
     Show,
 }
 

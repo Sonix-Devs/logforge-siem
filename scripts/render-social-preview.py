@@ -55,15 +55,12 @@ SANS = {
     "=": ["00000", "11111", "00000", "11111", "00000", "00000", "00000"],
 }
 
-# The dark theme's own neutrals: the preview carries the product's palette.
 BACKGROUND = (0x1E, 0x1E, 0x1E)
 PANEL = (0x25, 0x25, 0x26)
 BORDER = (0x3C, 0x3C, 0x3C)
 TEXT = (0xFF, 0xFF, 0xFF)
 MUTED = (0xB8, 0xB8, 0xB8)
 MARK = (0x2D, 0x2D, 0x2D)
-# Severity is the one thing allowed to be coloured, so the query line uses the
-# High severity colour rather than a brand accent.
 ACCENT = (0xF2, 0xA0, 0x4D)
 
 

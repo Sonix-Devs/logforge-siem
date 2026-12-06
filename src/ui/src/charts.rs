@@ -185,8 +185,6 @@ pub fn render_bar_chart(
         let bx = plot.x + idx as i32 * slot_w + 2;
         let bh = ((*val as f64 / max_v) * plot.h as f64).round() as i32;
         let by = plot.y + plot.h - bh;
-        // Selection never repaints a data bar in a UI colour: the bar keeps the
-        // colour that carries meaning and a rule underneath marks it instead.
         let col = custom_col.unwrap_or_else(|| CategoricalPalette::color_at(idx, theme.is_dark));
         canvas.fill_rect(Rect::new(bx, by, bar_w, bh), col);
         if selected_idx == Some(idx) {

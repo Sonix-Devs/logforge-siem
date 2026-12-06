@@ -134,7 +134,21 @@ impl IconColors {
     }
 }
 
-/// The navigation rail's categories. Icon overrides must name one of these.
+pub fn normalize_hex_color(value: &str) -> Option<String> {
+    let trimmed = value.trim();
+    let with_hash = if trimmed.starts_with('#') {
+        trimmed.to_string()
+    } else {
+        format!("#{trimmed}")
+    };
+    let digits = with_hash.trim_start_matches('#');
+    if digits.len() == 6 && digits.chars().all(|c| c.is_ascii_hexdigit()) {
+        Some(with_hash.to_ascii_uppercase())
+    } else {
+        None
+    }
+}
+
 pub const KNOWN_ICON_CATEGORIES: [&str; 14] = [
     "overview",
     "search",
@@ -228,10 +242,7 @@ impl AppConfig {
                     "Use one of the navigation categories listed in `logforge config icons show`.",
                 ));
             }
-            let digits = hex.strip_prefix('#').unwrap_or(hex);
-            let well_formed =
-                digits.len() == 6 && digits.chars().all(|c| c.is_ascii_hexdigit());
-            if !well_formed {
+            if normalize_hex_color(hex).is_none() {
                 return Err(LogforgeError::validation(
                     "appearance.icons.overrides",
                     format!("{hex:?} is not a #RRGGBB colour"),

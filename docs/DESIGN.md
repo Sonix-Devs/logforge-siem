@@ -4,11 +4,11 @@ This file records the decisions behind the interface. Every value below also
 exists in code, and most of them are checked by a test in `src/ui`. When a
 value changes, the table and the test change in the same commit.
 
-The direction in five lines: dense operational text on a near-black canvas;
-one accent colour for actions and one for severity; flat surfaces at rest and
-depth only where it says "this floats above the page"; motion that follows the
-pointer and never blocks the next action; every label a sentence case phrase a
-new analyst can read without a glossary.
+The direction in five lines: dense operational text on a neutral canvas, white
+or near-black; no brand hue, so the only colour on screen is colour that means
+something; flat surfaces at rest and depth only where it says "this floats above
+the page"; motion that follows the pointer and never blocks the next action;
+every label a sentence case phrase a new analyst can read without a glossary.
 
 ## Colour
 

@@ -189,7 +189,6 @@ impl TuiApp {
             KeyCode::Char('q') => self.should_quit = true,
             KeyCode::Char('[') => self.rail_expanded = !self.rail_expanded,
             KeyCode::Char('I') => {
-                // Keep the TUI and the GUI on the same stored setting.
                 if let Ok(mut cfg) = self.service.get_config() {
                     cfg.icons.mode = match cfg.icons.mode {
                         IconColorMode::Monochrome => IconColorMode::Colourful,

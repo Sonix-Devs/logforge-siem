@@ -66,8 +66,6 @@ pub struct NavRailState {
     pub hovered_index: Option<usize>,
     pub open_alerts_badge: u64,
     pub unread_notifications_badge: u64,
-    /// Icon-colour mode and per-category overrides. Defaults to monochrome,
-    /// which makes every icon use the rail's text colour.
     pub icons: logforge_core::IconColors,
     width_tween: Tween,
     tile_y_tween: Tween,

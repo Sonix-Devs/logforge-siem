@@ -636,7 +636,6 @@ fn icon_colours_default_to_monochrome_and_persist_per_category() {
     let cfg = svc.get_config().unwrap();
     assert_eq!(cfg.icons.mode, IconColorMode::Monochrome);
     assert!(cfg.icons.overrides.is_empty());
-    // Monochrome means no colour at all: the painter falls back to the text colour.
     assert_eq!(cfg.icons.color_for("alerts", "#FF6B6B"), None);
 
     let mut cfg = cfg;
@@ -677,14 +676,12 @@ fn a_config_written_before_icon_colours_existed_still_loads() {
     cfg.icons.set("cases", "#ABCDEF");
     svc.update_config("test", cfg).unwrap();
 
-    // Strip the whole `icons` key, as an older build would have written it.
     let mut value = serde_json::to_value(svc.get_config().unwrap()).unwrap();
     value.as_object_mut().unwrap().remove("icons");
     let parsed: AppConfig = serde_json::from_value(value).unwrap();
     assert_eq!(parsed.icons.mode, IconColorMode::Monochrome);
     assert!(parsed.icons.overrides.is_empty());
 
-    // A hand-written `icons` block with overrides but no mode is also fine.
     let partial: IconColors =
         serde_json::from_value(serde_json::json!({ "overrides": { "cases": "#ABCDEF" } })).unwrap();
     assert_eq!(partial.mode, IconColorMode::Monochrome);
@@ -735,7 +732,6 @@ fn icon_colours_are_validated_before_they_are_stored() {
         "unexpected error: {err}"
     );
 
-    // A well-formed override on a real category is accepted.
     let mut cfg = svc.get_config().unwrap();
     cfg.icons.set("alerts", "#FF6B6B");
     assert!(svc.update_config("test", cfg).is_ok());

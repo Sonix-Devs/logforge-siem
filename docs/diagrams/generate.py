@@ -6,8 +6,6 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-# The diagrams use the same neutral palette as the app: no brand hue.
-# CANVAS is the dark theme base, the glass values are its raised surface.
 CANVAS = "#1E1E1E"
 GRID_MINOR = "#262626"
 GRID_MAJOR = "#313131"
@@ -20,8 +18,6 @@ TEXT_DIM = "#D0D0D0"
 TEXT_MUTED = "#9E9E9E"
 PURE_WHITE = "#FFFFFF"
 
-# The five layers take five slots of the categorical data palette, so the
-# diagram is not inventing colours the application does not already own.
 LAYER_COLORS = {
     "ui": "#6EA2F2",
     "service": "#F2A04D",

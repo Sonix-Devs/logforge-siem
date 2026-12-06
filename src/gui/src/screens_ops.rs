@@ -366,13 +366,7 @@ impl GuiApp {
             let row = Rect::new(area.x + 12, y - 4, 180, 22);
             if i == self.settings_section {
                 canvas.fill_rounded_rect(row, 6, self.theme.primary);
-                canvas.draw_text(
-                    area.x + 20,
-                    y,
-                    sec,
-                    self.theme.text_on_primary,
-                    1,
-                );
+                canvas.draw_text(area.x + 20, y, sec, self.theme.text_on_primary, 1);
             } else {
                 canvas.draw_text(area.x + 20, y, sec, self.theme.text_on_surface, 1);
             }
@@ -576,8 +570,6 @@ fn render_case_timeline_preview(case: &CaseRecord) -> String {
 }
 
 impl GuiApp {
-    /// Settings -> Appearance. The theme segmented control, the icon-colour
-    /// mode, one swatch per navigation category and a reset button.
     pub(crate) fn render_appearance(&self, canvas: &mut Canvas, area: Rect) {
         let mut y = area.y + 8;
 
@@ -657,18 +649,26 @@ impl GuiApp {
                 } else {
                     category.clone()
                 };
-                canvas.draw_text(
+                canvas.draw_text_clipped(
                     area.x + 28,
                     y + 5,
                     &label,
                     self.theme.text_on_surface,
                     1,
+                    Rect::new(area.x + 26, y - 2, 156, 20),
                 );
-                let pick = Rect::new(area.x + 200, y - 3, 24, 24);
+                canvas.draw_text(
+                    area.x + 190,
+                    y + 5,
+                    &colour.to_hex(),
+                    self.theme.text_secondary,
+                    1,
+                );
+                let pick = Rect::new(area.x + 268, y - 3, 96, 24);
                 draw_button(
                     canvas,
                     pick,
-                    "Pick",
+                    "Next colour",
                     false,
                     ControlState::Normal,
                     &self.theme,
@@ -678,7 +678,7 @@ impl GuiApp {
                     .push((SettingsAction::IconColour(category), pick));
                 y += 26;
             }
-            let reset = Rect::new(area.x, y + 6, 96, 28);
+            let reset = Rect::new(area.x, y + 6, 112, 28);
             draw_button(
                 canvas,
                 reset,
