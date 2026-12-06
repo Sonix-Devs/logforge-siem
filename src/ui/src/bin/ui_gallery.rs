@@ -60,7 +60,7 @@ fn write_sheet(args: &[String], dark: bool) {
     } else {
         ThemeTokens::light()
     };
-    let mut canvas = Canvas::new(1280, 800, theme.base);
+    let mut canvas = Canvas::new(1280, 900, theme.base);
     paint_widget_sheet(&mut canvas, &theme);
     if let Some(position) = args.iter().position(|arg| arg == "--out") {
         if let Some(path) = args.get(position + 1) {
@@ -145,6 +145,7 @@ fn write_all(dir: &str) {
 
 fn paint_widget_sheet(canvas: &mut Canvas, theme: &ThemeTokens) {
     paint_rail(canvas, theme);
+    paint_icon_colours(canvas, theme);
     paint_controls(canvas, theme);
     paint_charts(canvas, theme);
     paint_tables(canvas, theme);
@@ -348,4 +349,19 @@ fn paint_bars(canvas: &mut Canvas, theme: &ThemeTokens) {
         &[vec![3, 1], vec![0, 2]],
         theme,
     );
+}
+
+fn paint_icon_colours(canvas: &mut Canvas, theme: &ThemeTokens) {
+    let mut icons = logforge_core::IconColors::default();
+    icons.mode = logforge_core::IconColorMode::Colourful;
+    let y = 800;
+    canvas.draw_text(268, y, "Icon colours (colourful)", theme.text_on_surface, 1);
+    for (idx, (id, _)) in IconColorDefaults::DARK.iter().take(7).enumerate() {
+        let colour = icon_color(id, theme, &icons);
+        let x = 268 + idx as i32 * 34;
+        canvas.fill_rounded_rect(Rect::new(x, y + 18, 24, 24), 6, theme.raised);
+        canvas.stroke_rounded_rect(Rect::new(x, y + 18, 24, 24), 6, theme.component_border);
+        let glyph = Rect::new(x + 4, y + 22, 16, 16);
+        logforge_ui::icons::Icon::nav_for(id).draw(canvas, glyph, colour);
+    }
 }

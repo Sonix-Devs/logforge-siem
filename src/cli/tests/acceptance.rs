@@ -654,7 +654,10 @@ fn icon_colours_default_to_monochrome_and_persist_per_category() {
 
     let saved = svc.update_config("test", cfg).unwrap();
     assert_eq!(saved.icons.mode, IconColorMode::Colourful);
-    let reloaded = LogforgeService::open(&db_path).unwrap().get_config().unwrap();
+    let reloaded = LogforgeService::open(&db_path)
+        .unwrap()
+        .get_config()
+        .unwrap();
     assert_eq!(reloaded.icons.mode, IconColorMode::Colourful);
     assert_eq!(
         reloaded.icons.overrides.get("alerts").map(String::as_str),
@@ -663,7 +666,10 @@ fn icon_colours_default_to_monochrome_and_persist_per_category() {
 
     let mut reloaded = reloaded;
     reloaded.icons.reset("alerts");
-    assert_eq!(reloaded.icons.color_for("alerts", "#FF6B6B").as_deref(), Some("#FF6B6B"));
+    assert_eq!(
+        reloaded.icons.color_for("alerts", "#FF6B6B").as_deref(),
+        Some("#FF6B6B")
+    );
 }
 
 #[test]
@@ -685,7 +691,10 @@ fn a_config_written_before_icon_colours_existed_still_loads() {
     let partial: IconColors =
         serde_json::from_value(serde_json::json!({ "overrides": { "cases": "#ABCDEF" } })).unwrap();
     assert_eq!(partial.mode, IconColorMode::Monochrome);
-    assert_eq!(partial.overrides.get("cases").map(String::as_str), Some("#ABCDEF"));
+    assert_eq!(
+        partial.overrides.get("cases").map(String::as_str),
+        Some("#ABCDEF")
+    );
 }
 
 #[test]

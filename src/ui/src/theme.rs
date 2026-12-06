@@ -263,13 +263,8 @@ fn lighten_towards(color: Rgba, towards_light: bool, amount: f64) -> Rgba {
     lerp_rgba(back, front, t)
 }
 
-pub fn icon_color(
-    nav_id: &str,
-    theme: &ThemeTokens,
-    icons: &logforge_core::IconColors,
-) -> Rgba {
-    let default_hex =
-        IconColorDefaults::default_hex(nav_id, theme.is_dark).unwrap_or("#A0A0A0");
+pub fn icon_color(nav_id: &str, theme: &ThemeTokens, icons: &logforge_core::IconColors) -> Rgba {
+    let default_hex = IconColorDefaults::default_hex(nav_id, theme.is_dark).unwrap_or("#A0A0A0");
     match icons.color_for(nav_id, default_hex) {
         None => theme.text_on_base,
         Some(hex) => IconColorDefaults::nearest_readable(&hex, theme),
@@ -404,11 +399,7 @@ mod tests {
                 ("primary button label", t.text_on_primary, t.primary),
             ] {
                 let ratio = contrast_ratio(text, behind);
-                assert!(
-                    ratio >= 4.5,
-                    "{}: {label} is {ratio:.2} to one",
-                    t.name
-                );
+                assert!(ratio >= 4.5, "{}: {label} is {ratio:.2} to one", t.name);
             }
         }
     }
@@ -539,7 +530,10 @@ mod tests {
     #[test]
     fn every_icon_colour_keeps_three_to_one_on_the_rail() {
         for t in themes() {
-            for (id, hex) in IconColorDefaults::DARK.iter().chain(IconColorDefaults::LIGHT.iter()) {
+            for (id, hex) in IconColorDefaults::DARK
+                .iter()
+                .chain(IconColorDefaults::LIGHT.iter())
+            {
                 let color = IconColorDefaults::nearest_readable(hex, &t);
                 let ratio = contrast_ratio(color, IconColorDefaults::surface_for(&t));
                 assert!(
@@ -614,7 +608,12 @@ mod tests {
                 let high = recipe.tint.r.max(recipe.tint.g).max(recipe.tint.b) as i32;
                 let low = recipe.tint.r.min(recipe.tint.g).min(recipe.tint.b) as i32;
                 let spread = high - low;
-                assert!(spread <= 3, "{} {:?}: the glass tint is tinted", t.name, layer);
+                assert!(
+                    spread <= 3,
+                    "{} {:?}: the glass tint is tinted",
+                    t.name,
+                    layer
+                );
                 let over_base = composite(recipe.tint, recipe.tint_alpha, t.base);
                 assert!(
                     contrast_ratio(t.text_on_base, over_base) >= 4.5,

@@ -425,13 +425,8 @@ pub enum ConfigCmd {
 
 #[derive(Debug, Subcommand)]
 pub enum IconCmd {
-    Mode {
-        mode: String,
-    },
-    Set {
-        category: String,
-        hex: String,
-    },
+    Mode { mode: String },
+    Set { category: String, hex: String },
     Reset,
     Show,
 }

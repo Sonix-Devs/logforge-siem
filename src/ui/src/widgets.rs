@@ -54,7 +54,11 @@ pub fn draw_button(
     state: ControlState,
     theme: &ThemeTokens,
 ) {
-    let fill = if primary { theme.primary } else { theme.surface };
+    let fill = if primary {
+        theme.primary
+    } else {
+        theme.surface
+    };
     let fg = if primary {
         theme.text_on_primary
     } else {
@@ -174,7 +178,11 @@ pub fn draw_checkbox(
     theme: &ThemeTokens,
 ) {
     let box_rect = Rect::new(x, y, 18, 18);
-    let fill = if checked { theme.primary } else { theme.surface };
+    let fill = if checked {
+        theme.primary
+    } else {
+        theme.surface
+    };
     canvas.fill_rounded_rect(box_rect, 4, fill);
     canvas.stroke_rounded_rect(box_rect, 4, theme.component_border);
     if checked {

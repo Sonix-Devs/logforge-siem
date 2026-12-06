@@ -33,8 +33,8 @@ pub(crate) fn paint_items(
             theme.text_on_base
         };
 
-        let coloured = icons.mode == logforge_core::IconColorMode::Colourful
-            && idx != rail.selected_index;
+        let coloured =
+            icons.mode == logforge_core::IconColorMode::Colourful && idx != rail.selected_index;
         let icon_col = if coloured {
             icon_color(item.id, theme, icons)
         } else {
@@ -119,7 +119,11 @@ mod tests {
 
     #[test]
     fn monochrome_rail_paints_every_icon_in_the_text_colour() {
-        for theme in [ThemeTokens::light(), ThemeTokens::dark(), ThemeTokens::high_contrast()] {
+        for theme in [
+            ThemeTokens::light(),
+            ThemeTokens::dark(),
+            ThemeTokens::high_contrast(),
+        ] {
             let colours = rail_icon_colours(&theme, &logforge_core::IconColors::default());
             let text: Vec<Rgba> = NAV_ITEMS
                 .iter()
