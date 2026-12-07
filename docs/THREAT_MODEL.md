@@ -21,7 +21,7 @@
 | A hostile line that crashes a parser | File / loopback intake | Fuzz target `event_line_parsers` runs all seven parsers over the same bytes; the deterministic test adds every ASCII control character and the bidi override characters |
 | A redaction pattern that hangs ingest | Admin bundle -> regex engine | At most 64 patterns, 4 KiB per pattern text, and the engine's 4 MiB compiled size limit; the default redactor never calls `expect` |
 
-## What this round changed
+## Bounded redaction
 
 The redaction pattern list comes from the operator through the admin
 bundle, and it used to be compiled with no bounds. A short pattern with
@@ -34,7 +34,7 @@ that fails to compile already surfaced at admin time; it can no longer take
 the process down through `Default`, which now falls back to the builtin
 rules instead of calling `expect`.
 
-## Round-five audit: the hunt, unit by unit
+## The audit, unit by unit
 
 Each crate was read looking for a way in, not for a bug in the happy path.
 

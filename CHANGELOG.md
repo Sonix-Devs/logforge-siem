@@ -31,10 +31,10 @@ The format follows Keep a Changelog and Semantic Versioning.
 - Icon colours set through `AppConfig.icons` are validated before they are
   stored: the category must be one of the fourteen navigation ids and the value
   must be six hex digits. A bad entry is refused with the field named rather
-  than saved and painted later. Found by the round-five unit audit.
-- The round-five audit is written up in `docs/THREAT_MODEL.md`, unit by unit,
-  with its one open finding recorded and the reason it is not fixed in this
-  change.
+  than saved and painted later.
+- A timestamp column that does not parse reads as the Unix epoch rather than
+  failing, which hides damage to a hand-edited database. The trade and the
+  reason it stands are recorded in `docs/THREAT_MODEL.md`.
 - The query parser refuses an expression that nests deeper than 64 levels, so a query built from thousands of parentheses or `NOT` operators returns a syntax error instead of overflowing the stack. Found by the new hostile input test.
 
 - Redaction patterns supplied through the admin bundle are now bounded to 64 patterns, 4 KiB of pattern text each, and the regex engine's 4 MiB compiled size limit, so a pattern with nested repetition can no longer stall ingest.

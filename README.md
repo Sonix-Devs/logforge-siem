@@ -69,7 +69,6 @@ built with `--no-default-features`.
 - [Detection rules](docs/DETECTION_RULES.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Performance](docs/PERFORMANCE.md)
-- [Quality record](docs/QUALITY.md)
 - [Known issues](docs/KNOWN_ISSUES.md)
 
 ## Building from a checkout
