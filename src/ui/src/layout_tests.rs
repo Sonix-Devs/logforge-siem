@@ -201,11 +201,8 @@ fn colourful_rail_icons_carry_a_hue_in_both_themes() {
             ..Default::default()
         };
         let hue = crate::theme::icon_color("alerts", &theme, &icons);
-        let plain = crate::theme::icon_color(
-            "alerts",
-            &theme,
-            &logforge_core::IconColors::default(),
-        );
+        let plain =
+            crate::theme::icon_color("alerts", &theme, &logforge_core::IconColors::default());
         assert_ne!(
             (hue.r, hue.g, hue.b),
             (plain.r, plain.g, plain.b),

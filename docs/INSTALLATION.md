@@ -27,7 +27,7 @@ gh attestation verify logforge-siem-linux-x64.tar.gz --repo Sonix-Devs/logforge-
 ### Linux
 
 ```bash
-tar -xzf logforge-siem-linux-x64.tar.gz -C logforge-siem
+mkdir -p logforge-siem && tar -xzf logforge-siem-linux-x64.tar.gz -C logforge-siem
 sudo install -m 0755 logforge-siem/logforge /usr/local/bin/logforge
 logforge version
 ```
@@ -42,8 +42,10 @@ logforge version
 ```
 
 To get a launcher entry, copy `packaging/logforge-siem.desktop` to
-`~/.local/share/applications/` and the icons under
-`~/.local/share/icons/hicolor/` after `gtk-update-icon-cache`.
+`~/.local/share/applications/`. The entry asks for an icon named
+`logforge-siem`; the repository does not ship one, so put a matching file in
+`~/.local/share/icons/hicolor/` if you want the entry to show an icon rather
+than a fallback.
 
 The GUI needs an X11 or Wayland session. On a server, `logforge tui` works over
 SSH and every command works without a display.
@@ -51,7 +53,7 @@ SSH and every command works without a display.
 ### macOS
 
 ```bash
-tar -xzf logforge-siem-macos-arm64.tar.gz -C logforge-siem
+mkdir -p logforge-siem && tar -xzf logforge-siem-macos-arm64.tar.gz -C logforge-siem
 sudo install -m 0755 logforge-siem/logforge /usr/local/bin/logforge
 xattr -d com.apple.quarantine /usr/local/bin/logforge
 logforge version

@@ -5,7 +5,7 @@ the product, then pick the page for your question.
 
 | Page | What it answers |
 |---|---|
-| [INSTALLATION.md](INSTALLATION.md) | How to build from source, the packages each system needs, and how to check the build. |
+| [INSTALLATION.md](INSTALLATION.md) | The prebuilt download for each platform, how to check its checksum and provenance, and how to build from source. |
 | [USAGE.md](USAGE.md) | The first session: load the demo data, search it, triage an alert, work a case. |
 | [COMMANDS.md](COMMANDS.md) | Every `logforge` command, its flags, its output formats and exit codes. |
 | [CONFIGURATION.md](CONFIGURATION.md) | Every setting, its default, and the flag or environment variable that overrides it. |

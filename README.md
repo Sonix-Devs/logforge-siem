@@ -23,7 +23,7 @@ Linux (`x86_64`):
 
 ```bash
 sha256sum --check logforge-siem-linux-x64.tar.gz.sha256
-tar -xzf logforge-siem-linux-x64.tar.gz -C logforge-siem
+mkdir -p logforge-siem && tar -xzf logforge-siem-linux-x64.tar.gz -C logforge-siem
 sudo install -m 0755 logforge-siem/logforge /usr/local/bin/logforge
 ```
 
@@ -31,7 +31,7 @@ macOS (`arm64`):
 
 ```bash
 shasum -a 256 --check logforge-siem-macos-arm64.tar.gz.sha256
-tar -xzf logforge-siem-macos-arm64.tar.gz -C logforge-siem
+mkdir -p logforge-siem && tar -xzf logforge-siem-macos-arm64.tar.gz -C logforge-siem
 sudo install -m 0755 logforge-siem/logforge /usr/local/bin/logforge
 xattr -d com.apple.quarantine /usr/local/bin/logforge
 ```

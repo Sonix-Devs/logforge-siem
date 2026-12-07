@@ -62,7 +62,15 @@ pub(super) fn paint_scene(
     let width = canvas.width() as i32;
     let height = canvas.height() as i32;
     let expanded = breakpoint == Breakpoint::Expanded;
-    let rail = paint_chrome(canvas, screen, breakpoint, theme, height, expanded, variant.icons);
+    let rail = paint_chrome(
+        canvas,
+        screen,
+        breakpoint,
+        theme,
+        height,
+        expanded,
+        variant.icons,
+    );
     let body = Rect::new(rail + 24, 80, width - rail - 48, height - 132);
     let scene = Scene {
         variant,
