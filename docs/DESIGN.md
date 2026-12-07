@@ -178,6 +178,16 @@ in `docs/ARCHITECTURE.md`. The CPU canvas in `src/ui` keeps the Solid path; it
 exists for the gallery, the screenshots and the tests, and it never tries to
 fake a blur.
 
+The gallery renders the cross product that the rest of the check needs to see:
+eight screens, both breakpoints, both materials, both themes and both icon
+modes. Icon mode is a rendered axis rather than a setting applied at paint
+time, because a rail that reads well in monochrome can lose contrast once each
+category takes its own hue, and that failure is only visible as pixels. The
+manifest lists the mode beside the theme, and a test compares the two images
+of one screen so a mode that stops painting differently fails the build.
+`./scripts/render-images.sh` also writes the four README screens in both
+themes.
+
 ## Motion
 
 Motion uses springs, not durations, except for the two short fades.

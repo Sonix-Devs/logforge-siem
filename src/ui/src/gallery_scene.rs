@@ -62,7 +62,7 @@ pub(super) fn paint_scene(
     let width = canvas.width() as i32;
     let height = canvas.height() as i32;
     let expanded = breakpoint == Breakpoint::Expanded;
-    let rail = paint_chrome(canvas, screen, breakpoint, theme, height, expanded);
+    let rail = paint_chrome(canvas, screen, breakpoint, theme, height, expanded, variant.icons);
     let body = Rect::new(rail + 24, 80, width - rail - 48, height - 132);
     let scene = Scene {
         variant,
@@ -113,9 +113,14 @@ fn paint_chrome(
     theme: &ThemeTokens,
     height: i32,
     expanded: bool,
+    icons: logforge_core::IconColorMode,
 ) -> i32 {
     let width = canvas.width() as i32;
     let mut rail = NavRailState::new(expanded, "overview", breakpoint.width());
+    rail.icons = logforge_core::IconColors {
+        mode: icons,
+        ..Default::default()
+    };
     rail.open_alerts_badge = 4;
     rail.unread_notifications_badge = 2;
     rail.render(canvas, height, theme, true);

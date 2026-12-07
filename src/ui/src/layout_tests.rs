@@ -4,10 +4,11 @@ use crate::nav_rail::{NavRailState, RAIL_COLLAPSED_WIDTH, RAIL_EXPANDED_WIDTH};
 use crate::theme::ThemeTokens;
 
 fn snapshot(screen: ScreenId, breakpoint: Breakpoint) -> crate::canvas::LayoutSnapshot {
-    let variant = LookVariant {
-        look: crate::material::Look::Solid,
-        dark: true,
-    };
+    let variant = LookVariant::new(
+        crate::material::Look::Solid,
+        true,
+        logforge_core::IconColorMode::Monochrome,
+    );
     let theme = variant.theme();
     let mut canvas = Canvas::new(breakpoint.width(), breakpoint.height(), theme.base);
     canvas.record_layout();
@@ -162,4 +163,53 @@ fn reduced_motion_does_not_change_the_layout() {
     let moving = render(false);
     let still = render(true);
     assert_eq!(moving.texts.len(), still.texts.len());
+}
+
+#[test]
+fn the_two_icon_modes_paint_visibly_different_rails_in_both_themes() {
+    for dark in [true, false] {
+        let mono = crate::gallery::render_shot(
+            ScreenId::Overview,
+            Breakpoint::Expanded,
+            LookVariant::new(
+                crate::material::Look::Glass,
+                dark,
+                logforge_core::IconColorMode::Monochrome,
+            ),
+        );
+        let hue = crate::gallery::render_shot(
+            ScreenId::Overview,
+            Breakpoint::Expanded,
+            LookVariant::new(
+                crate::material::Look::Glass,
+                dark,
+                logforge_core::IconColorMode::Colourful,
+            ),
+        );
+        assert_ne!(
+            mono.png, hue.png,
+            "colourful icons must paint a different image to monochrome ones (dark={dark})"
+        );
+    }
+}
+
+#[test]
+fn colourful_rail_icons_carry_a_hue_in_both_themes() {
+    for theme in [ThemeTokens::light(), ThemeTokens::dark()] {
+        let icons = logforge_core::IconColors {
+            mode: logforge_core::IconColorMode::Colourful,
+            ..Default::default()
+        };
+        let hue = crate::theme::icon_color("alerts", &theme, &icons);
+        let plain = crate::theme::icon_color(
+            "alerts",
+            &theme,
+            &logforge_core::IconColors::default(),
+        );
+        assert_ne!(
+            (hue.r, hue.g, hue.b),
+            (plain.r, plain.g, plain.b),
+            "a colourful rail icon must differ from the monochrome text colour"
+        );
+    }
 }

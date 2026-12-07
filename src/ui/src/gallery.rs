@@ -2,6 +2,7 @@ use crate::canvas::Canvas;
 use crate::material::{Look, LookPreference};
 use crate::nav_rail::{RAIL_COLLAPSED_WIDTH, RAIL_EXPANDED_WIDTH};
 use crate::theme::ThemeTokens;
+use logforge_core::{IconColorMode, IconColors};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Breakpoint {
@@ -92,34 +93,42 @@ impl ScreenId {
 pub struct LookVariant {
     pub look: Look,
     pub dark: bool,
+    pub icons: IconColorMode,
 }
 
 impl LookVariant {
-    pub const ALL: [Self; 4] = [
-        Self {
-            look: Look::Solid,
-            dark: false,
-        },
-        Self {
-            look: Look::Solid,
-            dark: true,
-        },
-        Self {
-            look: Look::Glass,
-            dark: false,
-        },
-        Self {
-            look: Look::Glass,
-            dark: true,
-        },
+    pub const ALL: [Self; 8] = [
+        Self::new(Look::Solid, false, IconColorMode::Monochrome),
+        Self::new(Look::Solid, true, IconColorMode::Monochrome),
+        Self::new(Look::Glass, false, IconColorMode::Monochrome),
+        Self::new(Look::Glass, true, IconColorMode::Monochrome),
+        Self::new(Look::Solid, false, IconColorMode::Colourful),
+        Self::new(Look::Solid, true, IconColorMode::Colourful),
+        Self::new(Look::Glass, false, IconColorMode::Colourful),
+        Self::new(Look::Glass, true, IconColorMode::Colourful),
     ];
 
+    pub const fn new(look: Look, dark: bool, icons: IconColorMode) -> Self {
+        Self { look, dark, icons }
+    }
+
+    pub fn icon_colors(self) -> IconColors {
+        IconColors {
+            mode: self.icons,
+            ..IconColors::default()
+        }
+    }
+
     pub fn file_tag(self) -> &'static str {
-        match (self.look, self.dark) {
-            (Look::Solid, false) => "light-solid",
-            (Look::Solid, true) => "dark-solid",
-            (Look::Glass, false) => "light-glass",
-            (Look::Glass, true) => "dark-glass",
+        match (self.look, self.dark, self.icons) {
+            (Look::Solid, false, IconColorMode::Monochrome) => "light-solid-mono",
+            (Look::Solid, true, IconColorMode::Monochrome) => "dark-solid-mono",
+            (Look::Glass, false, IconColorMode::Monochrome) => "light-glass-mono",
+            (Look::Glass, true, IconColorMode::Monochrome) => "dark-glass-mono",
+            (Look::Solid, false, IconColorMode::Colourful) => "light-solid-hue",
+            (Look::Solid, true, IconColorMode::Colourful) => "dark-solid-hue",
+            (Look::Glass, false, IconColorMode::Colourful) => "light-glass-hue",
+            (Look::Glass, true, IconColorMode::Colourful) => "dark-glass-hue",
         }
     }
 
@@ -148,6 +157,7 @@ pub struct Shot {
     pub breakpoint: &'static str,
     pub look: &'static str,
     pub dark: bool,
+    pub icons: IconColorMode,
     pub png: Vec<u8>,
 }
 
@@ -191,6 +201,7 @@ pub fn render_shot(screen: ScreenId, breakpoint: Breakpoint, variant: LookVarian
             Look::Glass => "Glass",
         },
         dark: variant.dark,
+        icons: variant.icons,
         png,
     }
 }
@@ -218,14 +229,19 @@ pub fn manifest(shots: &[Shot]) -> String {
     let mut text = String::from("name\twidth\theight\tscreen\tbreakpoint\tlook\ttheme\n");
     for shot in shots {
         text.push_str(&format!(
-            "{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
             shot.name,
             shot.width,
             shot.height,
             shot.screen,
             shot.breakpoint,
             shot.look,
-            if shot.dark { "Dark" } else { "Light" }
+            if shot.dark { "Dark" } else { "Light" },
+            if shot.icons == IconColorMode::Colourful {
+                "Colourful"
+            } else {
+                "Monochrome"
+            }
         ));
     }
     text
@@ -236,16 +252,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_screen_is_rendered_at_both_breakpoints_and_all_four_looks() {
+    fn every_screen_is_rendered_at_both_breakpoints_every_look_and_both_icon_modes() {
         let jobs = collection();
-        assert_eq!(jobs.len(), 8 * 2 * 4);
+        assert_eq!(jobs.len(), 8 * 2 * 8);
         let mut names: Vec<String> = jobs
             .iter()
             .map(|(screen, breakpoint, variant)| shot_name(*screen, *breakpoint, *variant))
             .collect();
         names.sort();
         names.dedup();
-        assert_eq!(names.len(), 64);
+        assert_eq!(names.len(), 128);
     }
 
     #[test]
@@ -254,7 +270,7 @@ mod tests {
         assert_eq!(shot.width, 960);
         assert_eq!(shot.height, 900);
         assert!(shot.png.starts_with(&[0x89, b'P', b'N', b'G']));
-        assert_eq!(shot.name, "screen-overview-medium-dark-solid");
+        assert_eq!(shot.name, "screen-overview-medium-dark-solid-mono");
     }
 
     #[test]
@@ -265,7 +281,7 @@ mod tests {
         ];
         let text = manifest(&shots);
         assert_eq!(text.lines().count(), 3);
-        assert!(text.contains("screen-search-expanded-light-glass"));
+        assert!(text.contains("screen-search-expanded-light-glass-mono"));
         assert!(text.contains("Dark"));
     }
 }

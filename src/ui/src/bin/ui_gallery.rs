@@ -49,7 +49,12 @@ fn write_one(args: &[String], position: usize, dark: bool) {
         .copied()
         .find(|candidate| candidate.name() == screen)
         .unwrap_or(ScreenId::Overview);
-    let variant = LookVariant { look, dark };
+    let icons = if args.iter().any(|arg| arg == "--colourful") {
+        logforge_core::IconColorMode::Colourful
+    } else {
+        logforge_core::IconColorMode::Monochrome
+    };
+    let variant = LookVariant::new(look, dark, icons);
     let shot = render_shot(screen_id, breakpoint, variant);
     write_shot(&shot, args.get(position + 2).map(String::as_str));
 }
@@ -99,30 +104,32 @@ fn write_shot(shot: &logforge_ui::gallery::Shot, path: Option<&str>) {
 fn write_readme(dir: &str) {
     std::fs::create_dir_all(dir).expect("create readme directory");
     let presentation = logforge_ui::presentation::Presentation::README;
-    let variant = LookVariant {
-        look: Look::Glass,
-        dark: true,
-    };
     let window = presentation.window_rect();
     let mut written = Vec::new();
-    for (screen, file) in [
-        (ScreenId::Overview, "screenshot-overview.png"),
-        (ScreenId::Search, "screenshot-search.png"),
-        (ScreenId::Alerts, "screenshot-alerts.png"),
-        (ScreenId::Cases, "screenshot-cases.png"),
+    for (screen, stem) in [
+        (ScreenId::Overview, "overview"),
+        (ScreenId::Search, "search"),
+        (ScreenId::Alerts, "alerts"),
+        (ScreenId::Cases, "cases"),
     ] {
-        let mut canvas = Canvas::new(presentation.width, presentation.height, Rgba::rgb(0, 0, 0));
-        logforge_ui::presentation::paint_window_on_grid(
-            &mut canvas,
-            window,
-            presentation.corner_radius,
-            &mut |target, area| {
-                logforge_ui::gallery::paint_window_scene(target, area, screen, variant);
-            },
-        );
-        let png = canvas.encode_png().unwrap_or_default();
-        std::fs::write(Path::new(dir).join(file), &png).expect("write readme png");
-        written.push(file);
+        for (dark, theme_tag) in [(true, "dark"), (false, "light")] {
+            let variant =
+                LookVariant::new(Look::Glass, dark, logforge_core::IconColorMode::Monochrome);
+            let file = format!("screenshot-{stem}-{theme_tag}.png");
+            let mut canvas =
+                Canvas::new(presentation.width, presentation.height, Rgba::rgb(0, 0, 0));
+            logforge_ui::presentation::paint_window_on_grid(
+                &mut canvas,
+                window,
+                presentation.corner_radius,
+                &mut |target, area| {
+                    logforge_ui::gallery::paint_window_scene(target, area, screen, variant);
+                },
+            );
+            let png = canvas.encode_png().unwrap_or_default();
+            std::fs::write(Path::new(dir).join(&file), &png).expect("write readme png");
+            written.push(file);
+        }
     }
     println!("ui-gallery: wrote {} readme images to {dir}", written.len());
 }
