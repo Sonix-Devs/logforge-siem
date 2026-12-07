@@ -49,7 +49,10 @@ logforge case task 1 --add "Rotate deploy SSH keys"
 logforge case export 1 --report-format html --out case-1.html
 ```
 
-## 5. Navigation shortcuts (GUI and TUI)
+## 5. Navigation shortcuts
+
+The list below is what the desktop window binds. The terminal interface has
+its own keys, listed after it.
 
 - `Ctrl+K`: Open the global command palette, which filters on the screen name and its id
 - `[`: Collapse or expand the left navigation rail
@@ -61,9 +64,24 @@ logforge case export 1 --report-format html --out case-1.html
 - `Ctrl+Shift+E`: Export the visible view to JSON
 - `Ctrl+Shift+C`: Open and close the column chooser
 - `Alt+Left`, `Alt+Right`: Move the sorted column one place; `Ctrl+Z` puts it back
-- `Alt+1` .. `Alt+0`, `Alt+N`, `Alt+A`, `Ctrl+,`, `F1`: Jump directly to screens
+- `F1`: Jump to the About screen
+- `a`: Acknowledge the selected alert on the Alerts screen
+- `d`: Load the demo data from the Overview screen
 
 Clicking a column header sorts by that column and a second click flips the
 direction; the press that lands on the trailing edge resizes instead. The
 Settings filter and the About guide search are ordinary fields: click one and
 type.
+
+### Terminal interface
+
+- `q`: Quit
+- `Ctrl+K`: Open the command palette
+- `[`: Collapse or expand the left navigation rail
+- `/`: Focus the search query bar
+- `Tab`, `Shift+Tab` or `J`, `K`: Move between screens
+- `j`, `k` or the arrow keys: Move between rows
+- `a`, `c`: Acknowledge or close the selected alert on the Alerts screen
+- `d`: Load the demo data on the Overview screen
+- `m`: Mark the selected notification read on the Notifications screen
+- `I`: Switch icon colours between monochrome and colourful
