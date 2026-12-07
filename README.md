@@ -13,6 +13,43 @@ scriptable CLI over the same data.
 ![One demo SSH line moving through intake, parsing, redaction, the writer, detection, the alert and the audit chain](docs/images/flow.svg)
 *One `[DEMO]` SSH log line traced end to end, from the source file to Alert #1 and its audit entry.*
 
+## Install
+
+Download the archive for your platform from
+[Releases](https://github.com/Sonix-Devs/logforge-siem/releases), check its
+`.sha256` sibling, and put the binary on your `PATH`.
+
+Linux (`x86_64`):
+
+```bash
+sha256sum --check logforge-siem-linux-x64.tar.gz.sha256
+tar -xzf logforge-siem-linux-x64.tar.gz -C logforge-siem
+sudo install -m 0755 logforge-siem/logforge /usr/local/bin/logforge
+```
+
+macOS (`arm64`):
+
+```bash
+shasum -a 256 --check logforge-siem-macos-arm64.tar.gz.sha256
+tar -xzf logforge-siem-macos-arm64.tar.gz -C logforge-siem
+sudo install -m 0755 logforge-siem/logforge /usr/local/bin/logforge
+xattr -d com.apple.quarantine /usr/local/bin/logforge
+```
+
+Windows (`x86_64`): download `logforge-siem-windows-x64.exe`, verify the
+SHA-256 that `certutil -hashfile logforge-siem-windows-x64.exe SHA256` prints,
+then move it into a folder on your `PATH` as `logforge.exe`.
+
+Every artifact also carries a build provenance attestation, which records the
+workflow and commit that produced it:
+
+```bash
+gh attestation verify logforge-siem-linux-x64.tar.gz --repo Sonix-Devs/logforge-siem
+```
+
+[`docs/INSTALLATION.md`](docs/INSTALLATION.md) has the per-platform detail,
+including a per-user install with no root and the desktop launcher entry.
+
 ## Quick start
 
 You need Rust 1.89 or newer. On Linux install the window headers first:

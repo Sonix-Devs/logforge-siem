@@ -65,15 +65,32 @@ jobs:
             tar -C "$STAGE" -czf "dist/${{ matrix.artifact }}" .
             rm -rf "$STAGE"
           fi
+      - name: Write checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            certutil -hashfile "${{ matrix.artifact }}" SHA256 \
+              | sed -n '2p' | tr -d ' \r' | tr '[:upper:]' '[:lower:]' > digest
+            printf '%s  %s\n' "$(cat digest)" "${{ matrix.artifact }}" > "${{ matrix.artifact }}.sha256"
+          else
+            shasum -a 256 "${{ matrix.artifact }}" > "${{ matrix.artifact }}.sha256"
+          fi
+          cat "${{ matrix.artifact }}.sha256"
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: dist/${{ matrix.artifact }}
+          subject-path: |
+            dist/${{ matrix.artifact }}
+            dist/${{ matrix.artifact }}.sha256
       - name: Upload release artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.artifact }}
-          path: dist/${{ matrix.artifact }}
+          path: |
+            dist/${{ matrix.artifact }}
+            dist/${{ matrix.artifact }}.sha256
           if-no-files-found: error
 
   draft-release:
@@ -98,8 +115,11 @@ jobs:
           set -euo pipefail
           gh release create "$RELEASE_TAG" \
             release-assets/logforge-siem-linux-x64.tar.gz \
+            release-assets/logforge-siem-linux-x64.tar.gz.sha256 \
             release-assets/logforge-siem-macos-arm64.tar.gz \
+            release-assets/logforge-siem-macos-arm64.tar.gz.sha256 \
             release-assets/logforge-siem-windows-x64.exe \
+            release-assets/logforge-siem-windows-x64.exe.sha256 \
             --draft \
             --generate-notes \
-            --title "$RELEASE_TAG"
+            --title "LogForge-SIEM $RELEASE_TAG"
