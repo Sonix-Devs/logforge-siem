@@ -4,44 +4,45 @@ Benchmarks live in `benches/pipeline_bench.rs` and run via `make bench` (`./scri
 
 ## Measured results
 
-These numbers come from the `bench` job on GitHub's `ubuntu-latest` runner,
-which reports itself as `GitHub Actions 1000004340`, on commit `8c67697`. The
-job builds in the `release` profile against bundled SQLite with FTS5 and WAL,
-writes a log with one `MEASURED_` line per metric, and fails the run when a
-number is over its budget or more than 20 per cent worse than the recorded
-baseline.
+These numbers come from the `bench` job on GitHub's `ubuntu-latest` runner on
+commit `4df3006`, which the job reports as
+`events_1m=1000000; ingest_1m_s=104.09; throughput_1m_lps=9607;
+search_median_ms=13.50; search_p99_ms=14.68; search_broad_ms=454.43;
+point_lookup_ms=0.02; rss_cli_mb=5.90; rss_tui_mb=5.95;
+gui_first_frame_ms=110.74; tui_startup_ms=1173.18`. The job builds in the
+`release` profile against bundled SQLite with FTS5 and WAL and fails when a
+number is over its budget or more than twenty per cent worse than the
+recorded baseline.
 
-The workload is one million synthetic `key=value` lines ingested into a
-disk-backed database. One line in a hundred carries the word `needle`, so the
-selective query below matches about ten thousand rows out of the million.
+One million synthetic `key=value` lines are ingested into a disk-backed
+database. One line in a hundred carries the word `needle`, so the selective
+query matches about ten thousand rows out of the million.
 
 | Metric | Workload | Measured | Budget |
 |---|---|---|---|
-| `search_median_ms` | `host:srv04 AND "needle"`, `LIMIT 50`, with the histogram and top-value facets, median of 20 runs over 1,000,000 stored events | **8.74 ms** | 50 ms |
-| `search_p99_ms` | The same query, 99th percentile of the 20 runs | **10.48 ms** | 150 ms |
-| `point_lookup_ms` | `event_by_id` over 200 ids, median | **0.01 ms** | 1 ms |
-| `gui_first_frame_ms` | First frame of the desktop window, from process start | **81.86 ms** | 200 ms |
-| `tui_startup_ms` | Terminal front end to first frame | **785.55 ms** | 2500 ms |
-| `tui_first_frame_ms` | The frame itself once the terminal is ready | **0.02 ms** | 60 ms |
-| `rss_cli_mb` | Resident set of `logforge search` on the one-million row database | **6.68 MB** | 25 MB |
-| `rss_tui_mb` | Resident set of the terminal interface on the same database | **5.60 MB** | 40 MB |
+| `search_median_ms` | `host:srv04 AND "needle"`, `LIMIT 50`, with the histogram and top-value facets, median of 20 runs over 1,000,000 stored events | **13.50 ms** | 50 ms |
+| `search_p99_ms` | The same query, 99th percentile of the 20 runs | **14.68 ms** | 150 ms |
+| `point_lookup_ms` | `event_by_id` over 200 ids, median | **0.02 ms** | 1 ms |
+| `gui_first_frame_ms` | First frame of the desktop window, from process start | **110.74 ms** | 200 ms |
+| `tui_startup_ms` | Terminal front end to first frame | **1173.18 ms** | 2500 ms |
+| `tui_first_frame_ms` | The frame itself once the terminal is ready | **0.03 ms** | 60 ms |
+| `rss_cli_mb` | Resident set of `logforge search` on the one-million row database | **5.90 MB** | 25 MB |
+| `rss_tui_mb` | Resident set of the terminal interface on the same database | **5.95 MB** | 40 MB |
 
-Search over a million events is well inside the 50 ms budget: 8.74 ms median
-and 10.48 ms at the 99th percentile, on a shared runner with no tuning.
+Search over a million events is well inside the 50 ms budget at 13.50 ms
+median and 14.68 ms at the 99th percentile. Ingest held 9,607 lines per
+second for the million-row file, finishing in 104.09 seconds.
 
-The bench also prints the ingest figures and the broad-match query, which have
-no budget because they depend on the file cache and on how much of the table
-matches. The job emits them as `MEASURED_1M_EVENTS`, `MEASURED_1M_INGEST_S`,
-`MEASURED_1M_THROUGHPUT_LPS` and `MEASURED_SEARCH_BROAD_MS` so a trend is
-visible in the log even where nothing fails.
+The broad query has no budget because its cost tracks how much of the table
+matches: `"ticket"` over the same million rows took 454.43 ms. It is printed
+for the trend, not compared against a limit.
 
-Two numbers that used to be in this file are gone because no run in this
-environment produced them. A `912.19 ms` median was the broad-match query
-before the summary rewrite below changed how facets are computed, and it was
-recorded by an earlier harness that no longer produces that figure. The
-Criterion microbenchmark means for rule evaluation and single-line parsing are
-also no longer quoted here: the criterion medians print as `time:` lines, which
-the bench job does not capture in a form this file can cite.
+Two figures that used to be in this file are gone because no run here
+produced them. A `912.19 ms` median was the broad-match query before the
+summary rewrite below changed how facets are computed, recorded by a harness
+that no longer exists. The Criterion means for rule evaluation and
+single-line parsing are also not quoted: those print as `time:` lines, which
+the bench job does not collect.
 
 ## The regression gate
 
