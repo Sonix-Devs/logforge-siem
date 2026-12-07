@@ -447,17 +447,17 @@ fn ac11_dry_run_retention_lists_exact_rows_deleted_by_real_run() {
 }
 
 #[test]
-fn ac12_gui_service_mutation_is_visible_in_cli_and_tui_under_two_seconds() {
+fn ac12_gui_service_mutation_is_visible_in_cli_and_tui_within_two_seconds() {
     let dir = tempfile::tempdir().unwrap();
     let db_path = dir.path().join("shared_wal.db");
 
-    let start = Instant::now();
     let gui_service = LogforgeService::open(&db_path).unwrap();
     #[cfg(feature = "gui")]
     {
         let mut gui = logforge_gui::GuiApp::new(gui_service.clone(), 1280).unwrap();
         gui.select_screen("cases");
     }
+    let start = Instant::now();
     let created = gui_service
         .create_case(
             "gui",
@@ -491,7 +491,7 @@ fn ac12_gui_service_mutation_is_visible_in_cli_and_tui_under_two_seconds() {
 
     assert!(
         start.elapsed() < std::time::Duration::from_secs(2),
-        "propagation took {:?}",
+        "the mutation did not reach the other front ends within two seconds: {:?}",
         start.elapsed()
     );
 }
