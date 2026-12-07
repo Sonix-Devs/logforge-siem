@@ -105,6 +105,9 @@ fn bench_parse_and_rule_eval(c: &mut Criterion) {
             "MEASURED_1M_INGEST: inserted={} elapsed_s={:.3} throughput_lps={:.0}",
             summary.inserted_events, ingest_secs, ingest_lps
         );
+        println!("MEASURED_1M_EVENTS: {}", summary.inserted_events);
+        println!("MEASURED_1M_INGEST_S: {ingest_secs:.3}");
+        println!("MEASURED_1M_THROUGHPUT_LPS: {ingest_lps:.0}");
 
         measure_tui_first_frame(&db_path, now);
         measure_gui_first_frame();
@@ -151,11 +154,6 @@ fn bench_parse_and_rule_eval(c: &mut Criterion) {
         println!(
             "MEASURED_POINT_LOOKUP_MS: {:.4}",
             lookup_ms[lookup_ms.len() / 2]
-        );
-
-        println!(
-            "MEASURED_1M_INGEST: inserted={} elapsed_s={:.3} throughput_lps={:.0}",
-            summary.inserted_events, ingest_secs, ingest_lps
         );
 
         measure_tui_first_frame(&db_path, now);

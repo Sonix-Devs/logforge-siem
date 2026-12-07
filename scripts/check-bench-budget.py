@@ -19,6 +19,8 @@ BUDGETS = {
 
 REGRESSION_FRACTION = 0.20
 
+HIGHER_IS_BETTER = {"throughput_1m_lps"}
+
 NOISE_FLOOR_MS = 1.0
 NOISY_KEYS = {
     "gui_first_frame_ms": 25.0,
@@ -32,6 +34,10 @@ NOISY_KEYS = {
 PATTERNS = {
     "search_median_ms": re.compile(r"MEASURED_SEARCH_MEDIAN_MS:\s*([0-9.]+)"),
     "search_p99_ms": re.compile(r"MEASURED_SEARCH_P99_MS:\s*([0-9.]+)"),
+    "search_broad_ms": re.compile(r"MEASURED_SEARCH_BROAD_MS:\s*([0-9.]+)"),
+    "events_1m": re.compile(r"MEASURED_1M_EVENTS:\s*([0-9.]+)"),
+    "ingest_1m_s": re.compile(r"MEASURED_1M_INGEST_S:\s*([0-9.]+)"),
+    "throughput_1m_lps": re.compile(r"MEASURED_1M_THROUGHPUT_LPS:\s*([0-9.]+)"),
     "point_lookup_ms": re.compile(r"MEASURED_POINT_LOOKUP_MS:\s*([0-9.]+)"),
     "cli_first_output_ms": re.compile(r"MEASURED_CLI_FIRST_OUTPUT_MS:\s*([0-9.]+)"),
     "tui_startup_ms": re.compile(r"MEASURED_TUI_STARTUP_MS:\s*([0-9.]+)"),
@@ -77,10 +83,16 @@ def main() -> int:
         worst = baseline.get(key)
         over_budget = budget is not None and value > budget
         floor = NOISY_KEYS.get(key, NOISE_FLOOR_MS if key.endswith("_ms") else 0.0)
-        regressed = (
-            worst is not None
-            and value > worst * (1.0 + REGRESSION_FRACTION) + floor
-        )
+        if key in HIGHER_IS_BETTER:
+            regressed = (
+                worst is not None
+                and value < worst * (1.0 - REGRESSION_FRACTION) - floor
+            )
+        else:
+            regressed = (
+                worst is not None
+                and value > worst * (1.0 + REGRESSION_FRACTION) + floor
+            )
         status = "ok"
         if over_budget:
             status = "over budget"
@@ -107,7 +119,12 @@ def main() -> int:
         merged = dict(baseline)
         for key, value in measured.items():
             previous = merged.get(key)
-            merged[key] = value if previous is None else min(previous, value)
+            if previous is None:
+                merged[key] = value
+            elif key in HIGHER_IS_BETTER:
+                merged[key] = max(previous, value)
+            else:
+                merged[key] = min(previous, value)
         baseline_path.write_text(json.dumps(merged, indent=2, sort_keys=True) + "\n")
         print(f"recorded {len(measured)} measurements into {baseline_path}")
 

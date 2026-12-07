@@ -4,14 +4,44 @@ Benchmarks live in `benches/pipeline_bench.rs` and run via `make bench` (`./scri
 
 ## Measured results
 
-Numbers below were recorded with `cargo bench --package logforge-cli --bench pipeline_bench` (`--release` profile, bundled SQLite with FTS5 and WAL mode) on `x86_64-unknown-linux-gnu` (`ubuntu-latest`):
+These numbers come from the `bench` job on GitHub's `ubuntu-latest` runner,
+which reports itself as `GitHub Actions 1000004340`, on commit `8c67697`. The
+job builds in the `release` profile against bundled SQLite with FTS5 and WAL,
+writes a log with one `MEASURED_` line per metric, and fails the run when a
+number is over its budget or more than 20 per cent worse than the recorded
+baseline.
 
-| Benchmark | Workload | Measured result | Environment |
+The workload is one million synthetic `key=value` lines ingested into a
+disk-backed database. One line in a hundred carries the word `needle`, so the
+selective query below matches about ten thousand rows out of the million.
+
+| Metric | Workload | Measured | Budget |
 |---|---|---|---|
-| Batch ingest (`ingest_file`) | 1,000,000-line `key=value` log file into disk-backed SQLite WAL + FTS5 triggers + SHA-256 dedup hashing | `51.051 s` total (`19,588` events/sec, `1,000,000` unique rows inserted) | `ubuntu-latest` (`x86_64`, Rust stable) |
-| Search (`search_events`) | Indexed field + FTS5 boolean query (`host:srv04 AND "ticket"`, `LIMIT 50`, plus histogram and top-value facets) over `1,000,000` stored events | `912.19 ms` median latency across 5 runs | `ubuntu-latest` (`x86_64`, Rust stable) |
-| Rule evaluation (`evaluate_event`) | Per-event evaluation across the 8-rule starter correlation pack (`threshold`, `sequence`, `distinct_count`, `first_seen`, `rate_change`, `absence`) | `108.61 µs` mean (`[101.38 µs .. 114.76 µs]` 95% CI; `~9,207` events/sec across all 8 rules) | `ubuntu-latest` (`x86_64`, Criterion) |
-| Single-line parse + redaction (`parse_rfc5424_line`) | RFC 5424 syslog parse, UTC timestamp normalization, and multi-regex secret redaction scan | `769.23 µs` mean (`[768.41 µs .. 770.01 µs]` 95% CI) | `ubuntu-latest` (`x86_64`, Criterion) |
+| `search_median_ms` | `host:srv04 AND "needle"`, `LIMIT 50`, with the histogram and top-value facets, median of 20 runs over 1,000,000 stored events | **8.74 ms** | 50 ms |
+| `search_p99_ms` | The same query, 99th percentile of the 20 runs | **10.48 ms** | 150 ms |
+| `point_lookup_ms` | `event_by_id` over 200 ids, median | **0.01 ms** | 1 ms |
+| `gui_first_frame_ms` | First frame of the desktop window, from process start | **81.86 ms** | 200 ms |
+| `tui_startup_ms` | Terminal front end to first frame | **785.55 ms** | 2500 ms |
+| `tui_first_frame_ms` | The frame itself once the terminal is ready | **0.02 ms** | 60 ms |
+| `rss_cli_mb` | Resident set of `logforge search` on the one-million row database | **6.68 MB** | 25 MB |
+| `rss_tui_mb` | Resident set of the terminal interface on the same database | **5.60 MB** | 40 MB |
+
+Search over a million events is well inside the 50 ms budget: 8.74 ms median
+and 10.48 ms at the 99th percentile, on a shared runner with no tuning.
+
+The bench also prints the ingest figures and the broad-match query, which have
+no budget because they depend on the file cache and on how much of the table
+matches. The job emits them as `MEASURED_1M_EVENTS`, `MEASURED_1M_INGEST_S`,
+`MEASURED_1M_THROUGHPUT_LPS` and `MEASURED_SEARCH_BROAD_MS` so a trend is
+visible in the log even where nothing fails.
+
+Two numbers that used to be in this file are gone because no run in this
+environment produced them. A `912.19 ms` median was the broad-match query
+before the summary rewrite below changed how facets are computed, and it was
+recorded by an earlier harness that no longer produces that figure. The
+Criterion microbenchmark means for rule evaluation and single-line parsing are
+also no longer quoted here: the criterion medians print as `time:` lines, which
+the bench job does not capture in a form this file can cite.
 
 ## The regression gate
 
@@ -81,10 +111,6 @@ query. On a match set covering most of the table that is six scans per
 screen. `search_events` now runs one aggregate grouped by bucket, host, user,
 severity and source and folds it in memory (`src/store/src/search_summary.rs`),
 then reads the page. That is two passes instead of seven.
-
-This is a structural change, not a measurement. The `912.19 ms` figure above
-is from the earlier implementation; the new number has to come from the bench
-job on the same machine before it replaces this note.
 
 ## Reproducing locally
 
