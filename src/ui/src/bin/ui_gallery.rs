@@ -14,6 +14,14 @@ fn main() {
         write_readme(dir);
         return;
     }
+    if let Some(position) = args.iter().position(|arg| arg == "--windows") {
+        let dir = args
+            .get(position + 1)
+            .map(String::as_str)
+            .unwrap_or("target/gallery");
+        write_windows(dir);
+        return;
+    }
     if let Some(position) = args.iter().position(|arg| arg == "--all") {
         let dir = args
             .get(position + 1)
@@ -132,6 +140,148 @@ fn write_readme(dir: &str) {
         }
     }
     println!("ui-gallery: wrote {} readme images to {dir}", written.len());
+}
+
+fn write_windows(dir: &str) {
+    let root = Path::new(dir);
+    std::fs::create_dir_all(root).expect("create gallery directory");
+    let mut written: Vec<String> = Vec::new();
+    for shot in logforge_ui::WindowShot::ALL {
+        for dark in [true, false] {
+            for look in [Look::Glass, Look::Solid] {
+                let solid_allowed = matches!(shot, logforge_ui::WindowShot::Dashboard)
+                    || matches!(shot, logforge_ui::WindowShot::Settings);
+                if look == Look::Solid && !solid_allowed {
+                    continue;
+                }
+                let variant =
+                    LookVariant::new(look, dark, logforge_core::IconColorMode::Monochrome);
+                let png = logforge_ui::window_shot(shot, variant);
+                let name = shot.file_name(variant, "@2x");
+                let path = root.join(&name);
+                if let Some(parent) = path.parent() {
+                    std::fs::create_dir_all(parent).expect("create theme directory");
+                }
+                std::fs::write(&path, &png).expect("write window shot");
+                written.push(name);
+                if let Ok(image) = png::Decoder::new(std::io::Cursor::new(&png)).read_info() {
+                    let half = downscale(&png, image.info().width, image.info().height);
+                    let name = shot.file_name(variant, "@1.5x");
+                    let path = root.join(&name);
+                    std::fs::write(&path, &half).expect("write half-scale shot");
+                    written.push(name);
+                }
+            }
+        }
+    }
+    let manifest = build_manifest(root, &written);
+    std::fs::write(root.join("MANIFEST.txt"), &manifest).expect("write manifest");
+    let sheet = contact_sheet(&written);
+    std::fs::write(root.join("index.html"), sheet).expect("write contact sheet");
+    println!("ui-gallery: wrote {} window images to {dir}", written.len());
+}
+
+fn downscale(png_bytes: &[u8], width: u32, height: u32) -> Vec<u8> {
+    let mut decoder = png::Decoder::new(std::io::Cursor::new(png_bytes));
+    decoder.set_transformations(png::Transformations::ALPHA);
+    let mut reader = match decoder.read_info() {
+        Ok(reader) => reader,
+        Err(_) => return Vec::new(),
+    };
+    let mut buffer = vec![0; reader.output_buffer_size()];
+    let info = match reader.next_frame(&mut buffer) {
+        Ok(info) => info,
+        Err(_) => return Vec::new(),
+    };
+    let target_w = (width * 3 / 4).max(1);
+    let target_h = (height * 3 / 4).max(1);
+    let channels = if info.color_type == png::ColorType::Rgba { 4 } else { 3 };
+    let mut out = vec![0_u8; (target_w * target_h * channels) as usize];
+    for ty in 0..target_h {
+        for tx in 0..target_w {
+            let sx = (tx * width / target_w).min(width - 1);
+            let sy = (ty * height / target_h).min(height - 1);
+            let si = ((sy * width + sx) * channels) as usize;
+            let di = ((ty * target_w + tx) * channels) as usize;
+            for channel in 0..channels as usize {
+                out[di + channel] = buffer[si + channel];
+            }
+        }
+    }
+    let mut encoded = Vec::new();
+    {
+        let mut encoder = png::Encoder::new(&mut encoded, target_w, target_h);
+        encoder.set_color(if channels == 4 {
+            png::ColorType::Rgba
+        } else {
+            png::ColorType::Rgb
+        });
+        encoder.set_depth(png::BitDepth::Eight);
+        if let Ok(mut writer) = encoder.write_header() {
+            let _ = writer.write_image_data(&out);
+        }
+    }
+    encoded
+}
+
+fn build_manifest(root: &Path, names: &[String]) -> String {
+    let mut text = String::from("file\twidth\theight\tsha256\n");
+    for name in names {
+        let path = root.join(name);
+        let bytes = std::fs::read(&path).unwrap_or_default();
+        let (width, height) = png_size(&bytes);
+        text.push_str(&format!(
+            "{name}\t{width}\t{height}\t{}\n",
+            sha256_hex(&bytes)
+        ));
+    }
+    text
+}
+
+fn png_size(bytes: &[u8]) -> (u32, u32) {
+    if bytes.len() < 24 {
+        return (0, 0);
+    }
+    let width = u32::from_be_bytes([bytes[16], bytes[17], bytes[18], bytes[19]]);
+    let height = u32::from_be_bytes([bytes[20], bytes[21], bytes[22], bytes[23]]);
+    (width, height)
+}
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    let mut hasher = Sha256::new();
+    hasher.update(bytes);
+    let digest = hasher.finalize();
+    let mut out = String::with_capacity(64);
+    for byte in digest {
+        out.push_str(&format!("{byte:02x}"));
+    }
+    out
+}
+
+fn contact_sheet(names: &[String]) -> String {
+    let mut html = String::from(
+        "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">\n<title>LogForge-SIEM gallery</title>\n<style>\nbody{margin:0;padding:32px;background:#16161a;color:#e8e9ec;font-family:system-ui,sans-serif}\nh1{font-size:22px;font-weight:600;margin:0 0 4px}\np{color:#9aa0a8;margin:0 0 28px}\nh2{font-size:15px;font-weight:600;margin:36px 0 12px;color:#c9ced6}\n.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:20px}\nfigure{margin:0;background:#1e1e22;border:1px solid #2e2e34;border-radius:10px;overflow:hidden}\nimg{display:block;width:100%;height:auto}\nfigcaption{padding:8px 12px;font-size:12px;color:#9aa0a8;font-family:ui-monospace,monospace}\n</style></head><body>\n<h1>LogForge-SIEM gallery</h1>\n<p>Rendered by ui-gallery. Opens offline, every image is a local file.</p>\n",
+    );
+    for theme in ["dark", "light"] {
+        html.push_str(&format!("<h2>{}</h2>\n<div class=\"grid\">\n", capitalize(theme)));
+        for name in names.iter().filter(|name| name.starts_with(theme) && name.contains("@2x")) {
+            html.push_str(&format!(
+                "<figure><img src=\"{name}\" alt=\"{name}\"><figcaption>{name}</figcaption></figure>\n"
+            ));
+        }
+        html.push_str("</div>\n");
+    }
+    html.push_str("</body></html>\n");
+    html
+}
+
+fn capitalize(text: &str) -> String {
+    let mut chars = text.chars();
+    match chars.next() {
+        Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+        None => String::new(),
+    }
 }
 
 fn write_all(dir: &str) {

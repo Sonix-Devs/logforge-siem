@@ -1,6 +1,8 @@
 pub mod canvas;
 pub mod charts;
+pub mod frame;
 pub mod gallery;
+mod gallery_windows;
 mod gallery_scene;
 mod gallery_screens;
 pub mod glass;
@@ -31,6 +33,8 @@ pub use charts::{
 pub use gallery::{
     collection, manifest, render_all, render_shot, Breakpoint, LookVariant, ScreenId, Shot,
 };
+pub use gallery_windows::window_shot;
+pub use gallery_windows::Shot as WindowShot;
 pub use material::{
     choose_look, material_for, snap_to_grid, GlassRecipe, Layer, Look, LookPreference, Material,
     RadiusScale, RenderingBudget, SurfaceRequest, GRID, ROW_HEIGHTS, SPACING_STEPS,

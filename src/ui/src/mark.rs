@@ -192,6 +192,22 @@ fn flatten(commands: &[Cmd], step: f32) -> Vec<Vec<(f32, f32)>> {
     polygons
 }
 
+pub fn paint_mark_in_tile(canvas: &mut Canvas, rect: Rect, tile: Rgba, mark: Rgba) {
+    let radius = (rect.w as f32 * 0.22) as i32;
+    canvas.fill_squircle(rect, radius, 0.6, tile);
+    let inset = (rect.w as f32 * 0.22) as i32;
+    paint_mark(
+        canvas,
+        Rect::new(
+            rect.x + inset,
+            rect.y + inset / 2,
+            rect.w - inset * 2,
+            rect.h - inset,
+        ),
+        mark,
+    );
+}
+
 pub fn paint_mark(canvas: &mut Canvas, rect: Rect, color: Rgba) {
     let (vx, vy, vw, vh) = MARK_VIEWBOX;
     let scale = (rect.w as f32 / vw).min(rect.h as f32 / vh);

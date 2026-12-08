@@ -568,6 +568,26 @@ impl Canvas {
         self.fill_rect_device(rr, color);
     }
 
+    pub fn fill_rect_clipped(&mut self, rect: Rect, color: Rgba, clip: Rect) {
+        self.note_rect(rect);
+        let rr = self.device_rect(rect);
+        let cc = self.device_rect(clip);
+        let x0 = rr.x.max(cc.x).max(0);
+        let y0 = rr.y.max(cc.y).max(0);
+        let x1 = (rr.x + rr.w).min(cc.x + cc.w).min(self.width as i32);
+        let y1 = (rr.y + rr.h).min(cc.y + cc.h).min(self.height as i32);
+        if x1 <= x0 || y1 <= y0 {
+            return;
+        }
+        let val = color.to_u32_0rgb();
+        let stride = self.width as usize;
+        for y in y0..y1 {
+            let row = &mut self.pixels
+                [y as usize * stride + x0 as usize..y as usize * stride + x1 as usize];
+            row.fill(val);
+        }
+    }
+
     pub fn stroke_rect(&mut self, rect: Rect, color: Rgba) {
         self.note_rect(rect);
         let rr = self.device_rect(rect);
