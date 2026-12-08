@@ -194,7 +194,11 @@ fn downscale(png_bytes: &[u8], width: u32, height: u32) -> Vec<u8> {
     }
     let target_w = (width * 3 / 4).max(1);
     let target_h = (height * 3 / 4).max(1);
-    let channels = if info.color_type == png::ColorType::Rgba { 4 } else { 3 };
+    let channels = if info.color_type == png::ColorType::Rgba {
+        4
+    } else {
+        3
+    };
     let mut out = vec![0_u8; (target_w * target_h * channels) as usize];
     for ty in 0..target_h {
         for tx in 0..target_w {

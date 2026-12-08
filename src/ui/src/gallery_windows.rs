@@ -421,10 +421,7 @@ fn paint_top_bar(
     variant: LookVariant,
 ) {
     canvas.fill_rect_clipped(bar, theme.raised, bar);
-    canvas.fill_rect(
-        Rect::new(bar.x, bar.y + bar.h - 1, bar.w, 1),
-        theme.border,
-    );
+    canvas.fill_rect(Rect::new(bar.x, bar.y + bar.h - 1, bar.w, 1), theme.border);
     let title = match shot {
         Shot::Dashboard | Shot::RailHover => "Dashboard",
         Shot::Search | Shot::EventDetail => "Search",
@@ -614,9 +611,27 @@ fn dashboard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         hairline(canvas, plot.x, y, plot.w, theme.border);
     }
 
-    let side = Rect::new(chart.x + chart.w + 16, chart.y, body.w - 28 * 2 - chart.w - 16, 280);
-    panel(canvas, side, 10, theme, crate::material::LookPreference::Automatic);
-    strong(canvas, side.x + 16, side.y + 14, "Top sources", theme.text_on_surface, 13.0);
+    let side = Rect::new(
+        chart.x + chart.w + 16,
+        chart.y,
+        body.w - 28 * 2 - chart.w - 16,
+        280,
+    );
+    panel(
+        canvas,
+        side,
+        10,
+        theme,
+        crate::material::LookPreference::Automatic,
+    );
+    strong(
+        canvas,
+        side.x + 16,
+        side.y + 14,
+        "Top sources",
+        theme.text_on_surface,
+        13.0,
+    );
     let sources = [
         ("srv-web-04", 82.0),
         ("srv-app-11", 64.0),
@@ -711,7 +726,6 @@ fn dashboard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "failure",
             Sev::Critical,
         ),
-
         (
             "14:36:40",
             "srv-app-11",
@@ -826,16 +840,42 @@ fn search(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         ),
         (
             "User",
-            [("svc_deploy", "410"), ("j.turner", "233"), ("root", "169"), ("deploy-bot", "94")],
+            [
+                ("svc_deploy", "410"),
+                ("j.turner", "233"),
+                ("root", "169"),
+                ("deploy-bot", "94"),
+            ],
         ),
     ];
     let mut y = facets.y + 44;
     for (title, values) in groups.iter() {
-        strong(canvas, facets.x + 16, y as f32, title, theme.text_secondary, 11.5);
+        strong(
+            canvas,
+            facets.x + 16,
+            y as f32,
+            title,
+            theme.text_secondary,
+            11.5,
+        );
         y += 22;
         for (name, count) in values.iter() {
-            mono(canvas, facets.x + 16, y as f32, name, theme.text_on_base, 12.0);
-            mono(canvas, facets.x + facets.w - 46, y as f32, count, theme.text_secondary, 12.0);
+            mono(
+                canvas,
+                facets.x + 16,
+                y as f32,
+                name,
+                theme.text_on_base,
+                12.0,
+            );
+            mono(
+                canvas,
+                facets.x + facets.w - 46,
+                y as f32,
+                count,
+                theme.text_secondary,
+                12.0,
+            );
             y += 24;
         }
         y += 14;
@@ -934,7 +974,6 @@ fn search(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "192.0.2.31",
             "query_run",
         ),
-
     ];
     for (row_index, (time, host, user, ip, action)) in rows.iter().enumerate() {
         let y = table.y + 46 + row_index as i32 * 30;
@@ -1058,8 +1097,22 @@ fn event_detail(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
     ];
     for (index, (key, value)) in context.iter().enumerate() {
         let y = right.y + 48 + index as i32 * 62;
-        strong(canvas, right.x + 16, y as f32, key, theme.text_secondary, 11.5);
-        text(canvas, right.x + 16, y + 20, value, theme.text_on_base, 12.5);
+        strong(
+            canvas,
+            right.x + 16,
+            y as f32,
+            key,
+            theme.text_secondary,
+            11.5,
+        );
+        text(
+            canvas,
+            right.x + 16,
+            y + 20,
+            value,
+            theme.text_on_base,
+            12.5,
+        );
         hairline(canvas, right.x + 16, y + 44, right.w - 32, theme.border);
     }
 }
@@ -1141,14 +1194,36 @@ fn detections(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             row.x + row.w - 88,
             row.y + 34,
             state,
-            if *enabled { theme.text_on_base } else { theme.text_secondary },
+            if *enabled {
+                theme.text_on_base
+            } else {
+                theme.text_secondary
+            },
             11.5,
         );
     }
 
-    let detail = Rect::new(list.x + list.w + 16, list.y, body.w - 28 * 2 - list.w - 16, list.h);
-    panel(canvas, detail, 10, theme, crate::material::LookPreference::Automatic);
-    strong(canvas, detail.x + 18, detail.y + 16, "Failed SSH logins", theme.text_on_surface, 16.0);
+    let detail = Rect::new(
+        list.x + list.w + 16,
+        list.y,
+        body.w - 28 * 2 - list.w - 16,
+        list.h,
+    );
+    panel(
+        canvas,
+        detail,
+        10,
+        theme,
+        crate::material::LookPreference::Automatic,
+    );
+    strong(
+        canvas,
+        detail.x + 18,
+        detail.y + 16,
+        "Failed SSH logins",
+        theme.text_on_surface,
+        16.0,
+    );
     mono(
         canvas,
         detail.x + 18,
@@ -1257,7 +1332,13 @@ fn timeline(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         "Case #3, Bastion brute force investigation",
     );
     let plot = Rect::new(body.x + 28, body.y + 84, body.w - 28 * 2, 300);
-    panel(canvas, plot, 10, theme, crate::material::LookPreference::Automatic);
+    panel(
+        canvas,
+        plot,
+        10,
+        theme,
+        crate::material::LookPreference::Automatic,
+    );
     strong(
         canvas,
         plot.x + 16,
@@ -1293,7 +1374,13 @@ fn timeline(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         plot.w,
         body.h - (plot.y + plot.h + 16 - body.y) - 24,
     );
-    panel(canvas, events, 10, theme, crate::material::LookPreference::Automatic);
+    panel(
+        canvas,
+        events,
+        10,
+        theme,
+        crate::material::LookPreference::Automatic,
+    );
     strong(
         canvas,
         events.x + 16,
@@ -1303,68 +1390,106 @@ fn timeline(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         13.0,
     );
     let steps = [
-        (
-            "14:02:11",
-            "j.turner",
-            "sudo -i on bastion-02",
-            "step 1",
-        ),
-
-        (
-            "14:02:19",
-            "j.turner",
-            "login shell opened",
-            "step 1",
-        ),
-
+        ("14:02:11", "j.turner", "sudo -i on bastion-02", "step 1"),
+        ("14:02:19", "j.turner", "login shell opened", "step 1"),
         (
             "14:03:04",
             "j.turner",
             "tar czf /tmp/keys.tgz /etc/ssl",
             "step 2",
         ),
-
         (
             "14:03:31",
             "j.turner",
             "scp /tmp/keys.tgz to 198.51.100.42",
             "step 2",
         ),
-
         (
             "14:03:32",
             "rule",
             "sequence matched, alert 41 raised",
             "fired",
         ),
-
     ];
     for (index, (time, actor, action, stage)) in steps.iter().enumerate() {
         let y = events.y + 48 + index as i32 * 34;
-        mono(canvas, events.x + 16, y as f32, time, theme.text_secondary, 11.5);
-        mono(canvas, events.x + 110, y as f32, actor, theme.text_on_base, 11.5);
-        text(canvas, events.x + 220, y as f32, action, theme.text_on_surface, 12.0);
+        mono(
+            canvas,
+            events.x + 16,
+            y as f32,
+            time,
+            theme.text_secondary,
+            11.5,
+        );
+        mono(
+            canvas,
+            events.x + 110,
+            y as f32,
+            actor,
+            theme.text_on_base,
+            11.5,
+        );
+        text(
+            canvas,
+            events.x + 220,
+            y as f32,
+            action,
+            theme.text_on_surface,
+            12.0,
+        );
         let accent = if *stage == "fired" {
             SeverityPalette::color(Sev::High, theme.is_dark)
         } else {
             theme.text_secondary
         };
-        mono(canvas, events.x + events.w - 90, y as f32, stage, accent, 11.0);
+        mono(
+            canvas,
+            events.x + events.w - 90,
+            y as f32,
+            stage,
+            accent,
+            11.0,
+        );
     }
 }
 
 fn cases(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
-    page_title(canvas, body, theme, "Cases", "3 open, 1 overdue, median time to close 6 h 14 m");
+    page_title(
+        canvas,
+        body,
+        theme,
+        "Cases",
+        "3 open, 1 overdue, median time to close 6 h 14 m",
+    );
     let table = Rect::new(body.x + 28, body.y + 84, body.w - 28 * 2, body.h - 108);
-    panel(canvas, table, 10, theme, crate::material::LookPreference::Automatic);
+    panel(
+        canvas,
+        table,
+        10,
+        theme,
+        crate::material::LookPreference::Automatic,
+    );
     let headers = ["#", "Title", "Severity", "Owner", "Opened", "State"];
     let widths = [60, 340, 110, 140, 150, 110];
     let mut x = table.x + 16;
     for (index, header) in headers.iter().enumerate() {
-        strong(canvas, x as f32, table.y + 12, header, theme.text_secondary, 11.5);
+        strong(
+            canvas,
+            x as f32,
+            table.y + 12,
+            header,
+            theme.text_secondary,
+            11.5,
+        );
         x += widths[index];
     }
-    hairline(canvas, table.x + 16, table.y + 34, table.w - 32, theme.border);
+    hairline(
+        canvas,
+        table.x + 16,
+        table.y + 34,
+        table.w - 32,
+        theme.border,
+    );
     let rows = [
         (
             "3",
@@ -1416,8 +1541,22 @@ fn cases(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
                 table,
             );
         }
-        mono(canvas, table.x + 16, y as f32, id, theme.text_secondary, 12.0);
-        strong(canvas, table.x + 76, y as f32, title, theme.text_on_surface, 12.5);
+        mono(
+            canvas,
+            table.x + 16,
+            y as f32,
+            id,
+            theme.text_secondary,
+            12.0,
+        );
+        strong(
+            canvas,
+            table.x + 76,
+            y as f32,
+            title,
+            theme.text_on_surface,
+            12.5,
+        );
         let sev = match *severity {
             "critical" => Sev::Critical,
             "high" => Sev::High,
@@ -1433,14 +1572,32 @@ fn cases(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             theme.base,
             10.5,
         );
-        text(canvas, table.x + 526, y as f32, owner, theme.text_on_base, 12.0);
-        mono(canvas, table.x + 666, y as f32, opened, theme.text_secondary, 11.5);
+        text(
+            canvas,
+            table.x + 526,
+            y as f32,
+            owner,
+            theme.text_on_base,
+            12.0,
+        );
+        mono(
+            canvas,
+            table.x + 666,
+            y as f32,
+            opened,
+            theme.text_secondary,
+            11.5,
+        );
         text(
             canvas,
             table.x + 816,
             y as f32,
             state,
-            if *state == "closed" { theme.text_secondary } else { theme.text_on_base },
+            if *state == "closed" {
+                theme.text_secondary
+            } else {
+                theme.text_on_base
+            },
             12.0,
         );
     }
@@ -1454,26 +1611,96 @@ fn case_detail(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         "Case #3",
         "Bastion brute force investigation, critical, opened 2026-11-28 11:42",
     );
-    let main = Rect::new(body.x + 28, body.y + 84, (body.w - 28 * 2) * 62 / 100, body.h - 108);
-    panel(canvas, main, 10, theme, crate::material::LookPreference::Automatic);
-    strong(canvas, main.x + 18, main.y + 16, "Timeline", theme.text_on_surface, 13.0);
+    let main = Rect::new(
+        body.x + 28,
+        body.y + 84,
+        (body.w - 28 * 2) * 62 / 100,
+        body.h - 108,
+    );
+    panel(
+        canvas,
+        main,
+        10,
+        theme,
+        crate::material::LookPreference::Automatic,
+    );
+    strong(
+        canvas,
+        main.x + 18,
+        main.y + 16,
+        "Timeline",
+        theme.text_on_surface,
+        13.0,
+    );
     let notes = [
-        ("11:42", "analyst.k", "Opened from alert 41, four failed logins from 198.51.100.42."),
-        ("11:58", "analyst.k", "Same address hit edge-proxy-03 eight minutes later."),
-        ("12:26", "j.turner", "Blocked the range at the edge firewall."),
-        ("13:04", "analyst.k", "Rotated deploy keys, verified no writes after 14:03."),
-        ("13:41", "m.okafor", "Reviewed the timeline; tagging as credential access attempt."),
+        (
+            "11:42",
+            "analyst.k",
+            "Opened from alert 41, four failed logins from 198.51.100.42.",
+        ),
+        (
+            "11:58",
+            "analyst.k",
+            "Same address hit edge-proxy-03 eight minutes later.",
+        ),
+        (
+            "12:26",
+            "j.turner",
+            "Blocked the range at the edge firewall.",
+        ),
+        (
+            "13:04",
+            "analyst.k",
+            "Rotated deploy keys, verified no writes after 14:03.",
+        ),
+        (
+            "13:41",
+            "m.okafor",
+            "Reviewed the timeline; tagging as credential access attempt.",
+        ),
     ];
     for (index, (time, author, note)) in notes.iter().enumerate() {
         let y = main.y + 50 + index as i32 * 52;
-        mono(canvas, main.x + 18, y as f32, time, theme.text_secondary, 11.5);
-        strong(canvas, main.x + 70, y as f32, author, theme.text_on_surface, 12.0);
+        mono(
+            canvas,
+            main.x + 18,
+            y as f32,
+            time,
+            theme.text_secondary,
+            11.5,
+        );
+        strong(
+            canvas,
+            main.x + 70,
+            y as f32,
+            author,
+            theme.text_on_surface,
+            12.0,
+        );
         text(canvas, main.x + 70, y + 20, note, theme.text_on_base, 12.0);
         hairline(canvas, main.x + 18, y + 40, main.w - 36, theme.border);
     }
-    let side = Rect::new(main.x + main.w + 16, main.y, body.w - 28 * 2 - main.w - 16, main.h);
-    panel(canvas, side, 10, theme, crate::material::LookPreference::Automatic);
-    strong(canvas, side.x + 16, side.y + 16, "Tasks", theme.text_on_surface, 13.0);
+    let side = Rect::new(
+        main.x + main.w + 16,
+        main.y,
+        body.w - 28 * 2 - main.w - 16,
+        main.h,
+    );
+    panel(
+        canvas,
+        side,
+        10,
+        theme,
+        crate::material::LookPreference::Automatic,
+    );
+    strong(
+        canvas,
+        side.x + 16,
+        side.y + 16,
+        "Tasks",
+        theme.text_on_surface,
+        13.0,
+    );
     let tasks = [
         ("Rotate deploy SSH keys", true),
         ("Block 198.51.100.42 at edge", true),
@@ -1510,19 +1737,47 @@ fn case_detail(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             side.x + 40,
             y as f32,
             task,
-            if *done { theme.text_secondary } else { theme.text_on_base },
+            if *done {
+                theme.text_secondary
+            } else {
+                theme.text_on_base
+            },
             12.0,
         );
     }
     hairline(canvas, side.x + 16, side.y + 190, side.w - 32, theme.border);
     let linked = Rect::new(side.x + 16, side.y + 204, side.w - 32, 160);
-    panel(canvas, linked, 8, theme, crate::material::LookPreference::Solid);
-    strong(canvas, linked.x + 12, linked.y + 10, "Linked alerts", theme.text_secondary, 11.5);
+    panel(
+        canvas,
+        linked,
+        8,
+        theme,
+        crate::material::LookPreference::Solid,
+    );
+    strong(
+        canvas,
+        linked.x + 12,
+        linked.y + 10,
+        "Linked alerts",
+        theme.text_secondary,
+        11.5,
+    );
     let alerts = [("#41", "high"), ("#44", "high"), ("#46", "medium")];
     for (index, (id, severity)) in alerts.iter().enumerate() {
         let y = linked.y + 34 + index as i32 * 30;
-        mono(canvas, linked.x + 12, y as f32, id, theme.text_on_base, 12.0);
-        let sev = if *severity == "high" { Sev::High } else { Sev::Medium };
+        mono(
+            canvas,
+            linked.x + 12,
+            y as f32,
+            id,
+            theme.text_on_base,
+            12.0,
+        );
+        let sev = if *severity == "high" {
+            Sev::High
+        } else {
+            Sev::Medium
+        };
         badge(
             canvas,
             (linked.x + 70) as f32,
@@ -1536,9 +1791,21 @@ fn case_detail(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
 }
 
 fn reports(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
-    page_title(canvas, body, theme, "Reports", "Eight sections, exported as HTML, Markdown or CSV");
+    page_title(
+        canvas,
+        body,
+        theme,
+        "Reports",
+        "Eight sections, exported as HTML, Markdown or CSV",
+    );
     let menu = Rect::new(body.x + 28, body.y + 84, 330, body.h - 108);
-    panel(canvas, menu, 10, theme, crate::material::LookPreference::Automatic);
+    panel(
+        canvas,
+        menu,
+        10,
+        theme,
+        crate::material::LookPreference::Automatic,
+    );
     let sections = [
         ("Executive summary", true),
         ("Coverage", false),
@@ -1552,23 +1819,45 @@ fn reports(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
     for (index, (name, selected)) in sections.iter().enumerate() {
         let row = Rect::new(menu.x + 8, menu.y + 8 + index as i32 * 40, menu.w - 16, 34);
         if *selected {
-            panel(canvas, row, 8, theme, crate::material::LookPreference::Glass);
+            panel(
+                canvas,
+                row,
+                8,
+                theme,
+                crate::material::LookPreference::Glass,
+            );
         }
         strong(
             canvas,
             row.x + 12,
             row.y + 9,
             name,
-            if *selected { theme.text_on_surface } else { theme.text_on_base },
+            if *selected {
+                theme.text_on_surface
+            } else {
+                theme.text_on_base
+            },
             12.5,
         );
     }
-    let preview = Rect::new(menu.x + menu.w + 16, menu.y, body.w - 28 * 2 - menu.w - 16, menu.h);
+    let preview = Rect::new(
+        menu.x + menu.w + 16,
+        menu.y,
+        body.w - 28 * 2 - menu.w - 16,
+        menu.h,
+    );
     canvas.fill_rect_clipped(preview, Rgba::rgb(245, 246, 248), preview);
     canvas.stroke_rounded_rect(preview, 2, theme.border);
     let ink = Rgba::rgb(28, 30, 34);
     let faint = Rgba::rgb(96, 100, 108);
-    strong(canvas, preview.x + 40, preview.y + 34, "LogForge-SIEM, report 2026-11-28", ink, 19.0);
+    strong(
+        canvas,
+        preview.x + 40,
+        preview.y + 34,
+        "LogForge-SIEM, report 2026-11-28",
+        ink,
+        19.0,
+    );
     text(
         canvas,
         preview.x + 40,
@@ -1577,7 +1866,13 @@ fn reports(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         faint,
         11.5,
     );
-    hairline(canvas, preview.x + 40, preview.y + 88, preview.w - 80, Rgba::rgb(210, 214, 220));
+    hairline(
+        canvas,
+        preview.x + 40,
+        preview.y + 88,
+        preview.w - 80,
+        Rgba::rgb(210, 214, 220),
+    );
     let paragraphs = [
         "In the last 24 hours the pipeline ingested 1,014,882 events from four sources.",
         "Thirty-seven alerts fired from six enabled rules; twelve remain new, four high.",
@@ -1585,7 +1880,14 @@ fn reports(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         "No audit chain gaps were found; the last verification ran at 14:30 UTC.",
     ];
     for (index, line) in paragraphs.iter().enumerate() {
-        text(canvas, preview.x + 40, preview.y + 112 + index as i32 * 26, line, ink, 12.0);
+        text(
+            canvas,
+            preview.x + 40,
+            preview.y + 112 + index as i32 * 26,
+            line,
+            ink,
+            12.0,
+        );
     }
     let table = Rect::new(preview.x + 40, preview.y + 236, preview.w - 80, 190);
     let headers = ["Rule", "Fired", "Median first fire", "Suppressed"];
@@ -1595,43 +1897,19 @@ fn reports(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         strong(canvas, x as f32, table.y as f32, header, faint, 11.0);
         x += widths[index];
     }
-    hairline(canvas, table.x, table.y + 22, table.w, Rgba::rgb(210, 214, 220));
+    hairline(
+        canvas,
+        table.x,
+        table.y + 22,
+        table.w,
+        Rgba::rgb(210, 214, 220),
+    );
     let rows = [
-        (
-            "Failed SSH logins",
-            "14",
-            "38 min",
-            "62",
-        ),
-
-        (
-            "Distinct source IPs",
-            "9",
-            "1 h 12 m",
-            "24",
-        ),
-
-        (
-            "Sudo then file copy",
-            "6",
-            "2 h 04 m",
-            "0",
-        ),
-
-        (
-            "Rate change on auth",
-            "5",
-            "44 min",
-            "11",
-        ),
-
-        (
-            "Absence of edge traffic",
-            "3",
-            "6 h 30 m",
-            "0",
-        ),
-
+        ("Failed SSH logins", "14", "38 min", "62"),
+        ("Distinct source IPs", "9", "1 h 12 m", "24"),
+        ("Sudo then file copy", "6", "2 h 04 m", "0"),
+        ("Rate change on auth", "5", "44 min", "11"),
+        ("Absence of edge traffic", "3", "6 h 30 m", "0"),
     ];
     for (row_index, (rule, fired, median, suppressed)) in rows.iter().enumerate() {
         let y = table.y + 34 + row_index as i32 * 28;
@@ -1653,27 +1931,67 @@ fn reports(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
 }
 
 fn settings(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens, variant: LookVariant) {
-    page_title(canvas, body, theme, "Settings", "Appearance, data, ingestion and shortcuts");
+    page_title(
+        canvas,
+        body,
+        theme,
+        "Settings",
+        "Appearance, data, ingestion and shortcuts",
+    );
     let tabs = Rect::new(body.x + 28, body.y + 84, 240, body.h - 108);
-    panel(canvas, tabs, 10, theme, crate::material::LookPreference::Automatic);
+    panel(
+        canvas,
+        tabs,
+        10,
+        theme,
+        crate::material::LookPreference::Automatic,
+    );
     let names = ["Appearance", "Data", "Ingestion", "Shortcuts", "About"];
     for (index, name) in names.iter().enumerate() {
         let row = Rect::new(tabs.x + 8, tabs.y + 8 + index as i32 * 40, tabs.w - 16, 34);
         if index == 0 {
-            panel(canvas, row, 8, theme, crate::material::LookPreference::Glass);
+            panel(
+                canvas,
+                row,
+                8,
+                theme,
+                crate::material::LookPreference::Glass,
+            );
         }
         strong(
             canvas,
             row.x + 12,
             row.y + 9,
             name,
-            if index == 0 { theme.text_on_surface } else { theme.text_on_base },
+            if index == 0 {
+                theme.text_on_surface
+            } else {
+                theme.text_on_base
+            },
             12.5,
         );
     }
-    let pane = Rect::new(tabs.x + tabs.w + 16, tabs.y, body.w - 28 * 2 - tabs.w - 16, tabs.h);
-    panel(canvas, pane, 10, theme, crate::material::LookPreference::Automatic);
-    strong(canvas, pane.x + 24, pane.y + 22, "Theme", theme.text_on_surface, 13.0);
+    let pane = Rect::new(
+        tabs.x + tabs.w + 16,
+        tabs.y,
+        body.w - 28 * 2 - tabs.w - 16,
+        tabs.h,
+    );
+    panel(
+        canvas,
+        pane,
+        10,
+        theme,
+        crate::material::LookPreference::Automatic,
+    );
+    strong(
+        canvas,
+        pane.x + 24,
+        pane.y + 22,
+        "Theme",
+        theme.text_on_surface,
+        13.0,
+    );
     let themes = ["Automatic", "Dark", "Light"];
     for (index, name) in themes.iter().enumerate() {
         let chip = Rect::new(pane.x + 24 + index as i32 * 132, pane.y + 46, 120, 34);
@@ -1682,20 +2000,35 @@ fn settings(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens, variant: LookV
         canvas.stroke_rounded_rect(
             chip,
             8,
-            if pick { theme.text_on_surface } else { theme.border },
+            if pick {
+                theme.text_on_surface
+            } else {
+                theme.border
+            },
         );
         strong(
             canvas,
             chip.x + 16,
             chip.y + 9,
             name,
-            if pick { theme.text_on_surface } else { theme.text_on_base },
+            if pick {
+                theme.text_on_surface
+            } else {
+                theme.text_on_base
+            },
             12.0,
         );
     }
     hairline(canvas, pane.x + 24, pane.y + 100, pane.w - 48, theme.border);
 
-    strong(canvas, pane.x + 24, pane.y + 116, "Material", theme.text_on_surface, 13.0);
+    strong(
+        canvas,
+        pane.x + 24,
+        pane.y + 116,
+        "Material",
+        theme.text_on_surface,
+        13.0,
+    );
     let materials = ["Automatic", "Glass", "Solid"];
     for (index, name) in materials.iter().enumerate() {
         let chip = Rect::new(pane.x + 24 + index as i32 * 132, pane.y + 140, 120, 34);
@@ -1707,20 +2040,35 @@ fn settings(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens, variant: LookV
         canvas.stroke_rounded_rect(
             chip,
             8,
-            if pick { theme.text_on_surface } else { theme.border },
+            if pick {
+                theme.text_on_surface
+            } else {
+                theme.border
+            },
         );
         strong(
             canvas,
             chip.x + 16,
             chip.y + 9,
             name,
-            if pick { theme.text_on_surface } else { theme.text_on_base },
+            if pick {
+                theme.text_on_surface
+            } else {
+                theme.text_on_base
+            },
             12.0,
         );
     }
     hairline(canvas, pane.x + 24, pane.y + 194, pane.w - 48, theme.border);
 
-    strong(canvas, pane.x + 24, pane.y + 210, "Icon colours", theme.text_on_surface, 13.0);
+    strong(
+        canvas,
+        pane.x + 24,
+        pane.y + 210,
+        "Icon colours",
+        theme.text_on_surface,
+        13.0,
+    );
     let icons = variant.icon_colors();
     let show_colour = matches!(icons.mode, IconColorMode::Colourful);
     for (index, mode) in [(0, "Monochrome"), (1, "Colourful")].iter() {
@@ -1733,14 +2081,22 @@ fn settings(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens, variant: LookV
         canvas.stroke_rounded_rect(
             chip,
             8,
-            if pick { theme.text_on_surface } else { theme.border },
+            if pick {
+                theme.text_on_surface
+            } else {
+                theme.border
+            },
         );
         strong(
             canvas,
             chip.x + 16,
             chip.y + 9,
             mode,
-            if pick { theme.text_on_surface } else { theme.text_on_base },
+            if pick {
+                theme.text_on_surface
+            } else {
+                theme.text_on_base
+            },
             12.0,
         );
     }
@@ -1751,15 +2107,37 @@ fn settings(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens, variant: LookV
         canvas.fill_rounded_rect(
             swatch,
             8,
-            if show_colour { Rgba::new(colour.r, colour.g, colour.b, 46) } else { theme.surface },
+            if show_colour {
+                Rgba::new(colour.r, colour.g, colour.b, 46)
+            } else {
+                theme.surface
+            },
         );
         canvas.stroke_rounded_rect(swatch, 8, theme.border);
         canvas.fill_circle_aa((swatch.x + 16) as f32, (swatch.y + 16) as f32, 6.0, colour);
     }
 
-    let memo = Rect::new(pane.x + pane.w * 52 / 100, pane.y + 116, pane.w * 48 / 100 - 24, 200);
-    panel(canvas, memo, 8, theme, crate::material::LookPreference::Solid);
-    strong(canvas, memo.x + 14, memo.y + 12, "Preview", theme.text_secondary, 11.0);
+    let memo = Rect::new(
+        pane.x + pane.w * 52 / 100,
+        pane.y + 116,
+        pane.w * 48 / 100 - 24,
+        200,
+    );
+    panel(
+        canvas,
+        memo,
+        8,
+        theme,
+        crate::material::LookPreference::Solid,
+    );
+    strong(
+        canvas,
+        memo.x + 14,
+        memo.y + 12,
+        "Preview",
+        theme.text_secondary,
+        11.0,
+    );
     icon(
         canvas,
         crate::icons::Icon::Alerts,
@@ -1768,7 +2146,14 @@ fn settings(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens, variant: LookV
         20,
         crate::theme::icon_color("alerts", theme, &icons),
     );
-    strong(canvas, memo.x + 44, memo.y + 40, "Alerts", theme.text_on_surface, 12.5);
+    strong(
+        canvas,
+        memo.x + 44,
+        memo.y + 40,
+        "Alerts",
+        theme.text_on_surface,
+        12.5,
+    );
     icon(
         canvas,
         crate::icons::Icon::Cases,
@@ -1777,7 +2162,14 @@ fn settings(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens, variant: LookV
         20,
         crate::theme::icon_color("cases", theme, &icons),
     );
-    text(canvas, memo.x + 44, memo.y + 76, "Cases", theme.text_on_base, 12.5);
+    text(
+        canvas,
+        memo.x + 44,
+        memo.y + 76,
+        "Cases",
+        theme.text_on_base,
+        12.5,
+    );
     icon(
         canvas,
         crate::icons::Icon::Detections,
@@ -1786,19 +2178,45 @@ fn settings(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens, variant: LookV
         20,
         crate::theme::icon_color("detections", theme, &icons),
     );
-    text(canvas, memo.x + 44, memo.y + 112, "Detections", theme.text_on_base, 12.5);
+    text(
+        canvas,
+        memo.x + 44,
+        memo.y + 112,
+        "Detections",
+        theme.text_on_base,
+        12.5,
+    );
     let note = if show_colour {
         "Each category carries its own hue."
     } else {
         "All icons follow the text colour."
     };
-    text(canvas, memo.x + 14, memo.y + 150, note, theme.text_secondary, 11.0);
+    text(
+        canvas,
+        memo.x + 14,
+        memo.y + 150,
+        note,
+        theme.text_secondary,
+        11.0,
+    );
 }
 
 fn import_wizard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
-    page_title(canvas, body, theme, "Import", "Step 2 of 3, preview 500 of 128,441 lines");
+    page_title(
+        canvas,
+        body,
+        theme,
+        "Import",
+        "Step 2 of 3, preview 500 of 128,441 lines",
+    );
     let steps = Rect::new(body.x + 28, body.y + 84, body.w - 28 * 2, 60);
-    panel(canvas, steps, 10, theme, crate::material::LookPreference::Automatic);
+    panel(
+        canvas,
+        steps,
+        10,
+        theme,
+        crate::material::LookPreference::Automatic,
+    );
     let names = ["Choose file", "Map fields", "Commit"];
     for (index, name) in names.iter().enumerate() {
         let x = steps.x + 28 + index as i32 * 300;
@@ -1809,15 +2227,30 @@ fn import_wizard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             (circle.x + 12) as f32,
             (circle.y + 12) as f32,
             12.0,
-            if done || current { accent(theme) } else { theme.surface },
+            if done || current {
+                accent(theme)
+            } else {
+                theme.surface
+            },
         );
-        strong(canvas, circle.x + 9, circle.y + 5, &(index + 1).to_string(), theme.base, 11.0);
+        strong(
+            canvas,
+            circle.x + 9,
+            circle.y + 5,
+            &(index + 1).to_string(),
+            theme.base,
+            11.0,
+        );
         strong(
             canvas,
             circle.x + 34,
             circle.y + 5,
             name,
-            if done || current { theme.text_on_surface } else { theme.text_secondary },
+            if done || current {
+                theme.text_on_surface
+            } else {
+                theme.text_secondary
+            },
             12.5,
         );
         if index < 2 {
