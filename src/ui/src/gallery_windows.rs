@@ -108,55 +108,81 @@ impl Shot {
 }
 
 
+trait Position {
+    fn at(self) -> f32;
+}
+
+impl Position for i32 {
+    fn at(self) -> f32 {
+        self as f32
+    }
+}
+
+impl Position for f32 {
+    fn at(self) -> f32 {
+        self
+    }
+}
+
 fn text(
     canvas: &mut Canvas,
-    x: i32,
-    y: i32,
+    x: impl Position,
+    y: impl Position,
     message: &str,
     colour: Rgba,
     size: f32,
 ) {
-    crate::interior::label(
-        canvas,
-        x as f32,
-        y as f32,
-        message,
-        colour,
-        crate::text::Family::Ui,
-        crate::text::Weight::Regular,
-        size,
-    );
+    paint_text(canvas, x.at(), y.at(), message, colour, crate::text::Weight::Regular, size);
 }
 
 fn strong(
     canvas: &mut Canvas,
-    x: i32,
-    y: i32,
+    x: impl Position,
+    y: impl Position,
+    message: &str,
+    colour: Rgba,
+    size: f32,
+) {
+    paint_text(canvas, x.at(), y.at(), message, colour, crate::text::Weight::Medium, size);
+}
+
+fn mono(
+    canvas: &mut Canvas,
+    x: impl Position,
+    y: impl Position,
     message: &str,
     colour: Rgba,
     size: f32,
 ) {
     crate::interior::label(
         canvas,
-        x as f32,
-        y as f32,
-        message,
-        colour,
-        crate::text::Family::Ui,
-        crate::text::Weight::Medium,
-        size,
-    );
-}
-
-fn mono(canvas: &mut Canvas, x: i32, y: i32, message: &str, colour: Rgba, size: f32) {
-    crate::interior::label(
-        canvas,
-        x as f32,
-        y as f32,
+        x.at(),
+        y.at(),
         message,
         colour,
         crate::text::Family::Mono,
         crate::text::Weight::Regular,
+        size,
+    );
+}
+
+fn paint_text(
+    canvas: &mut Canvas,
+    x: f32,
+    y: f32,
+    message: &str,
+    colour: Rgba,
+    weight: crate::text::Weight,
+    size: f32,
+) {
+    crate::interior::label(
+        canvas,
+        x,
+        y,
+        message,
+        colour,
+        crate::text::Family::Ui,
+        weight,
         size,
     );
 }
