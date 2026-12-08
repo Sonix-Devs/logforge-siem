@@ -1,8 +1,6 @@
 use super::gallery::{Breakpoint, LookVariant, ScreenId};
 use crate::canvas::{Canvas, Rect};
-use crate::material::{material_for, Layer, RenderingBudget, SurfaceRequest};
 use crate::nav_rail::NavRailState;
-use crate::squircle::Squircle;
 use crate::theme::{Rgba, SeverityPalette, ThemeTokens};
 use crate::widgets::*;
 use logforge_core::domain::Severity;
@@ -16,39 +14,7 @@ pub(super) struct Scene<'a> {
 
 impl Scene<'_> {
     pub(super) fn panel(&self, canvas: &mut Canvas, rect: Rect, radius: i32) {
-        let request = SurfaceRequest {
-            layer: Layer::Floating,
-            dark: self.theme.is_dark,
-            parent: None,
-            preference: self.variant.preference(),
-            budget: RenderingBudget::DEFAULT,
-            pixel_area: (rect.w * rect.h) as f32,
-            solid_fill: if self.theme.is_dark {
-                self.theme.raised
-            } else {
-                self.theme.surface
-            },
-            border: self.theme.border,
-        };
-        let material = material_for(request);
-        let smoothing = Squircle::from_radius(radius as f32);
-        match material.glass {
-            Some(recipe) => {
-                let params = crate::glass::GlassParams::from_recipe(&recipe, self.theme.is_dark);
-                canvas.soft_shadow(rect, radius, 22, 1.0);
-                crate::glass::paint_glass(canvas, rect, radius, &params, None);
-                canvas.stroke_squircle(
-                    rect,
-                    radius,
-                    smoothing,
-                    Rgba::new(255, 255, 255, recipe.edge_highlight / 3),
-                );
-            }
-            None => {
-                canvas.fill_squircle(rect, radius, smoothing, material.solid_fill);
-                canvas.stroke_squircle(rect, radius, smoothing, material.border);
-            }
-        }
+        crate::interior::panel(canvas, rect, radius, self.theme, self.variant.preference());
     }
 }
 

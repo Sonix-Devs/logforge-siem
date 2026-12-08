@@ -18,7 +18,7 @@ members = [
 exclude = ["fuzz"]
 
 [workspace.package]
-version = "1.0.0"
+version = "0.1.0-dev"
 edition = "2021"
 rust-version = "1.89"
 license = "MIT"
@@ -26,18 +26,18 @@ repository = "https://github.com/Sonix-Devs/logforge-siem"
 authors = ["Sonix Devs"]
 
 [workspace.dependencies]
-logforge-core = { path = "src/core", version = "1.0.0" }
-logforge-store = { path = "src/store", version = "1.0.0" }
-logforge-ingest = { path = "src/ingest", version = "1.0.0" }
-logforge-parse = { path = "src/parse", version = "1.0.0" }
-logforge-detect = { path = "src/detect", version = "1.0.0" }
-logforge-service = { path = "src/service", version = "1.0.0" }
-logforge-query = { path = "src/query", version = "1.0.0" }
-logforge-report = { path = "src/report", version = "1.0.0" }
-logforge-notify = { path = "src/notify", version = "1.0.0" }
-logforge-ui = { path = "src/ui", version = "1.0.0" }
-logforge-gui = { path = "src/gui", version = "1.0.0" }
-logforge-tui = { path = "src/tui", version = "1.0.0" }
+logforge-core = { path = "src/core", version = "0.1.0-dev" }
+logforge-store = { path = "src/store", version = "0.1.0-dev" }
+logforge-ingest = { path = "src/ingest", version = "0.1.0-dev" }
+logforge-parse = { path = "src/parse", version = "0.1.0-dev" }
+logforge-detect = { path = "src/detect", version = "0.1.0-dev" }
+logforge-service = { path = "src/service", version = "0.1.0-dev" }
+logforge-query = { path = "src/query", version = "0.1.0-dev" }
+logforge-report = { path = "src/report", version = "0.1.0-dev" }
+logforge-notify = { path = "src/notify", version = "0.1.0-dev" }
+logforge-ui = { path = "src/ui", version = "0.1.0-dev" }
+logforge-gui = { path = "src/gui", version = "0.1.0-dev" }
+logforge-tui = { path = "src/tui", version = "0.1.0-dev" }
 
 rusqlite = { version = "0.43", default-features = false, features = ["bundled", "backup", "functions"] }
 serde = { version = "1.0", features = ["derive"] }

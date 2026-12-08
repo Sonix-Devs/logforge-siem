@@ -5,6 +5,8 @@ mod gallery_scene;
 mod gallery_screens;
 pub mod glass;
 pub mod icons;
+mod interior;
+pub mod mark;
 #[cfg(test)]
 mod layout_tests;
 pub mod material;
@@ -33,6 +35,7 @@ pub use material::{
     choose_look, material_for, snap_to_grid, GlassRecipe, Layer, Look, LookPreference, Material,
     RadiusScale, RenderingBudget, SurfaceRequest, GRID, ROW_HEIGHTS, SPACING_STEPS,
 };
+pub use mark::paint_mark;
 pub use motion::{ease_in_cubic, ease_out_cubic, Tween};
 pub use nav_rail::{NavItem, NavRailState, NavSection, NAV_ITEMS};
 pub use rail_input::{accessible_name, RailInput, RailKey};

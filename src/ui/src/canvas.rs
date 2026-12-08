@@ -36,6 +36,7 @@ pub struct LayoutSnapshot {
 pub struct Canvas {
     width: u32,
     height: u32,
+    scale: u32,
     pixels: Vec<u32>,
     layout: Option<LayoutSnapshot>,
 }
@@ -46,9 +47,33 @@ impl Canvas {
         Self {
             width,
             height,
+            scale: 1,
             pixels: vec![clear.to_u32_0rgb(); len],
             layout: None,
         }
+    }
+
+    pub fn at_device_scale(logical_w: u32, logical_h: u32, scale: u32, clear: Rgba) -> Self {
+        let scale = scale.max(1);
+        let mut canvas = Self::new(logical_w * scale, logical_h * scale, clear);
+        canvas.scale = scale;
+        canvas
+    }
+
+    pub fn device_scale(&self) -> u32 {
+        self.scale
+    }
+
+    fn device_len(&self, logical: i32) -> i32 {
+        logical * self.scale as i32
+    }
+
+    fn device_rect(&self, rect: Rect) -> Rect {
+        let s = self.scale as i32;
+        if s == 1 {
+            return rect;
+        }
+        Rect::new(rect.x * s, rect.y * s, rect.w * s, rect.h * s)
     }
 
     pub fn record_layout(&mut self) {
@@ -60,10 +85,18 @@ impl Canvas {
     }
 
     pub fn width(&self) -> u32 {
-        self.width
+        self.width / self.scale
     }
 
     pub fn height(&self) -> u32 {
+        self.height / self.scale
+    }
+
+    pub fn device_width(&self) -> u32 {
+        self.width
+    }
+
+    pub fn device_height(&self) -> u32 {
         self.height
     }
 
@@ -105,7 +138,7 @@ impl Canvas {
     }
 
     #[inline]
-    pub fn blend_pixel(&mut self, x: i32, y: i32, color: Rgba, coverage: f32) {
+    fn blend_device_pixel(&mut self, x: i32, y: i32, color: Rgba, coverage: f32) {
         if x < 0 || y < 0 || x >= self.width as i32 || y >= self.height as i32 {
             return;
         }
@@ -124,15 +157,22 @@ impl Canvas {
         self.pixels[idx] = ((r as u32) << 16) | ((g as u32) << 8) | (b as u32);
     }
 
+    #[inline]
+    pub fn blend_pixel(&mut self, x: i32, y: i32, color: Rgba, coverage: f32) {
+        let s = self.scale as i32;
+        self.blend_device_pixel(x * s, y * s, color, coverage);
+    }
+
     pub fn blend_pixel_rows(&mut self, rect: Rect, color: Rgba, coverage: f32) {
-        for py in rect.y..(rect.y + rect.h) {
-            for px in rect.x..(rect.x + rect.w) {
-                self.blend_pixel(px, py, color, coverage);
+        let rr = self.device_rect(rect);
+        for py in rr.y..(rr.y + rr.h) {
+            for px in rr.x..(rr.x + rr.w) {
+                self.blend_device_pixel(px, py, color, coverage);
             }
         }
     }
 
-    pub fn stroke_line_aa(&mut self, x0: f32, y0: f32, x1: f32, y1: f32, width: f32, color: Rgba) {
+    fn stroke_line_aa_device(&mut self, x0: f32, y0: f32, x1: f32, y1: f32, width: f32, color: Rgba) {
         let half = (width * 0.5).max(0.5);
         let min_x = (x0.min(x1) - half - 1.0).floor() as i32;
         let max_x = (x0.max(x1) + half + 1.0).ceil() as i32;
@@ -150,12 +190,12 @@ impl Canvas {
                 let ny = y0 + t * dy;
                 let dist = ((cx - nx).powi(2) + (cy - ny).powi(2)).sqrt();
                 let coverage = (half + 0.5 - dist).clamp(0.0, 1.0);
-                self.blend_pixel(px, py, color, coverage);
+                self.blend_device_pixel(px, py, color, coverage);
             }
         }
     }
 
-    pub fn fill_circle_aa(&mut self, cx: f32, cy: f32, radius: f32, color: Rgba) {
+    fn fill_circle_aa_device(&mut self, cx: f32, cy: f32, radius: f32, color: Rgba) {
         let min_x = (cx - radius - 1.0).floor() as i32;
         let max_x = (cx + radius + 1.0).ceil() as i32;
         let min_y = (cy - radius - 1.0).floor() as i32;
@@ -166,12 +206,12 @@ impl Canvas {
                 let dy = py as f32 + 0.5 - cy;
                 let dist = (dx * dx + dy * dy).sqrt();
                 let coverage = (radius + 0.5 - dist).clamp(0.0, 1.0);
-                self.blend_pixel(px, py, color, coverage);
+                self.blend_device_pixel(px, py, color, coverage);
             }
         }
     }
 
-    pub fn fill_polygon_aa(&mut self, points: &[(f32, f32)], color: Rgba) {
+    fn fill_polygon_aa_device(&mut self, points: &[(f32, f32)], color: Rgba) {
         if points.len() < 3 {
             return;
         }
@@ -195,14 +235,14 @@ impl Canvas {
                 }
                 if hits > 0 {
                     let coverage = hits as f32 / (sub * sub) as f32;
-                    self.blend_pixel(px, py, color, coverage);
+                    self.blend_device_pixel(px, py, color, coverage);
                 }
             }
         }
     }
 
     #[inline]
-    pub fn set_pixel(&mut self, x: i32, y: i32, color: Rgba) {
+    fn set_device_pixel(&mut self, x: i32, y: i32, color: Rgba) {
         if x < 0 || y < 0 || x >= self.width as i32 || y >= self.height as i32 {
             return;
         }
@@ -210,7 +250,7 @@ impl Canvas {
         self.pixels[idx] = color.to_u32_0rgb();
     }
 
-    pub fn fill_rect(&mut self, rect: Rect, color: Rgba) {
+    fn fill_rect_device(&mut self, rect: Rect, color: Rgba) {
         self.note_rect(rect);
         let x0 = rect.x.max(0);
         let y0 = rect.y.max(0);
@@ -232,16 +272,16 @@ impl Canvas {
         if rect.w <= 0 || rect.h <= 0 {
             return;
         }
-        self.fill_rect(Rect::new(rect.x, rect.y, rect.w, 1), color);
-        self.fill_rect(Rect::new(rect.x, rect.y + rect.h - 1, rect.w, 1), color);
-        self.fill_rect(Rect::new(rect.x, rect.y, 1, rect.h), color);
-        self.fill_rect(Rect::new(rect.x + rect.w - 1, rect.y, 1, rect.h), color);
+        self.fill_rect_device(Rect::new(rect.x, rect.y, rect.w, 1), color);
+        self.fill_rect_device(Rect::new(rect.x, rect.y + rect.h - 1, rect.w, 1), color);
+        self.fill_rect_device(Rect::new(rect.x, rect.y, 1, rect.h), color);
+        self.fill_rect_device(Rect::new(rect.x + rect.w - 1, rect.y, 1, rect.h), color);
     }
 
-    pub fn fill_rounded_rect(&mut self, rect: Rect, radius: i32, color: Rgba) {
+    fn fill_rounded_rect_device(&mut self, rect: Rect, radius: i32, color: Rgba) {
         let r = radius.clamp(0, (rect.w.min(rect.h)) / 2);
         if r == 0 {
-            self.fill_rect(rect, color);
+            self.fill_rect_device(rect, color);
             return;
         }
         let rf = r as f32;
@@ -266,13 +306,13 @@ impl Canvas {
                 let cx = px as f32 + 0.5;
                 let coverage = (cx - left + 0.5).min(right - cx + 0.5).min(1.0);
                 if coverage > 0.0 {
-                    self.blend_pixel(px, py, color, coverage.clamp(0.0, 1.0));
+                    self.blend_device_pixel(px, py, color, coverage.clamp(0.0, 1.0));
                 }
             }
         }
     }
 
-    pub fn fill_squircle(&mut self, rect: Rect, radius: i32, smoothing: f32, color: Rgba) {
+    fn fill_squircle_device(&mut self, rect: Rect, radius: i32, smoothing: f32, color: Rgba) {
         if rect.w <= 0 || rect.h <= 0 {
             return;
         }
@@ -290,12 +330,12 @@ impl Canvas {
             let x1 = (right.ceil() as i32).min(self.width as i32);
             for px in x0..x1 {
                 let coverage = (right - px as f32).min(1.0).min(px as f32 + 1.0 - left);
-                self.blend_pixel(px, py, color, coverage);
+                self.blend_device_pixel(px, py, color, coverage);
             }
         }
     }
 
-    pub fn stroke_squircle(&mut self, rect: Rect, radius: i32, smoothing: f32, color: Rgba) {
+    fn stroke_squircle_device(&mut self, rect: Rect, radius: i32, smoothing: f32, color: Rgba) {
         if rect.w <= 0 || rect.h <= 0 {
             return;
         }
@@ -335,13 +375,13 @@ impl Canvas {
                 let hole = hole_left.min(hole_right);
                 let coverage = covered - hole;
                 if coverage > 0.004 {
-                    self.blend_pixel(px, py, color, coverage);
+                    self.blend_device_pixel(px, py, color, coverage);
                 }
             }
         }
     }
 
-    pub fn inner_highlight(&mut self, rect: Rect, radius: i32, alpha: f32) {
+    fn inner_highlight_device(&mut self, rect: Rect, radius: i32, alpha: f32) {
         let light = Rgba::rgb(255, 255, 255);
         let top = Rgba {
             r: light.r,
@@ -382,7 +422,7 @@ impl Canvas {
         }
     }
 
-    pub fn soft_shadow(&mut self, rect: Rect, radius: i32, spread: i32, alpha: f32) {
+    fn soft_shadow_device(&mut self, rect: Rect, radius: i32, spread: i32, alpha: f32) {
         if spread <= 0 || alpha <= 0.0 {
             return;
         }
@@ -453,39 +493,39 @@ impl Canvas {
         }
     }
 
-    pub fn stroke_rounded_rect(&mut self, rect: Rect, radius: i32, color: Rgba) {
+    fn stroke_rounded_rect_device(&mut self, rect: Rect, radius: i32, color: Rgba) {
         let r = radius.clamp(0, (rect.w.min(rect.h)) / 2);
         if r <= 1 {
             self.stroke_rect(rect, color);
             return;
         }
-        self.fill_rect(Rect::new(rect.x + r, rect.y, rect.w - 2 * r, 1), color);
-        self.fill_rect(
+        self.fill_rect_device(Rect::new(rect.x + r, rect.y, rect.w - 2 * r, 1), color);
+        self.fill_rect_device(
             Rect::new(rect.x + r, rect.y + rect.h - 1, rect.w - 2 * r, 1),
             color,
         );
-        self.fill_rect(Rect::new(rect.x, rect.y + r, 1, rect.h - 2 * r), color);
-        self.fill_rect(
+        self.fill_rect_device(Rect::new(rect.x, rect.y + r, 1, rect.h - 2 * r), color);
+        self.fill_rect_device(
             Rect::new(rect.x + rect.w - 1, rect.y + r, 1, rect.h - 2 * r),
             color,
         );
         for dy in 0..r {
             let inset = corner_inset(r, r - 1 - dy);
-            self.set_pixel(rect.x + inset, rect.y + dy, color);
-            self.set_pixel(rect.x + rect.w - 1 - inset, rect.y + dy, color);
-            self.set_pixel(rect.x + inset, rect.y + rect.h - 1 - dy, color);
-            self.set_pixel(rect.x + rect.w - 1 - inset, rect.y + rect.h - 1 - dy, color);
+            self.set_device_pixel(rect.x + inset, rect.y + dy, color);
+            self.set_device_pixel(rect.x + rect.w - 1 - inset, rect.y + dy, color);
+            self.set_device_pixel(rect.x + inset, rect.y + rect.h - 1 - dy, color);
+            self.set_device_pixel(rect.x + rect.w - 1 - inset, rect.y + rect.h - 1 - dy, color);
         }
     }
 
-    pub fn draw_line(&mut self, mut x0: i32, mut y0: i32, x1: i32, y1: i32, color: Rgba) {
+    fn draw_line_device(&mut self, mut x0: i32, mut y0: i32, x1: i32, y1: i32, color: Rgba) {
         let dx = (x1 - x0).abs();
         let sx = if x0 < x1 { 1 } else { -1 };
         let dy = -(y1 - y0).abs();
         let sy = if y0 < y1 { 1 } else { -1 };
         let mut err = dx + dy;
         loop {
-            self.set_pixel(x0, y0, color);
+            self.set_device_pixel(x0, y0, color);
             if x0 == x1 && y0 == y1 {
                 break;
             }
@@ -501,8 +541,85 @@ impl Canvas {
         }
     }
 
+    pub fn stroke_line_aa(&mut self, x0: f32, y0: f32, x1: f32, y1: f32, width: f32, color: Rgba) {
+        let s = self.scale as f32;
+        self.stroke_line_aa_device(x0 * s, y0 * s, x1 * s, y1 * s, width * s, color);
+    }
+
+    pub fn fill_circle_aa(&mut self, cx: f32, cy: f32, radius: f32, color: Rgba) {
+        let s = self.scale as f32;
+        self.fill_circle_aa_device(cx * s, cy * s, radius * s, color);
+    }
+
+    pub fn fill_polygon_aa(&mut self, points: &[(f32, f32)], color: Rgba) {
+        let s = self.scale as f32;
+        let scaled: Vec<(f32, f32)> = points.iter().map(|(x, y)| (x * s, y * s)).collect();
+        self.fill_polygon_aa_device(&scaled, color);
+    }
+
+    pub fn set_pixel(&mut self, x: i32, y: i32, color: Rgba) {
+        let s = self.scale as i32;
+        self.set_device_pixel(x * s, y * s, color);
+    }
+
+    pub fn fill_rect(&mut self, rect: Rect, color: Rgba) {
+        self.note_rect(rect);
+        let rr = self.device_rect(rect);
+        self.fill_rect_device(rr, color);
+    }
+
+    pub fn stroke_rect(&mut self, rect: Rect, color: Rgba) {
+        self.note_rect(rect);
+        let rr = self.device_rect(rect);
+        let edge = self.scale as i32;
+        self.fill_rect_device(Rect::new(rr.x, rr.y, rr.w, edge), color);
+        self.fill_rect_device(Rect::new(rr.x, rr.y + rr.h - edge, rr.w, edge), color);
+        self.fill_rect_device(Rect::new(rr.x, rr.y, edge, rr.h), color);
+        self.fill_rect_device(Rect::new(rr.x + rr.w - edge, rr.y, edge, rr.h), color);
+    }
+
+    pub fn fill_rounded_rect(&mut self, rect: Rect, radius: i32, color: Rgba) {
+        self.note_rect(rect);
+        let rr = self.device_rect(rect);
+        self.fill_rounded_rect_device(rr, radius * self.scale as i32, color);
+    }
+
+    pub fn fill_squircle(&mut self, rect: Rect, radius: i32, smoothing: f32, color: Rgba) {
+        self.note_rect(rect);
+        let rr = self.device_rect(rect);
+        self.fill_squircle_device(rr, radius * self.scale as i32, smoothing, color);
+    }
+
+    pub fn stroke_squircle(&mut self, rect: Rect, radius: i32, smoothing: f32, color: Rgba) {
+        self.note_rect(rect);
+        let rr = self.device_rect(rect);
+        self.stroke_squircle_device(rr, radius * self.scale as i32, smoothing, color);
+    }
+
+    pub fn inner_highlight(&mut self, rect: Rect, radius: i32, alpha: f32) {
+        let rr = self.device_rect(rect);
+        self.inner_highlight_device(rr, radius * self.scale as i32, alpha);
+    }
+
+    pub fn soft_shadow(&mut self, rect: Rect, radius: i32, spread: i32, alpha: f32) {
+        let rr = self.device_rect(rect);
+        let s = self.scale as i32;
+        self.soft_shadow_device(rr, radius * s, spread * s, alpha);
+    }
+
+    pub fn stroke_rounded_rect(&mut self, rect: Rect, radius: i32, color: Rgba) {
+        self.note_rect(rect);
+        let rr = self.device_rect(rect);
+        self.stroke_rounded_rect_device(rr, radius * self.scale as i32, color);
+    }
+
+    pub fn draw_line(&mut self, x0: i32, y0: i32, x1: i32, y1: i32, color: Rgba) {
+        let s = self.scale as i32;
+        self.draw_line_device(x0 * s, y0 * s, x1 * s, y1 * s, color);
+    }
+
     pub fn draw_text(&mut self, x: i32, y: i32, text: &str, color: Rgba, scale: i32) {
-        let clip = Rect::new(0, 0, self.width as i32, self.height as i32);
+        let clip = Rect::new(0, 0, self.width() as i32, self.height() as i32);
         self.draw_text_clipped(x, y, text, color, scale, clip);
     }
 
@@ -516,15 +633,18 @@ impl Canvas {
         clip: Rect,
     ) {
         self.note_text(x, y, text, scale);
+        let s = self.scale as f32;
+        let device_clip = if s > 1.0 { self.device_rect(clip) } else { clip };
         self.draw_styled(
-            x as f32,
-            y as f32,
+            x as f32 * s,
+            y as f32 * s,
             text,
             color,
             crate::text::Family::Ui,
             crate::text::Weight::Regular,
-            (scale.max(1) as f32 * crate::text::BASE_PX).min(crate::text::MAX_TEXT_PX),
-            clip,
+            (scale.max(1) as f32 * crate::text::BASE_PX * s)
+                .min(crate::text::MAX_TEXT_PX * s),
+            device_clip,
         );
     }
 
@@ -574,6 +694,7 @@ impl Canvas {
         if clip.w <= 0 || clip.h <= 0 {
             return 0.0;
         }
+        let start_pen = x;
         let mut pen = x;
         for ch in text.chars() {
             let advance = font.advance_of(ch, family, weight, px);
@@ -596,7 +717,7 @@ impl Canvas {
                                 let px_x = origin_x + col as i32;
                                 let px_y = origin_y + row as i32;
                                 if clip.contains(px_x, px_y) {
-                                    self.blend_pixel(px_x, px_y, color, cov);
+                                    self.blend_device_pixel(px_x, px_y, color, cov);
                                 }
                             }
                         }
@@ -605,7 +726,7 @@ impl Canvas {
             }
             pen += advance;
         }
-        pen - x
+        (pen - start_pen) / self.scale as f32
     }
 
     pub fn blit_canvas(&mut self, dst_x: i32, dst_y: i32, src: &Canvas, clip: Rect) {
@@ -617,7 +738,7 @@ impl Canvas {
                     continue;
                 }
                 let value = src.pixels[row as usize * src.width as usize + col as usize];
-                self.set_pixel(
+                self.set_device_pixel(
                     dx,
                     dy,
                     Rgba::rgb(
@@ -639,7 +760,7 @@ impl Canvas {
                 }
                 let alpha = rgba[idx + 3];
                 if alpha > 32 {
-                    self.set_pixel(
+                    self.set_device_pixel(
                         dst_x + col as i32,
                         dst_y + row as i32,
                         Rgba::rgb(rgba[idx], rgba[idx + 1], rgba[idx + 2]),
@@ -647,6 +768,26 @@ impl Canvas {
                 }
             }
         }
+    }
+
+    pub fn encode_png_rgba(&self, clear: Rgba) -> Result<Vec<u8>, String> {
+        let mut out = Vec::new();
+        {
+            let mut encoder = png::Encoder::new(&mut out, self.width, self.height);
+            encoder.set_color(png::ColorType::Rgba);
+            encoder.set_depth(png::BitDepth::Eight);
+            let mut writer = encoder.write_header().map_err(|e| e.to_string())?;
+            let mut rgba = Vec::with_capacity(self.pixels.len() * 4);
+            let key = clear.to_u32_0rgb();
+            for &px in &self.pixels {
+                rgba.push(((px >> 16) & 0xFF) as u8);
+                rgba.push(((px >> 8) & 0xFF) as u8);
+                rgba.push((px & 0xFF) as u8);
+                rgba.push(if px == key { 0 } else { 255 });
+            }
+            writer.write_image_data(&rgba).map_err(|e| e.to_string())?;
+        }
+        Ok(out)
     }
 
     pub fn encode_png(&self) -> Result<Vec<u8>, String> {
