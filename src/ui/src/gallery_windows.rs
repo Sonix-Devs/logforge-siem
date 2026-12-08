@@ -712,45 +712,30 @@ fn search(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
     let facets = Rect::new(body.x + 28, bar.y + 56, 250, body.h - (bar.y + 56 - body.y) - 24);
     panel(canvas, facets, 10, theme, crate::material::LookPreference::Automatic);
     strong(canvas, facets.x + 16, facets.y + 14, "Facets", theme.text_on_surface, 13.0);
-    let groups = [
+    let groups: [(&str, [(&str, &str); 4]); 3] = [
         (
             "Severity",
-            [("critical",
-            "7"),
-            ("high",
-            "48"),
-            ("medium",
-            "133"),
-            ("low",
-            "624")],
+            [("critical", "7"), ("high", "48"), ("medium", "133"), ("low", "624")],
         ),
-
         (
             "Host",
-            [("srv-web-04",
-            "812"),
-            ("edge-proxy-03",
-            "204"),
-            ("bastion-02",
-            "96")],
+            [
+                ("srv-web-04", "812"),
+                ("edge-proxy-03", "204"),
+                ("bastion-02", "96"),
+                ("srv-db-01", "48"),
+            ],
         ),
-
         (
             "User",
-            [("svc_deploy",
-            "410"),
-            ("j.turner",
-            "233"),
-            ("root",
-            "169")],
+            [("svc_deploy", "410"), ("j.turner", "233"), ("root", "169"), ("deploy-bot", "94")],
         ),
-
     ];
     let mut y = facets.y + 44;
-    for (title, values) in groups {
+    for (title, values) in groups.iter() {
         strong(canvas, facets.x + 16, y as f32, title, theme.text_secondary, 11.5);
         y += 22;
-        for (name, count) in values {
+        for (name, count) in values.iter() {
             mono(canvas, facets.x + 16, y as f32, name, theme.text_on_base, 12.0);
             mono(canvas, facets.x + facets.w - 46, y as f32, count, theme.text_secondary, 12.0);
             y += 24;
@@ -866,7 +851,12 @@ fn search(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         }
         let cells = [*time, *host, *user, *ip, *action];
         let mut cx = table.x + 16;
-        for (index, cell) in cells.iter().enumerate() {
+        for (index, cell) in [
+            cells.0, cells.1, cells.2, cells.3, cells.4, cells.5, cells.6,
+        ]
+        .iter()
+        .enumerate()
+        {
             text(canvas, cx as f32, y as f32, cell, theme.text_on_base, 11.5);
             cx += widths[index];
         }
@@ -1280,11 +1270,11 @@ fn case_detail(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         ("13:04", "analyst.k", "Rotated deploy keys, verified no writes after 14:03."),
         ("13:41", "m.okafor", "Reviewed the timeline; tagging as credential access attempt."),
     ];
-    for (index, (time, author, text)) in notes.iter().enumerate() {
+    for (index, (time, author, note)) in notes.iter().enumerate() {
         let y = main.y + 50 + index as i32 * 52;
         mono(canvas, main.x + 18, y as f32, time, theme.text_secondary, 11.5);
         strong(canvas, main.x + 70, y as f32, author, theme.text_on_surface, 12.0);
-        text(canvas, main.x + 70, y + 20, text, theme.text_on_base, 12.0);
+        text(canvas, main.x + 70, y + 20, note, theme.text_on_base, 12.0);
         hairline(canvas, main.x + 18, y + 40, main.w - 36, theme.border);
     }
     let side = Rect::new(main.x + main.w + 16, main.y, body.w - 28 * 2 - main.w - 16, main.h);
@@ -1738,7 +1728,12 @@ fn import_wizard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             );
         }
         let mut cx = table.x + 16;
-        for (index, cell) in cells.iter().enumerate() {
+        for (index, cell) in [
+            cells.0, cells.1, cells.2, cells.3, cells.4, cells.5, cells.6,
+        ]
+        .iter()
+        .enumerate()
+        {
             text(canvas, cx as f32, y as f32, cell, theme.text_on_base, 11.5);
             cx += widths[index];
         }
