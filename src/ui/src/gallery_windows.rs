@@ -2,7 +2,6 @@ use crate::canvas::{Canvas, Rect};
 use crate::gallery::{LookVariant, ScreenId};
 use crate::interior::{badge, hairline, icon, label, panel};
 use crate::material::Look;
-use crate::nav_rail::NavRailState;
 use crate::theme::{Rgba, SeverityPalette, ThemeTokens};
 use logforge_core::IconColorMode;
 
@@ -141,15 +140,7 @@ fn paint_shell(
     shot: Shot,
     variant: LookVariant,
 ) {
-    canvas.fill_rect_clipped(
-        area,
-        if theme.is_dark {
-            theme.base
-        } else {
-            theme.base
-        },
-        area,
-    );
+    canvas.fill_rect_clipped(area, theme.base, area);
     let rail_width = paint_rail(canvas, area, theme, shot, variant);
     let top = Rect::new(area.x + rail_width, area.y, area.w - rail_width, 52);
     paint_top_bar(canvas, top, theme, shot, variant);
@@ -244,7 +235,7 @@ fn paint_rail(
         let colour = if index == active {
             theme.text_on_surface
         } else {
-            crate::theme::icon_color(slug(index), theme, &icons)
+            crate::theme::icon_color(nav_slug(index), theme, &icons)
         };
         icon(canvas, *glyph, row.x + 12, row.y + 9, 20, colour);
         label(
@@ -310,7 +301,7 @@ fn paint_rail(
     width
 }
 
-fn slug(index: usize) -> &'static str {
+fn nav_slug(index: usize) -> &'static str {
     match index {
         0 => "overview",
         1 => "search",
@@ -1020,7 +1011,7 @@ fn import_wizard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         }
     }
     let footer = Rect::new(table.x + 16, table.y + table.h - 46, table.w - 32, 34);
-    label(canvas, (footer.x) as f32, (footer.y + 9) as f32, "Detected format: RFC 5424 syslog, tab fallback, 7 fields mapped", theme.text_secondary, crate::text::Family::Ui, crate::text::Weight::Regular, 11.5);
+    label(canvas, footer.x as f32, (footer.y + 9) as f32, "Detected format: RFC 5424 syslog, tab fallback, 7 fields mapped", theme.text_secondary, crate::text::Family::Ui, crate::text::Weight::Regular, 11.5);
     let commit = Rect::new(footer.x + footer.w - 120, footer.y, 120, 34);
     canvas.fill_rounded_rect(commit, 8, SeverityPalette::color(logforge_core::domain::Severity::Informational, theme.is_dark));
     label(canvas, (commit.x + 30) as f32, (commit.y + 9) as f32, "Commit", theme.base, crate::text::Family::Ui, crate::text::Weight::Semibold, 12.5);
@@ -1049,5 +1040,4 @@ fn empty(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         canvas.fill_rounded_rect(Rect::new(card.x + 80, y - 4, card.w - 160, 22), 6, theme.surface);
         label(canvas, (card.x + 90) as f32, y as f32, command, theme.text_on_base, crate::text::Family::Mono, crate::text::Weight::Regular, 11.5);
     }
-    let _ = NavRailState::new;
 }

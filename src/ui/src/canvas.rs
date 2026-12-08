@@ -268,16 +268,6 @@ impl Canvas {
         }
     }
 
-    pub fn stroke_rect(&mut self, rect: Rect, color: Rgba) {
-        if rect.w <= 0 || rect.h <= 0 {
-            return;
-        }
-        self.fill_rect_device(Rect::new(rect.x, rect.y, rect.w, 1), color);
-        self.fill_rect_device(Rect::new(rect.x, rect.y + rect.h - 1, rect.w, 1), color);
-        self.fill_rect_device(Rect::new(rect.x, rect.y, 1, rect.h), color);
-        self.fill_rect_device(Rect::new(rect.x + rect.w - 1, rect.y, 1, rect.h), color);
-    }
-
     fn fill_rounded_rect_device(&mut self, rect: Rect, radius: i32, color: Rgba) {
         let r = radius.clamp(0, (rect.w.min(rect.h)) / 2);
         if r == 0 {
