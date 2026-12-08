@@ -851,12 +851,7 @@ fn search(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         }
         let cells = [*time, *host, *user, *ip, *action];
         let mut cx = table.x + 16;
-        for (index, cell) in [
-            cells.0, cells.1, cells.2, cells.3, cells.4, cells.5, cells.6,
-        ]
-        .iter()
-        .enumerate()
-        {
+        for (index, cell) in cells.iter().enumerate() {
             text(canvas, cx as f32, y as f32, cell, theme.text_on_base, 11.5);
             cx += widths[index];
         }
