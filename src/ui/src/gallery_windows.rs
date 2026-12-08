@@ -3,6 +3,7 @@ use crate::gallery::{LookVariant, ScreenId};
 use crate::interior::{badge, hairline, icon, label, panel};
 use crate::material::Look;
 use crate::theme::{Rgba, SeverityPalette, ThemeTokens};
+use logforge_core::domain::Severity as Sev;
 use logforge_core::IconColorMode;
 
 pub const LOGICAL_WIDTH: i32 = 1600;
@@ -104,6 +105,60 @@ impl Shot {
             Self::RailHover => "Navigation rail",
         }
     }
+}
+
+
+fn text(
+    canvas: &mut Canvas,
+    x: i32,
+    y: i32,
+    message: &str,
+    colour: Rgba,
+    size: f32,
+) {
+    crate::interior::label(
+        canvas,
+        x as f32,
+        y as f32,
+        message,
+        colour,
+        crate::text::Family::Ui,
+        crate::text::Weight::Regular,
+        size,
+    );
+}
+
+fn strong(
+    canvas: &mut Canvas,
+    x: i32,
+    y: i32,
+    message: &str,
+    colour: Rgba,
+    size: f32,
+) {
+    crate::interior::label(
+        canvas,
+        x as f32,
+        y as f32,
+        message,
+        colour,
+        crate::text::Family::Ui,
+        crate::text::Weight::Medium,
+        size,
+    );
+}
+
+fn mono(canvas: &mut Canvas, x: i32, y: i32, message: &str, colour: Rgba, size: f32) {
+    crate::interior::label(
+        canvas,
+        x as f32,
+        y as f32,
+        message,
+        colour,
+        crate::text::Family::Mono,
+        crate::text::Weight::Regular,
+        size,
+    );
 }
 
 pub fn window_shot(shot: Shot, variant: LookVariant) -> Vec<u8> {
@@ -301,6 +356,10 @@ fn paint_rail(
     width
 }
 
+fn accent(theme: &ThemeTokens) -> Rgba {
+    SeverityPalette::color(Sev::Informational, theme.is_dark)
+}
+
 fn nav_slug(index: usize) -> &'static str {
     match index {
         0 => "overview",
@@ -384,7 +443,7 @@ fn paint_top_bar(
         (right - 96) as f32,
         (bar.y + 16) as f32,
         "4 alerts",
-        SeverityPalette::color(logforge_core::domain::Severity::High, theme.is_dark),
+        SeverityPalette::color(Sev::High, theme.is_dark),
         theme.base,
         11.5,
     );
@@ -432,28 +491,60 @@ fn dashboard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         "Last 24 hours, 1,014,882 events, 4 sources online",
     );
     let tiles = [
-        ("Events", "1,014,882", "+4.2%", SeverityPalette::color(logforge_core::domain::Severity::Informational, theme.is_dark)),
-        ("Alerts", "37", "12 new", SeverityPalette::color(logforge_core::domain::Severity::High, theme.is_dark)),
-        ("Open cases", "3", "1 overdue", SeverityPalette::color(logforge_core::domain::Severity::Medium, theme.is_dark)),
-        ("Ingest lag", "0.8 s", "steady", SeverityPalette::color(logforge_core::domain::Severity::Low, theme.is_dark)),
+        (
+            "Events",
+            "1,014,882",
+            "+4.2%",
+            SeverityPalette::color(Sev::Informational,
+            theme.is_dark),
+        ),
+
+        (
+            "Alerts",
+            "37",
+            "12 new",
+            SeverityPalette::color(Sev::High,
+            theme.is_dark),
+        ),
+
+        (
+            "Open cases",
+            "3",
+            "1 overdue",
+            SeverityPalette::color(Sev::Medium,
+            theme.is_dark),
+        ),
+
+        (
+            "Ingest lag",
+            "0.8 s",
+            "steady",
+            SeverityPalette::color(Sev::Low,
+            theme.is_dark),
+        ),
+
     ];
     let tile_w = (body.w - 28 * 2 - 3 * 16) / 4;
     for (index, (name, value, delta, colour)) in tiles.iter().enumerate() {
         let rect = Rect::new(body.x + 28 + index as i32 * (tile_w + 16), body.y + 84, tile_w, 96);
         panel(canvas, rect, 10, theme, crate::material::LookPreference::Automatic);
-        label(canvas, (rect.x + 16) as f32, (rect.y + 14) as f32, name, theme.text_secondary, crate::text::Family::Ui, crate::text::Weight::Medium, 12.0);
-        label(canvas, (rect.x + 16) as f32, (rect.y + 36) as f32, value, theme.text_on_surface, crate::text::Family::Ui, crate::text::Weight::Semibold, 26.0);
-        label(canvas, (rect.x + 16) as f32, (rect.y + 70) as f32, delta, *colour, crate::text::Family::Mono, crate::text::Weight::Regular, 11.5);
+        strong(canvas, rect.x + 16, rect.y + 14, name, theme.text_secondary, 12.0);
+        strong(canvas, rect.x + 16, rect.y + 36, value, theme.text_on_surface, 26.0);
+        mono(canvas, rect.x + 16, rect.y + 70, delta, *colour, 11.5);
     }
 
     let chart = Rect::new(body.x + 28, body.y + 196, (body.w - 28 * 2) * 60 / 100, 280);
     panel(canvas, chart, 10, theme, crate::material::LookPreference::Automatic);
-    label(canvas, (chart.x + 16) as f32, (chart.y + 14) as f32, "Events per hour", theme.text_on_surface, crate::text::Family::Ui, crate::text::Weight::Medium, 13.0);
+    strong(canvas, chart.x + 16, chart.y + 14, "Events per hour", theme.text_on_surface, 13.0);
     let series = [
-        38.0, 41.0, 36.0, 44.0, 52.0, 61.0, 58.0, 66.0, 72.0, 69.0, 75.0, 81.0, 77.0, 84.0, 79.0, 88.0, 92.0, 86.0, 90.0, 95.0, 89.0, 93.0, 97.0, 91.0,
+        38.0, 41.0, 36.0, 44.0, 52.0, 61.0, 58.0, 66.0, 72.0, 69.0, 75.0, 81.0,
+        77.0, 84.0, 79.0, 88.0, 92.0, 86.0, 90.0, 95.0, 89.0, 93.0, 97.0, 91.0,
     ];
     let plot = Rect::new(chart.x + 16, chart.y + 44, chart.w - 32, chart.h - 64);
-    let accent = SeverityPalette::color(logforge_core::domain::Severity::Informational, theme.is_dark);
+    let accent = SeverityPalette::color(
+        Sev::Informational,
+        theme.is_dark,
+    );
     let mut previous: Option<(i32, i32)> = None;
     let step = plot.w as f32 / (series.len() as f32 - 1.0);
     let max = 100.0;
@@ -472,43 +563,97 @@ fn dashboard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
 
     let side = Rect::new(chart.x + chart.w + 16, chart.y, body.w - 28 * 2 - chart.w - 16, 280);
     panel(canvas, side, 10, theme, crate::material::LookPreference::Automatic);
-    label(canvas, (side.x + 16) as f32, (side.y + 14) as f32, "Top sources", theme.text_on_surface, crate::text::Family::Ui, crate::text::Weight::Medium, 13.0);
-    let sources = [("srv-web-04", 82.0), ("srv-app-11", 64.0), ("edge-proxy-03", 51.0), ("srv-db-01", 33.0)];
+    strong(canvas, side.x + 16, side.y + 14, "Top sources", theme.text_on_surface, 13.0);
+    let sources = [
+        ("srv-web-04", 82.0),
+        ("srv-app-11", 64.0),
+        ("edge-proxy-03", 51.0),
+        ("srv-db-01", 33.0),
+    ];
     for (index, (host, share)) in sources.iter().enumerate() {
         let y = side.y + 48 + index as i32 * 52;
-        label(canvas, (side.x + 16) as f32, y as f32, host, theme.text_on_base, crate::text::Family::Mono, crate::text::Weight::Regular, 12.5);
+        mono(canvas, side.x + 16, y as f32, host, theme.text_on_base, 12.5);
         let track = Rect::new(side.x + 16, y + 22, side.w - 32, 6);
         canvas.fill_rounded_rect(track, 3, theme.surface);
         let filled = Rect::new(track.x, track.y, ((track.w as f32) * share / 100.0) as i32, 6);
         canvas.fill_rounded_rect(filled, 3, accent);
     }
 
-    let table = Rect::new(body.x + 28, chart.y + chart.h + 16, body.w - 28 * 2, body.h - (chart.y + chart.h + 16) - body.y - 24);
+    let table = Rect::new(
+        body.x + 28,
+        chart.y + chart.h + 16,
+        body.w - 28 * 2,
+        body.h - (chart.y + chart.h + 16) - body.y - 24,
+    );
     panel(canvas, table, 10, theme, crate::material::LookPreference::Automatic);
     let headers = ["Time", "Host", "User", "Action", "Outcome", "Severity"];
     let widths = [110, 170, 130, 150, 120, 110];
     let mut x = table.x + 16;
     for (index, header) in headers.iter().enumerate() {
-        label(canvas, x as f32, (table.y + 12) as f32, header, theme.text_secondary, crate::text::Family::Ui, crate::text::Weight::Medium, 11.5);
+        strong(canvas, x as f32, table.y + 12, header, theme.text_secondary, 11.5);
         x += widths[index];
     }
     hairline(canvas, table.x + 16, table.y + 34, table.w - 32, theme.border);
     let rows = [
-        ("14:38:07", "srv-web-04", "svc_deploy", "ssh_login", "failure", logforge_core::domain::Severity::High),
-        ("14:37:52", "edge-proxy-03", "analyst.k", "http_get", "success", logforge_core::domain::Severity::Informational),
-        ("14:37:31", "srv-db-01", "postgres", "db_auth", "success", logforge_core::domain::Severity::Low),
-        ("14:36:58", "bastion-02", "j.turner", "sudo", "failure", logforge_core::domain::Severity::Critical),
-        ("14:36:40", "srv-app-11", "api_gateway", "token_issue", "success", logforge_core::domain::Severity::Informational),
+        (
+            "14:38:07",
+            "srv-web-04",
+            "svc_deploy",
+            "ssh_login",
+            "failure",
+            Sev::High,
+        ),
+
+        (
+            "14:37:52",
+            "edge-proxy-03",
+            "analyst.k",
+            "http_get",
+            "success",
+            Sev::Informational,
+        ),
+
+        (
+            "14:37:31",
+            "srv-db-01",
+            "postgres",
+            "db_auth",
+            "success",
+            Sev::Low,
+        ),
+
+        (
+            "14:36:58",
+            "bastion-02",
+            "j.turner",
+            "sudo",
+            "failure",
+            Sev::Critical,
+        ),
+
+        (
+            "14:36:40",
+            "srv-app-11",
+            "api_gateway",
+            "token_issue",
+            "success",
+            Sev::Informational,
+        ),
+
     ];
     for (row_index, (time, host, user, action, outcome, severity)) in rows.iter().enumerate() {
         let y = table.y + 44 + row_index as i32 * 34;
         if row_index % 2 == 1 {
-            canvas.fill_rect_clipped(Rect::new(table.x + 1, y - 6, table.w - 2, 30), theme.surface, table);
+            canvas.fill_rect_clipped(
+                Rect::new(table.x + 1, y - 6, table.w - 2, 30),
+                theme.surface,
+                table,
+            );
         }
         let cells = [*time, *host, *user, *action, *outcome];
         let mut cx = table.x + 16;
         for (index, cell) in cells.iter().enumerate() {
-            label(canvas, cx as f32, y as f32, cell, theme.text_on_base, if index == 0 || index == 1 { crate::text::Family::Mono } else { crate::text::Family::Ui }, crate::text::Weight::Regular, 12.0);
+            text(canvas, cx as f32, y as f32, cell, theme.text_on_base, 12.0);
             cx += widths[index];
         }
         let colour = SeverityPalette::color(*severity, theme.is_dark);
@@ -521,80 +666,205 @@ fn search(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
     let bar = Rect::new(body.x + 28, body.y + 84, body.w - 28 * 2, 40);
     canvas.fill_rounded_rect(bar, 9, theme.surface);
     canvas.stroke_rounded_rect(bar, 9, theme.border);
-    label(canvas, (bar.x + 14) as f32, (bar.y + 11) as f32, "host:srv-web-04 AND outcome:failure", theme.text_on_surface, crate::text::Family::Mono, crate::text::Weight::Regular, 14.0);
+    mono(
+        canvas,
+        bar.x + 14,
+        bar.y + 11,
+        "host:srv-web-04 AND outcome:failure",
+        theme.text_on_surface,
+        14.0,
+    );
     let run = Rect::new(bar.x + bar.w - 96, bar.y + 6, 88, 28);
-    canvas.fill_rounded_rect(run, 7, SeverityPalette::color(logforge_core::domain::Severity::Informational, theme.is_dark));
-    label(canvas, (run.x + 24) as f32, (run.y + 7) as f32, "Run", theme.base, crate::text::Family::Ui, crate::text::Weight::Semibold, 12.5);
-    label(canvas, (bar.x + bar.w - 260) as f32, (bar.y + 12) as f32, "8.39 ms", theme.text_secondary, crate::text::Family::Mono, crate::text::Weight::Regular, 12.0);
+    canvas.fill_rounded_rect(
+        run,
+        7,
+        SeverityPalette::color(Sev::Informational, theme.is_dark),
+    );
+    strong(canvas, run.x + 24, run.y + 7, "Run", theme.base, 12.5);
+    mono(canvas, bar.x + bar.w - 260, bar.y + 12, "8.39 ms", theme.text_secondary, 12.0);
 
     let facets = Rect::new(body.x + 28, bar.y + 56, 250, body.h - (bar.y + 56 - body.y) - 24);
     panel(canvas, facets, 10, theme, crate::material::LookPreference::Automatic);
-    label(canvas, (facets.x + 16) as f32, (facets.y + 14) as f32, "Facets", theme.text_on_surface, crate::text::Family::Ui, crate::text::Weight::Medium, 13.0);
+    strong(canvas, facets.x + 16, facets.y + 14, "Facets", theme.text_on_surface, 13.0);
     let groups = [
-        ("Severity", [("critical", "7"), ("high", "48"), ("medium", "133"), ("low", "624")]),
-        ("Host", [("srv-web-04", "812"), ("edge-proxy-03", "204"), ("bastion-02", "96")]),
-        ("User", [("svc_deploy", "410"), ("j.turner", "233"), ("root", "169")]),
+        (
+            "Severity",
+            [("critical",
+            "7"),
+            ("high",
+            "48"),
+            ("medium",
+            "133"),
+            ("low",
+            "624")],
+        ),
+
+        (
+            "Host",
+            [("srv-web-04",
+            "812"),
+            ("edge-proxy-03",
+            "204"),
+            ("bastion-02",
+            "96")],
+        ),
+
+        (
+            "User",
+            [("svc_deploy",
+            "410"),
+            ("j.turner",
+            "233"),
+            ("root",
+            "169")],
+        ),
+
     ];
     let mut y = facets.y + 44;
     for (title, values) in groups {
-        label(canvas, (facets.x + 16) as f32, y as f32, title, theme.text_secondary, crate::text::Family::Ui, crate::text::Weight::Medium, 11.5);
+        strong(canvas, facets.x + 16, y as f32, title, theme.text_secondary, 11.5);
         y += 22;
         for (name, count) in values {
-            label(canvas, (facets.x + 16) as f32, y as f32, name, theme.text_on_base, crate::text::Family::Mono, crate::text::Weight::Regular, 12.0);
-            label(canvas, (facets.x + facets.w - 46) as f32, y as f32, count, theme.text_secondary, crate::text::Family::Mono, crate::text::Weight::Regular, 12.0);
+            mono(canvas, facets.x + 16, y as f32, name, theme.text_on_base, 12.0);
+            mono(canvas, facets.x + facets.w - 46, y as f32, count, theme.text_secondary, 12.0);
             y += 24;
         }
         y += 14;
     }
 
-    let table = Rect::new(facets.x + facets.w + 16, facets.y, body.w - 28 * 2 - facets.w - 16, facets.h);
+    let table = Rect::new(
+        facets.x + facets.w + 16,
+        facets.y,
+        body.w - 28 * 2 - facets.w - 16,
+        facets.h,
+    );
     panel(canvas, table, 10, theme, crate::material::LookPreference::Automatic);
     let headers = ["Time", "Host", "User", "Source IP", "Action"];
     let widths = [110, 170, 140, 150, 0];
     let mut x = table.x + 16;
     for (index, header) in headers.iter().enumerate() {
-        label(canvas, x as f32, (table.y + 12) as f32, header, theme.text_secondary, crate::text::Family::Ui, crate::text::Weight::Medium, 11.5);
+        strong(canvas, x as f32, table.y + 12, header, theme.text_secondary, 11.5);
         x += widths[index];
     }
     hairline(canvas, table.x + 16, table.y + 34, table.w - 32, theme.border);
     let rows = [
-        ("14:38:07.412", "srv-web-04", "svc_deploy", "198.51.100.42", "ssh_login"),
-        ("14:35:19.088", "srv-web-04", "svc_deploy", "198.51.100.42", "ssh_login"),
-        ("14:31:44.517", "srv-web-04", "root", "203.0.113.9", "sudo"),
-        ("14:28:03.201", "srv-web-04", "svc_deploy", "198.51.100.42", "ssh_login"),
-        ("14:22:55.640", "srv-web-04", "j.turner", "192.0.2.77", "key_rotate"),
-        ("14:19:31.118", "srv-web-04", "svc_deploy", "198.51.100.42", "ssh_login"),
-        ("14:12:09.905", "srv-web-04", "deploy-bot", "198.51.100.42", "scp_upload"),
-        ("14:07:47.332", "srv-web-04", "root", "203.0.113.9", "sudo"),
-        ("13:58:22.719", "srv-web-04", "svc_deploy", "198.51.100.42", "ssh_login"),
-        ("13:51:40.264", "srv-web-04", "analyst.k", "192.0.2.31", "query_run"),
+        (
+            "14:38:07.412",
+            "srv-web-04",
+            "svc_deploy",
+            "198.51.100.42",
+            "ssh_login",
+        ),
+
+        (
+            "14:35:19.088",
+            "srv-web-04",
+            "svc_deploy",
+            "198.51.100.42",
+            "ssh_login",
+        ),
+
+        (
+            "14:31:44.517",
+            "srv-web-04",
+            "root",
+            "203.0.113.9",
+            "sudo",
+        ),
+
+        (
+            "14:28:03.201",
+            "srv-web-04",
+            "svc_deploy",
+            "198.51.100.42",
+            "ssh_login",
+        ),
+
+        (
+            "14:22:55.640",
+            "srv-web-04",
+            "j.turner",
+            "192.0.2.77",
+            "key_rotate",
+        ),
+
+        (
+            "14:19:31.118",
+            "srv-web-04",
+            "svc_deploy",
+            "198.51.100.42",
+            "ssh_login",
+        ),
+
+        (
+            "14:12:09.905",
+            "srv-web-04",
+            "deploy-bot",
+            "198.51.100.42",
+            "scp_upload",
+        ),
+
+        (
+            "14:07:47.332",
+            "srv-web-04",
+            "root",
+            "203.0.113.9",
+            "sudo",
+        ),
+
+        (
+            "13:58:22.719",
+            "srv-web-04",
+            "svc_deploy",
+            "198.51.100.42",
+            "ssh_login",
+        ),
+
+        (
+            "13:51:40.264",
+            "srv-web-04",
+            "analyst.k",
+            "192.0.2.31",
+            "query_run",
+        ),
+
     ];
     for (row_index, (time, host, user, ip, action)) in rows.iter().enumerate() {
         let y = table.y + 46 + row_index as i32 * 30;
         if row_index % 2 == 1 {
-            canvas.fill_rect_clipped(Rect::new(table.x + 1, y - 6, table.w - 2, 26), theme.surface, table);
+            canvas.fill_rect_clipped(
+                Rect::new(table.x + 1, y - 6, table.w - 2, 26),
+                theme.surface,
+                table,
+            );
         }
         let cells = [*time, *host, *user, *ip, *action];
         let mut cx = table.x + 16;
         for (index, cell) in cells.iter().enumerate() {
-            label(canvas, cx as f32, y as f32, cell, theme.text_on_base, if index == 4 { crate::text::Family::Ui } else { crate::text::Family::Mono }, crate::text::Weight::Regular, 11.5);
+            text(canvas, cx as f32, y as f32, cell, theme.text_on_base, 11.5);
             cx += widths[index];
         }
     }
 }
 
 fn event_detail(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
-    page_title(canvas, body, theme, "Event 1,482,003", "srv-web-04, 2026-11-28T14:38:07.412Z, parsed by rfc5424");
+    page_title(
+        canvas,
+        body,
+        theme,
+        "Event 1,482,003",
+        "srv-web-04, 2026-11-28T14:38:07.412Z, parsed by rfc5424",
+    );
     let left = Rect::new(body.x + 28, body.y + 84, (body.w - 28 * 2) * 55 / 100, body.h - 108);
     panel(canvas, left, 10, theme, crate::material::LookPreference::Automatic);
-    label(canvas, (left.x + 16) as f32, (left.y + 14) as f32, "Raw line", theme.text_secondary, crate::text::Family::Ui, crate::text::Weight::Medium, 11.5);
+    strong(canvas, left.x + 16, left.y + 14, "Raw line", theme.text_secondary, 11.5);
     let raw = [
         "<134>1 2026-11-28T14:38:07.412Z srv-web-04 sshd 4821 - -",
         "Accepted publickey for svc_deploy from 198.51.100.42 port 51122",
         "ssh2: RSA SHA256:q3Zk9Xh2Lm4Tb8Vc1Wn7Yp0Rf6Jd5Hs",
     ];
     for (index, line) in raw.iter().enumerate() {
-        label(canvas, (left.x + 16) as f32, (left.y + 40 + index as i32 * 22) as f32, line, theme.text_on_base, crate::text::Family::Mono, crate::text::Weight::Regular, 11.5);
+        mono(canvas, left.x + 16, left.y + 40 + index as i32 * 22, line, theme.text_on_base, 11.5);
     }
     hairline(canvas, left.x + 16, left.y + 116, left.w - 32, theme.border);
     let fields = [
@@ -609,13 +879,13 @@ fn event_detail(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
     ];
     for (index, (key, value)) in fields.iter().enumerate() {
         let y = left.y + 134 + index as i32 * 34;
-        label(canvas, (left.x + 16) as f32, y as f32, key, theme.text_secondary, crate::text::Family::Mono, crate::text::Weight::Regular, 12.0);
-        label(canvas, (left.x + 150) as f32, y as f32, value, theme.text_on_base, crate::text::Family::Mono, crate::text::Weight::Regular, 12.0);
+        mono(canvas, left.x + 16, y as f32, key, theme.text_secondary, 12.0);
+        mono(canvas, left.x + 150, y as f32, value, theme.text_on_base, 12.0);
     }
 
     let right = Rect::new(left.x + left.w + 16, left.y, body.w - 28 * 2 - left.w - 16, left.h);
     panel(canvas, right, 10, theme, crate::material::LookPreference::Automatic);
-    label(canvas, (right.x + 16) as f32, (right.y + 14) as f32, "Context", theme.text_on_surface, crate::text::Family::Ui, crate::text::Weight::Medium, 13.0);
+    strong(canvas, right.x + 16, right.y + 14, "Context", theme.text_on_surface, 13.0);
     let context = [
         ("Related alerts", "Threshold: failed SSH logins (high)"),
         ("Case", "#3 Bastion brute force investigation"),
@@ -624,46 +894,110 @@ fn event_detail(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
     ];
     for (index, (key, value)) in context.iter().enumerate() {
         let y = right.y + 48 + index as i32 * 62;
-        label(canvas, (right.x + 16) as f32, y as f32, key, theme.text_secondary, crate::text::Family::Ui, crate::text::Weight::Medium, 11.5);
-        label(canvas, (right.x + 16) as f32, (y + 20) as f32, value, theme.text_on_base, crate::text::Family::Ui, crate::text::Weight::Regular, 12.5);
+        strong(canvas, right.x + 16, y as f32, key, theme.text_secondary, 11.5);
+        text(canvas, right.x + 16, y + 20, value, theme.text_on_base, 12.5);
         hairline(canvas, right.x + 16, y + 44, right.w - 32, theme.border);
     }
 }
 
 fn detections(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
-    page_title(canvas, body, theme, "Detections", "12 rules enabled, 6 types, 37 alerts in the last 24 hours");
+    page_title(
+        canvas,
+        body,
+        theme,
+        "Detections",
+        "12 rules enabled, 6 types, 37 alerts in the last 24 hours",
+    );
     let list = Rect::new(body.x + 28, body.y + 84, 380, body.h - 108);
     panel(canvas, list, 10, theme, crate::material::LookPreference::Automatic);
     let rules = [
-        ("Failed SSH logins", "threshold", "high", true),
-        ("Password spray across hosts", "distinct_count", "critical", true),
-        ("Sudo then file copy", "sequence", "medium", true),
-        ("New admin account created", "first_seen", "high", true),
-        ("Ingest silence from edge", "absence", "low", false),
-        ("Auth failures spiking", "rate_change", "medium", true),
+        (
+            "Failed SSH logins",
+            "threshold",
+            "high",
+            true,
+        ),
+
+        (
+            "Password spray across hosts",
+            "distinct_count",
+            "critical",
+            true,
+        ),
+
+        (
+            "Sudo then file copy",
+            "sequence",
+            "medium",
+            true,
+        ),
+
+        (
+            "New admin account created",
+            "first_seen",
+            "high",
+            true,
+        ),
+
+        (
+            "Ingest silence from edge",
+            "absence",
+            "low",
+            false,
+        ),
+
+        (
+            "Auth failures spiking",
+            "rate_change",
+            "medium",
+            true,
+        ),
+
     ];
     for (index, (name, kind, severity, enabled)) in rules.iter().enumerate() {
         let row = Rect::new(list.x + 8, list.y + 8 + index as i32 * 74, list.w - 16, 66);
         if index == 0 {
             panel(canvas, row, 8, theme, crate::material::LookPreference::Glass);
         }
-        label(canvas, (row.x + 12) as f32, (row.y + 10) as f32, name, theme.text_on_surface, crate::text::Family::Ui, crate::text::Weight::Medium, 13.0);
-        label(canvas, (row.x + 12) as f32, (row.y + 32) as f32, kind, theme.text_secondary, crate::text::Family::Mono, crate::text::Weight::Regular, 11.5);
+        strong(canvas, row.x + 12, row.y + 10, name, theme.text_on_surface, 13.0);
+        mono(canvas, row.x + 12, row.y + 32, kind, theme.text_secondary, 11.5);
         let sev = match *severity {
-            "critical" => logforge_core::domain::Severity::Critical,
-            "high" => logforge_core::domain::Severity::High,
-            "medium" => logforge_core::domain::Severity::Medium,
-            _ => logforge_core::domain::Severity::Low,
+            "critical" => Sev::Critical,
+            "high" => Sev::High,
+            "medium" => Sev::Medium,
+            _ => Sev::Low,
         };
-        badge(canvas, (row.x + row.w - 92) as f32, (row.y + 8) as f32, severity, SeverityPalette::color(sev, theme.is_dark), theme.base, 10.5);
+        badge(
+            canvas,
+            (row.x + row.w - 92) as f32,
+            (row.y + 8) as f32,
+            severity,
+            SeverityPalette::color(sev, theme.is_dark),
+            theme.base,
+            10.5,
+        );
         let state = if *enabled { "enabled" } else { "paused" };
-        label(canvas, (row.x + row.w - 88) as f32, (row.y + 34) as f32, state, if *enabled { theme.text_on_base } else { theme.text_secondary }, crate::text::Family::Ui, crate::text::Weight::Regular, 11.5);
+        text(
+            canvas,
+            row.x + row.w - 88,
+            row.y + 34,
+            state,
+            if *enabled { theme.text_on_base } else { theme.text_secondary },
+            11.5,
+        );
     }
 
     let detail = Rect::new(list.x + list.w + 16, list.y, body.w - 28 * 2 - list.w - 16, list.h);
     panel(canvas, detail, 10, theme, crate::material::LookPreference::Automatic);
-    label(canvas, (detail.x + 18) as f32, (detail.y + 16) as f32, "Failed SSH logins", theme.text_on_surface, crate::text::Family::Ui, crate::text::Weight::Semibold, 16.0);
-    label(canvas, (detail.x + 18) as f32, (detail.y + 44) as f32, "threshold, 8 events within 300 s, group by host and user", theme.text_secondary, crate::text::Family::Mono, crate::text::Weight::Regular, 12.0);
+    strong(canvas, detail.x + 18, detail.y + 16, "Failed SSH logins", theme.text_on_surface, 16.0);
+    mono(
+        canvas,
+        detail.x + 18,
+        detail.y + 44,
+        "threshold, 8 events within 300 s, group by host and user",
+        theme.text_secondary,
+        12.0,
+    );
     hairline(canvas, detail.x + 18, detail.y + 74, detail.w - 36, theme.border);
     let fields = [
         ("Query", "action:ssh_login AND outcome:failure"),
@@ -675,12 +1009,12 @@ fn detections(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
     ];
     for (index, (key, value)) in fields.iter().enumerate() {
         let y = detail.y + 94 + index as i32 * 40;
-        label(canvas, (detail.x + 18) as f32, y as f32, key, theme.text_secondary, crate::text::Family::Ui, crate::text::Weight::Medium, 11.5);
-        label(canvas, (detail.x + 150) as f32, y as f32, value, theme.text_on_base, crate::text::Family::Mono, crate::text::Weight::Regular, 12.0);
+        strong(canvas, detail.x + 18, y as f32, key, theme.text_secondary, 11.5);
+        mono(canvas, detail.x + 150, y as f32, value, theme.text_on_base, 12.0);
     }
     let recent = Rect::new(detail.x + 18, detail.y + 344, detail.w - 36, detail.h - 366);
     panel(canvas, recent, 8, theme, crate::material::LookPreference::Solid);
-    label(canvas, (recent.x + 12) as f32, (recent.y + 10) as f32, "Recent firings", theme.text_secondary, crate::text::Family::Ui, crate::text::Weight::Medium, 11.5);
+    strong(canvas, recent.x + 12, recent.y + 10, "Recent firings", theme.text_secondary, 11.5);
     let fires = [
         ("14:38", "srv-web-04 / svc_deploy", "high"),
         ("13:52", "bastion-02 / j.turner", "high"),
@@ -689,45 +1023,123 @@ fn detections(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
     ];
     for (index, (time, target, severity)) in fires.iter().enumerate() {
         let y = recent.y + 36 + index as i32 * 30;
-        label(canvas, (recent.x + 12) as f32, y as f32, time, theme.text_secondary, crate::text::Family::Mono, crate::text::Weight::Regular, 11.5);
-        label(canvas, (recent.x + 66) as f32, y as f32, target, theme.text_on_base, crate::text::Family::Mono, crate::text::Weight::Regular, 11.5);
-        let sev = if *severity == "high" { logforge_core::domain::Severity::High } else { logforge_core::domain::Severity::Medium };
-        badge(canvas, (recent.x + recent.w - 70) as f32, (y - 4) as f32, severity, SeverityPalette::color(sev, theme.is_dark), theme.base, 10.5);
+        mono(canvas, recent.x + 12, y as f32, time, theme.text_secondary, 11.5);
+        mono(canvas, recent.x + 66, y as f32, target, theme.text_on_base, 11.5);
+        let sev = if *severity == "high" { Sev::High } else { Sev::Medium };
+        badge(
+            canvas,
+            (recent.x + recent.w - 70) as f32,
+            (y - 4) as f32,
+            severity,
+            SeverityPalette::color(sev, theme.is_dark),
+            theme.base,
+            10.5,
+        );
     }
 }
 
 fn timeline(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
-    page_title(canvas, body, theme, "Correlation timeline", "Case #3, Bastion brute force investigation");
+    page_title(
+        canvas,
+        body,
+        theme,
+        "Correlation timeline",
+        "Case #3, Bastion brute force investigation",
+    );
     let plot = Rect::new(body.x + 28, body.y + 84, body.w - 28 * 2, 300);
     panel(canvas, plot, 10, theme, crate::material::LookPreference::Automatic);
-    label(canvas, (plot.x + 16) as f32, (plot.y + 14) as f32, "Events and alerts, last 24 hours", theme.text_on_surface, crate::text::Family::Ui, crate::text::Weight::Medium, 13.0);
+    strong(
+        canvas,
+        plot.x + 16,
+        plot.y + 14,
+        "Events and alerts, last 24 hours",
+        theme.text_on_surface,
+        13.0,
+    );
     for hour in 0..24 {
         let x = plot.x + 40 + hour * (plot.w - 60) / 24;
         let height = 24 + ((hour * 37) % 90);
         let bar = Rect::new(x, plot.y + plot.h - 40 - height, 18, height);
-        let accent = if height > 80 { SeverityPalette::color(logforge_core::domain::Severity::High, theme.is_dark) } else { SeverityPalette::color(logforge_core::domain::Severity::Informational, theme.is_dark) };
+        let accent = if height > 80 {
+            SeverityPalette::color(Sev::High, theme.is_dark)
+        } else {
+            SeverityPalette::color(Sev::Informational, theme.is_dark)
+        };
         canvas.fill_rounded_rect(bar, 4, Rgba::new(accent.r, accent.g, accent.b, 180));
         if hour % 4 == 0 {
-            label(canvas, x as f32, (plot.y + plot.h - 30) as f32, &format!("{hour:02}:00"), theme.text_secondary, crate::text::Family::Mono, crate::text::Weight::Regular, 10.5);
+            mono(
+                canvas,
+                x as f32,
+                plot.y + plot.h - 30,
+                &format!("{hour:02}:00"),
+                theme.text_secondary,
+                10.5,
+            );
         }
     }
-    let events = Rect::new(plot.x, plot.y + plot.h + 16, plot.w, body.h - (plot.y + plot.h + 16 - body.y) - 24);
+    let events = Rect::new(
+        plot.x,
+        plot.y + plot.h + 16,
+        plot.w,
+        body.h - (plot.y + plot.h + 16 - body.y) - 24,
+    );
     panel(canvas, events, 10, theme, crate::material::LookPreference::Automatic);
-    label(canvas, (events.x + 16) as f32, (events.y + 14) as f32, "Sequence: sudo then file copy", theme.text_on_surface, crate::text::Family::Ui, crate::text::Weight::Medium, 13.0);
+    strong(
+        canvas,
+        events.x + 16,
+        events.y + 14,
+        "Sequence: sudo then file copy",
+        theme.text_on_surface,
+        13.0,
+    );
     let steps = [
-        ("14:02:11", "j.turner", "sudo -i on bastion-02", "step 1"),
-        ("14:02:19", "j.turner", "login shell opened", "step 1"),
-        ("14:03:04", "j.turner", "tar czf /tmp/keys.tgz /etc/ssl", "step 2"),
-        ("14:03:31", "j.turner", "scp /tmp/keys.tgz to 198.51.100.42", "step 2"),
-        ("14:03:32", "rule", "sequence matched, alert 41 raised", "fired"),
+        (
+            "14:02:11",
+            "j.turner",
+            "sudo -i on bastion-02",
+            "step 1",
+        ),
+
+        (
+            "14:02:19",
+            "j.turner",
+            "login shell opened",
+            "step 1",
+        ),
+
+        (
+            "14:03:04",
+            "j.turner",
+            "tar czf /tmp/keys.tgz /etc/ssl",
+            "step 2",
+        ),
+
+        (
+            "14:03:31",
+            "j.turner",
+            "scp /tmp/keys.tgz to 198.51.100.42",
+            "step 2",
+        ),
+
+        (
+            "14:03:32",
+            "rule",
+            "sequence matched, alert 41 raised",
+            "fired",
+        ),
+
     ];
     for (index, (time, actor, action, stage)) in steps.iter().enumerate() {
         let y = events.y + 48 + index as i32 * 34;
-        label(canvas, (events.x + 16) as f32, y as f32, time, theme.text_secondary, crate::text::Family::Mono, crate::text::Weight::Regular, 11.5);
-        label(canvas, (events.x + 110) as f32, y as f32, actor, theme.text_on_base, crate::text::Family::Mono, crate::text::Weight::Regular, 11.5);
-        label(canvas, (events.x + 220) as f32, y as f32, action, theme.text_on_surface, crate::text::Family::Ui, crate::text::Weight::Regular, 12.0);
-        let accent = if *stage == "fired" { SeverityPalette::color(logforge_core::domain::Severity::High, theme.is_dark) } else { theme.text_secondary };
-        label(canvas, (events.x + events.w - 90) as f32, y as f32, stage, accent, crate::text::Family::Mono, crate::text::Weight::Regular, 11.0);
+        mono(canvas, events.x + 16, y as f32, time, theme.text_secondary, 11.5);
+        mono(canvas, events.x + 110, y as f32, actor, theme.text_on_base, 11.5);
+        text(canvas, events.x + 220, y as f32, action, theme.text_on_surface, 12.0);
+        let accent = if *stage == "fired" {
+            SeverityPalette::color(Sev::High, theme.is_dark)
+        } else {
+            theme.text_secondary
+        };
+        mono(canvas, events.x + events.w - 90, y as f32, stage, accent, 11.0);
     }
 }
 
@@ -739,42 +1151,102 @@ fn cases(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
     let widths = [60, 340, 110, 140, 150, 110];
     let mut x = table.x + 16;
     for (index, header) in headers.iter().enumerate() {
-        label(canvas, x as f32, (table.y + 12) as f32, header, theme.text_secondary, crate::text::Family::Ui, crate::text::Weight::Medium, 11.5);
+        strong(canvas, x as f32, table.y + 12, header, theme.text_secondary, 11.5);
         x += widths[index];
     }
     hairline(canvas, table.x + 16, table.y + 34, table.w - 32, theme.border);
     let rows = [
-        ("3", "Bastion brute force investigation", "critical", "analyst.k", "2026-11-28 11:42", "investigating"),
-        ("4", "Unexpected egress from srv-app-11", "high", "j.turner", "2026-11-28 09:18", "investigating"),
-        ("5", "Repeated sudo failures on db-01", "medium", "m.okafor", "2026-11-27 22:05", "waiting"),
-        ("6", "Certificate expiry on edge-proxy", "low", "unassigned", "2026-11-27 16:30", "closed"),
-        ("7", "DNS tunneling suspicion", "high", "analyst.k", "2026-11-26 13:55", "closed"),
+        (
+            "3",
+            "Bastion brute force investigation",
+            "critical",
+            "analyst.k",
+            "2026-11-28 11:42",
+            "investigating",
+        ),
+        (
+            "4",
+            "Unexpected egress from srv-app-11",
+            "high",
+            "j.turner",
+            "2026-11-28 09:18",
+            "investigating",
+        ),
+        (
+            "5",
+            "Repeated sudo failures on db-01",
+            "medium",
+            "m.okafor",
+            "2026-11-27 22:05",
+            "waiting",
+        ),
+        (
+            "6",
+            "Certificate expiry on edge-proxy",
+            "low",
+            "unassigned",
+            "2026-11-27 16:30",
+            "closed",
+        ),
+        (
+            "7",
+            "DNS tunneling suspicion",
+            "high",
+            "analyst.k",
+            "2026-11-26 13:55",
+            "closed",
+        ),
     ];
     for (row_index, (id, title, severity, owner, opened, state)) in rows.iter().enumerate() {
         let y = table.y + 46 + row_index as i32 * 40;
         if row_index % 2 == 1 {
-            canvas.fill_rect_clipped(Rect::new(table.x + 1, y - 8, table.w - 2, 36), theme.surface, table);
+            canvas.fill_rect_clipped(
+                Rect::new(table.x + 1, y - 8, table.w - 2, 36),
+                theme.surface,
+                table,
+            );
         }
-        label(canvas, (table.x + 16) as f32, y as f32, id, theme.text_secondary, crate::text::Family::Mono, crate::text::Weight::Regular, 12.0);
-        label(canvas, (table.x + 76) as f32, y as f32, title, theme.text_on_surface, crate::text::Family::Ui, crate::text::Weight::Medium, 12.5);
+        mono(canvas, table.x + 16, y as f32, id, theme.text_secondary, 12.0);
+        strong(canvas, table.x + 76, y as f32, title, theme.text_on_surface, 12.5);
         let sev = match *severity {
-            "critical" => logforge_core::domain::Severity::Critical,
-            "high" => logforge_core::domain::Severity::High,
-            "medium" => logforge_core::domain::Severity::Medium,
-            _ => logforge_core::domain::Severity::Low,
+            "critical" => Sev::Critical,
+            "high" => Sev::High,
+            "medium" => Sev::Medium,
+            _ => Sev::Low,
         };
-        badge(canvas, (table.x + 416) as f32, (y - 5) as f32, severity, SeverityPalette::color(sev, theme.is_dark), theme.base, 10.5);
-        label(canvas, (table.x + 526) as f32, y as f32, owner, theme.text_on_base, crate::text::Family::Ui, crate::text::Weight::Regular, 12.0);
-        label(canvas, (table.x + 666) as f32, y as f32, opened, theme.text_secondary, crate::text::Family::Mono, crate::text::Weight::Regular, 11.5);
-        label(canvas, (table.x + 816) as f32, y as f32, state, if *state == "closed" { theme.text_secondary } else { theme.text_on_base }, crate::text::Family::Ui, crate::text::Weight::Regular, 12.0);
+        badge(
+            canvas,
+            (table.x + 416) as f32,
+            (y - 5) as f32,
+            severity,
+            SeverityPalette::color(sev, theme.is_dark),
+            theme.base,
+            10.5,
+        );
+        text(canvas, table.x + 526, y as f32, owner, theme.text_on_base, 12.0);
+        mono(canvas, table.x + 666, y as f32, opened, theme.text_secondary, 11.5);
+        text(
+            canvas,
+            table.x + 816,
+            y as f32,
+            state,
+            if *state == "closed" { theme.text_secondary } else { theme.text_on_base },
+            12.0,
+        );
     }
 }
 
 fn case_detail(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
-    page_title(canvas, body, theme, "Case #3", "Bastion brute force investigation, critical, opened 2026-11-28 11:42");
+    page_title(
+        canvas,
+        body,
+        theme,
+        "Case #3",
+        "Bastion brute force investigation, critical, opened 2026-11-28 11:42",
+    );
     let main = Rect::new(body.x + 28, body.y + 84, (body.w - 28 * 2) * 62 / 100, body.h - 108);
     panel(canvas, main, 10, theme, crate::material::LookPreference::Automatic);
-    label(canvas, (main.x + 18) as f32, (main.y + 16) as f32, "Timeline", theme.text_on_surface, crate::text::Family::Ui, crate::text::Weight::Medium, 13.0);
+    strong(canvas, main.x + 18, main.y + 16, "Timeline", theme.text_on_surface, 13.0);
     let notes = [
         ("11:42", "analyst.k", "Opened from alert 41, four failed logins from 198.51.100.42."),
         ("11:58", "analyst.k", "Same address hit edge-proxy-03 eight minutes later."),
@@ -784,14 +1256,14 @@ fn case_detail(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
     ];
     for (index, (time, author, text)) in notes.iter().enumerate() {
         let y = main.y + 50 + index as i32 * 52;
-        label(canvas, (main.x + 18) as f32, y as f32, time, theme.text_secondary, crate::text::Family::Mono, crate::text::Weight::Regular, 11.5);
-        label(canvas, (main.x + 70) as f32, y as f32, author, theme.text_on_surface, crate::text::Family::Ui, crate::text::Weight::Medium, 12.0);
-        label(canvas, (main.x + 70) as f32, (y + 20) as f32, text, theme.text_on_base, crate::text::Family::Ui, crate::text::Weight::Regular, 12.0);
+        mono(canvas, main.x + 18, y as f32, time, theme.text_secondary, 11.5);
+        strong(canvas, main.x + 70, y as f32, author, theme.text_on_surface, 12.0);
+        text(canvas, main.x + 70, y + 20, text, theme.text_on_base, 12.0);
         hairline(canvas, main.x + 18, y + 40, main.w - 36, theme.border);
     }
     let side = Rect::new(main.x + main.w + 16, main.y, body.w - 28 * 2 - main.w - 16, main.h);
     panel(canvas, side, 10, theme, crate::material::LookPreference::Automatic);
-    label(canvas, (side.x + 16) as f32, (side.y + 16) as f32, "Tasks", theme.text_on_surface, crate::text::Family::Ui, crate::text::Weight::Medium, 13.0);
+    strong(canvas, side.x + 16, side.y + 16, "Tasks", theme.text_on_surface, 13.0);
     let tasks = [
         ("Rotate deploy SSH keys", true),
         ("Block 198.51.100.42 at edge", true),
@@ -801,24 +1273,55 @@ fn case_detail(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
     for (index, (task, done)) in tasks.iter().enumerate() {
         let y = side.y + 46 + index as i32 * 32;
         let box_rect = Rect::new(side.x + 16, y - 2, 14, 14);
-        canvas.fill_rounded_rect(box_rect, 3, if *done { SeverityPalette::color(logforge_core::domain::Severity::Informational, theme.is_dark) } else { theme.surface });
+        canvas.fill_rounded_rect(
+            box_rect,
+            3,
+            if *done { accent(theme) } else { theme.surface },
+        );
         canvas.stroke_rounded_rect(box_rect, 3, theme.border);
         if *done {
-            canvas.draw_line(box_rect.x + 3, box_rect.y + 7, box_rect.x + 6, box_rect.y + 10, theme.base);
-            canvas.draw_line(box_rect.x + 6, box_rect.y + 10, box_rect.x + 11, box_rect.y + 4, theme.base);
+            canvas.draw_line(
+                box_rect.x + 3,
+                box_rect.y + 7,
+                box_rect.x + 6,
+                box_rect.y + 10,
+                theme.base,
+            );
+            canvas.draw_line(
+                box_rect.x + 6,
+                box_rect.y + 10,
+                box_rect.x + 11,
+                box_rect.y + 4,
+                theme.base,
+            );
         }
-        label(canvas, (side.x + 40) as f32, y as f32, task, if *done { theme.text_secondary } else { theme.text_on_base }, crate::text::Family::Ui, crate::text::Weight::Regular, 12.0);
+        text(
+            canvas,
+            side.x + 40,
+            y as f32,
+            task,
+            if *done { theme.text_secondary } else { theme.text_on_base },
+            12.0,
+        );
     }
     hairline(canvas, side.x + 16, side.y + 190, side.w - 32, theme.border);
     let linked = Rect::new(side.x + 16, side.y + 204, side.w - 32, 160);
     panel(canvas, linked, 8, theme, crate::material::LookPreference::Solid);
-    label(canvas, (linked.x + 12) as f32, (linked.y + 10) as f32, "Linked alerts", theme.text_secondary, crate::text::Family::Ui, crate::text::Weight::Medium, 11.5);
+    strong(canvas, linked.x + 12, linked.y + 10, "Linked alerts", theme.text_secondary, 11.5);
     let alerts = [("#41", "high"), ("#44", "high"), ("#46", "medium")];
     for (index, (id, severity)) in alerts.iter().enumerate() {
         let y = linked.y + 34 + index as i32 * 30;
-        label(canvas, (linked.x + 12) as f32, y as f32, id, theme.text_on_base, crate::text::Family::Mono, crate::text::Weight::Regular, 12.0);
-        let sev = if *severity == "high" { logforge_core::domain::Severity::High } else { logforge_core::domain::Severity::Medium };
-        badge(canvas, (linked.x + 70) as f32, (y - 4) as f32, severity, SeverityPalette::color(sev, theme.is_dark), theme.base, 10.5);
+        mono(canvas, linked.x + 12, y as f32, id, theme.text_on_base, 12.0);
+        let sev = if *severity == "high" { Sev::High } else { Sev::Medium };
+        badge(
+            canvas,
+            (linked.x + 70) as f32,
+            (y - 4) as f32,
+            severity,
+            SeverityPalette::color(sev, theme.is_dark),
+            theme.base,
+            10.5,
+        );
     }
 }
 
@@ -841,15 +1344,29 @@ fn reports(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         if *selected {
             panel(canvas, row, 8, theme, crate::material::LookPreference::Glass);
         }
-        label(canvas, (row.x + 12) as f32, (row.y + 9) as f32, name, if *selected { theme.text_on_surface } else { theme.text_on_base }, crate::text::Family::Ui, crate::text::Weight::Medium, 12.5);
+        strong(
+            canvas,
+            row.x + 12,
+            row.y + 9,
+            name,
+            if *selected { theme.text_on_surface } else { theme.text_on_base },
+            12.5,
+        );
     }
     let preview = Rect::new(menu.x + menu.w + 16, menu.y, body.w - 28 * 2 - menu.w - 16, menu.h);
     canvas.fill_rect_clipped(preview, Rgba::rgb(245, 246, 248), preview);
     canvas.stroke_rounded_rect(preview, 2, theme.border);
     let ink = Rgba::rgb(28, 30, 34);
     let faint = Rgba::rgb(96, 100, 108);
-    label(canvas, (preview.x + 40) as f32, (preview.y + 34) as f32, "LogForge-SIEM, report 2026-11-28", ink, crate::text::Family::Ui, crate::text::Weight::Semibold, 19.0);
-    label(canvas, (preview.x + 40) as f32, (preview.y + 64) as f32, "Generated 14:41 UTC, window 24 hours, 1,014,882 events", faint, crate::text::Family::Ui, crate::text::Weight::Regular, 11.5);
+    strong(canvas, preview.x + 40, preview.y + 34, "LogForge-SIEM, report 2026-11-28", ink, 19.0);
+    text(
+        canvas,
+        preview.x + 40,
+        preview.y + 64,
+        "Generated 14:41 UTC, window 24 hours, 1,014,882 events",
+        faint,
+        11.5,
+    );
     hairline(canvas, preview.x + 40, preview.y + 88, preview.w - 80, Rgba::rgb(210, 214, 220));
     let paragraphs = [
         "In the last 24 hours the pipeline ingested 1,014,882 events from four sources.",
@@ -858,34 +1375,71 @@ fn reports(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         "No audit chain gaps were found; the last verification ran at 14:30 UTC.",
     ];
     for (index, line) in paragraphs.iter().enumerate() {
-        label(canvas, (preview.x + 40) as f32, (preview.y + 112 + index as i32 * 26) as f32, line, ink, crate::text::Family::Ui, crate::text::Weight::Regular, 12.0);
+        text(canvas, preview.x + 40, preview.y + 112 + index as i32 * 26, line, ink, 12.0);
     }
     let table = Rect::new(preview.x + 40, preview.y + 236, preview.w - 80, 190);
     let headers = ["Rule", "Fired", "Median first fire", "Suppressed"];
     let widths = [260, 90, 170, 120];
     let mut x = table.x;
     for (index, header) in headers.iter().enumerate() {
-        label(canvas, x as f32, table.y as f32, header, faint, crate::text::Family::Ui, crate::text::Weight::Medium, 11.0);
+        strong(canvas, x as f32, table.y as f32, header, faint, 11.0);
         x += widths[index];
     }
     hairline(canvas, table.x, table.y + 22, table.w, Rgba::rgb(210, 214, 220));
     let rows = [
-        ("Failed SSH logins", "14", "38 min", "62"),
-        ("Distinct source IPs", "9", "1 h 12 m", "24"),
-        ("Sudo then file copy", "6", "2 h 04 m", "0"),
-        ("Rate change on auth", "5", "44 min", "11"),
-        ("Absence of edge traffic", "3", "6 h 30 m", "0"),
+        (
+            "Failed SSH logins",
+            "14",
+            "38 min",
+            "62",
+        ),
+
+        (
+            "Distinct source IPs",
+            "9",
+            "1 h 12 m",
+            "24",
+        ),
+
+        (
+            "Sudo then file copy",
+            "6",
+            "2 h 04 m",
+            "0",
+        ),
+
+        (
+            "Rate change on auth",
+            "5",
+            "44 min",
+            "11",
+        ),
+
+        (
+            "Absence of edge traffic",
+            "3",
+            "6 h 30 m",
+            "0",
+        ),
+
     ];
     for (row_index, (rule, fired, median, suppressed)) in rows.iter().enumerate() {
         let y = table.y + 34 + row_index as i32 * 28;
         let cells = [*rule, *fired, *median, *suppressed];
         let mut cx = table.x;
         for (index, cell) in cells.iter().enumerate() {
-            label(canvas, cx as f32, y as f32, cell, ink, if index == 0 { crate::text::Family::Ui } else { crate::text::Family::Mono }, crate::text::Weight::Regular, 11.5);
+            text(canvas, cx as f32, y as f32, cell, ink, 11.5);
             cx += widths[index];
         }
     }
-    label(canvas, (preview.x + 40) as f32, (preview.y + preview.h - 40) as f32, "LogForge-SIEM 0.1.0-dev, generated by Sonix Devs", faint, crate::text::Family::Mono, crate::text::Weight::Regular, 10.5);
+    mono(
+        canvas,
+        preview.x + 40,
+        preview.y + preview.h - 40,
+        "LogForge-SIEM 0.1.0-dev, generated by Sonix Devs",
+        faint,
+        10.5,
+    );
 }
 
 fn settings(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens, variant: LookVariant) {
@@ -898,24 +1452,40 @@ fn settings(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens, variant: LookV
         if index == 0 {
             panel(canvas, row, 8, theme, crate::material::LookPreference::Glass);
         }
-        label(canvas, (row.x + 12) as f32, (row.y + 9) as f32, name, if index == 0 { theme.text_on_surface } else { theme.text_on_base }, crate::text::Family::Ui, crate::text::Weight::Medium, 12.5);
+        strong(
+            canvas,
+            row.x + 12,
+            row.y + 9,
+            name,
+            if index == 0 { theme.text_on_surface } else { theme.text_on_base },
+            12.5,
+        );
     }
     let pane = Rect::new(tabs.x + tabs.w + 16, tabs.y, body.w - 28 * 2 - tabs.w - 16, tabs.h);
     panel(canvas, pane, 10, theme, crate::material::LookPreference::Automatic);
-    label(canvas, (pane.x + 24) as f32, (pane.y + 22) as f32, "Theme", theme.text_on_surface, crate::text::Family::Ui, crate::text::Weight::Medium, 13.0);
+    strong(canvas, pane.x + 24, pane.y + 22, "Theme", theme.text_on_surface, 13.0);
     let themes = ["Automatic", "Dark", "Light"];
     for (index, name) in themes.iter().enumerate() {
         let chip = Rect::new(pane.x + 24 + index as i32 * 132, pane.y + 46, 120, 34);
-        let on = (index == 0 && variant.dark) || (index == 1 && variant.dark) || (index == 2 && !variant.dark);
         let pick = if variant.dark { index == 1 } else { index == 2 };
         canvas.fill_rounded_rect(chip, 8, if pick { theme.surface } else { theme.base });
-        canvas.stroke_rounded_rect(chip, 8, if pick { theme.text_on_surface } else { theme.border });
-        label(canvas, (chip.x + 16) as f32, (chip.y + 9) as f32, name, if pick { theme.text_on_surface } else { theme.text_on_base }, crate::text::Family::Ui, crate::text::Weight::Medium, 12.0);
-        let _ = on;
+        canvas.stroke_rounded_rect(
+            chip,
+            8,
+            if pick { theme.text_on_surface } else { theme.border },
+        );
+        strong(
+            canvas,
+            chip.x + 16,
+            chip.y + 9,
+            name,
+            if pick { theme.text_on_surface } else { theme.text_on_base },
+            12.0,
+        );
     }
     hairline(canvas, pane.x + 24, pane.y + 100, pane.w - 48, theme.border);
 
-    label(canvas, (pane.x + 24) as f32, (pane.y + 116) as f32, "Material", theme.text_on_surface, crate::text::Family::Ui, crate::text::Weight::Medium, 13.0);
+    strong(canvas, pane.x + 24, pane.y + 116, "Material", theme.text_on_surface, 13.0);
     let materials = ["Automatic", "Glass", "Solid"];
     for (index, name) in materials.iter().enumerate() {
         let chip = Rect::new(pane.x + 24 + index as i32 * 132, pane.y + 140, 120, 34);
@@ -924,12 +1494,23 @@ fn settings(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens, variant: LookV
             Look::Solid => index == 2,
         };
         canvas.fill_rounded_rect(chip, 8, if pick { theme.surface } else { theme.base });
-        canvas.stroke_rounded_rect(chip, 8, if pick { theme.text_on_surface } else { theme.border });
-        label(canvas, (chip.x + 16) as f32, (chip.y + 9) as f32, name, if pick { theme.text_on_surface } else { theme.text_on_base }, crate::text::Family::Ui, crate::text::Weight::Medium, 12.0);
+        canvas.stroke_rounded_rect(
+            chip,
+            8,
+            if pick { theme.text_on_surface } else { theme.border },
+        );
+        strong(
+            canvas,
+            chip.x + 16,
+            chip.y + 9,
+            name,
+            if pick { theme.text_on_surface } else { theme.text_on_base },
+            12.0,
+        );
     }
     hairline(canvas, pane.x + 24, pane.y + 194, pane.w - 48, theme.border);
 
-    label(canvas, (pane.x + 24) as f32, (pane.y + 210) as f32, "Icon colours", theme.text_on_surface, crate::text::Family::Ui, crate::text::Weight::Medium, 13.0);
+    strong(canvas, pane.x + 24, pane.y + 210, "Icon colours", theme.text_on_surface, 13.0);
     let icons = variant.icon_colors();
     let show_colour = matches!(icons.mode, IconColorMode::Colourful);
     for (index, mode) in [(0, "Monochrome"), (1, "Colourful")].iter() {
@@ -939,28 +1520,69 @@ fn settings(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens, variant: LookV
             IconColorMode::Colourful => *index == 1,
         };
         canvas.fill_rounded_rect(chip, 8, if pick { theme.surface } else { theme.base });
-        canvas.stroke_rounded_rect(chip, 8, if pick { theme.text_on_surface } else { theme.border });
-        label(canvas, (chip.x + 16) as f32, (chip.y + 9) as f32, mode, if pick { theme.text_on_surface } else { theme.text_on_base }, crate::text::Family::Ui, crate::text::Weight::Medium, 12.0);
+        canvas.stroke_rounded_rect(
+            chip,
+            8,
+            if pick { theme.text_on_surface } else { theme.border },
+        );
+        strong(
+            canvas,
+            chip.x + 16,
+            chip.y + 9,
+            mode,
+            if pick { theme.text_on_surface } else { theme.text_on_base },
+            12.0,
+        );
     }
     let swatches = ["alerts", "cases", "detections", "audit"];
     for (index, name) in swatches.iter().enumerate() {
         let swatch = Rect::new(pane.x + 24 + index as i32 * 44, pane.y + 284, 32, 32);
         let colour = crate::theme::icon_color(name, theme, &icons);
-        canvas.fill_rounded_rect(swatch, 8, if show_colour { Rgba::new(colour.r, colour.g, colour.b, 46) } else { theme.surface });
+        canvas.fill_rounded_rect(
+            swatch,
+            8,
+            if show_colour { Rgba::new(colour.r, colour.g, colour.b, 46) } else { theme.surface },
+        );
         canvas.stroke_rounded_rect(swatch, 8, theme.border);
         canvas.fill_circle_aa((swatch.x + 16) as f32, (swatch.y + 16) as f32, 6.0, colour);
     }
 
     let memo = Rect::new(pane.x + pane.w * 52 / 100, pane.y + 116, pane.w * 48 / 100 - 24, 200);
     panel(canvas, memo, 8, theme, crate::material::LookPreference::Solid);
-    label(canvas, (memo.x + 14) as f32, (memo.y + 12) as f32, "Preview", theme.text_secondary, crate::text::Family::Ui, crate::text::Weight::Medium, 11.0);
-    icon(canvas, crate::icons::Icon::Alerts, memo.x + 14, memo.y + 38, 20, crate::theme::icon_color("alerts", theme, &icons));
-    label(canvas, (memo.x + 44) as f32, (memo.y + 40) as f32, "Alerts", theme.text_on_surface, crate::text::Family::Ui, crate::text::Weight::Medium, 12.5);
-    icon(canvas, crate::icons::Icon::Cases, memo.x + 14, memo.y + 74, 20, crate::theme::icon_color("cases", theme, &icons));
-    label(canvas, (memo.x + 44) as f32, (memo.y + 76) as f32, "Cases", theme.text_on_base, crate::text::Family::Ui, crate::text::Weight::Regular, 12.5);
-    icon(canvas, crate::icons::Icon::Detections, memo.x + 14, memo.y + 110, 20, crate::theme::icon_color("detections", theme, &icons));
-    label(canvas, (memo.x + 44) as f32, (memo.y + 112) as f32, "Detections", theme.text_on_base, crate::text::Family::Ui, crate::text::Weight::Regular, 12.5);
-    label(canvas, (memo.x + 14) as f32, (memo.y + 150) as f32, if show_colour { "Each category carries its own hue." } else { "All icons follow the text colour." }, theme.text_secondary, crate::text::Family::Ui, crate::text::Weight::Regular, 11.0);
+    strong(canvas, memo.x + 14, memo.y + 12, "Preview", theme.text_secondary, 11.0);
+    icon(
+        canvas,
+        crate::icons::Icon::Alerts,
+        memo.x + 14,
+        memo.y + 38,
+        20,
+        crate::theme::icon_color("alerts", theme, &icons),
+    );
+    strong(canvas, memo.x + 44, memo.y + 40, "Alerts", theme.text_on_surface, 12.5);
+    icon(
+        canvas,
+        crate::icons::Icon::Cases,
+        memo.x + 14,
+        memo.y + 74,
+        20,
+        crate::theme::icon_color("cases", theme, &icons),
+    );
+    text(canvas, memo.x + 44, memo.y + 76, "Cases", theme.text_on_base, 12.5);
+    icon(
+        canvas,
+        crate::icons::Icon::Detections,
+        memo.x + 14,
+        memo.y + 110,
+        20,
+        crate::theme::icon_color("detections", theme, &icons),
+    );
+    text(canvas, memo.x + 44, memo.y + 112, "Detections", theme.text_on_base, 12.5);
+    let note = if show_colour {
+        "Each category carries its own hue."
+    } else {
+        "All icons follow the text colour."
+    };
+    text(canvas, memo.x + 14, memo.y + 150, note, theme.text_secondary, 11.0);
 }
 
 fn import_wizard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
@@ -973,11 +1595,29 @@ fn import_wizard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         let done = index < 1;
         let current = index == 1;
         let circle = Rect::new(x, steps.y + 18, 24, 24);
-        canvas.fill_circle_aa((circle.x + 12) as f32, (circle.y + 12) as f32, 12.0, if done || current { SeverityPalette::color(logforge_core::domain::Severity::Informational, theme.is_dark) } else { theme.surface });
-        label(canvas, (circle.x + 9) as f32, (circle.y + 5) as f32, &(index + 1).to_string(), theme.base, crate::text::Family::Mono, crate::text::Weight::Medium, 11.0);
-        label(canvas, (circle.x + 34) as f32, (circle.y + 5) as f32, name, if done || current { theme.text_on_surface } else { theme.text_secondary }, crate::text::Family::Ui, crate::text::Weight::Medium, 12.5);
+        canvas.fill_circle_aa(
+            (circle.x + 12) as f32,
+            (circle.y + 12) as f32,
+            12.0,
+            if done || current { accent(theme) } else { theme.surface },
+        );
+        strong(canvas, circle.x + 9, circle.y + 5, &(index + 1).to_string(), theme.base, 11.0);
+        strong(
+            canvas,
+            circle.x + 34,
+            circle.y + 5,
+            name,
+            if done || current { theme.text_on_surface } else { theme.text_secondary },
+            12.5,
+        );
         if index < 2 {
-            canvas.draw_line(circle.x + 150, circle.y + 12, circle.x + 286, circle.y + 12, theme.border);
+            canvas.draw_line(
+                circle.x + 150,
+                circle.y + 12,
+                circle.x + 286,
+                circle.y + 12,
+                theme.border,
+            );
         }
     }
     let table = Rect::new(body.x + 28, body.y + 160, body.w - 28 * 2, body.h - 184);
@@ -986,35 +1626,113 @@ fn import_wizard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
     let widths = [70, 210, 160, 150, 160, 140, 120];
     let mut x = table.x + 16;
     for (index, header) in headers.iter().enumerate() {
-        label(canvas, x as f32, (table.y + 12) as f32, header, theme.text_secondary, crate::text::Family::Ui, crate::text::Weight::Medium, 11.5);
+        strong(canvas, x as f32, table.y + 12, header, theme.text_secondary, 11.5);
         x += widths[index];
     }
     hairline(canvas, table.x + 16, table.y + 34, table.w - 32, theme.border);
     let rows = [
-        ("1", "2026-11-28T14:38:07Z", "srv-web-04", "svc_deploy", "198.51.100.42", "ssh_login", "success"),
-        ("2", "2026-11-28T14:38:09Z", "srv-web-04", "svc_deploy", "198.51.100.42", "ssh_login", "failure"),
-        ("3", "2026-11-28T14:38:11Z", "bastion-02", "j.turner", "192.0.2.77", "sudo", "success"),
-        ("4", "2026-11-28T14:38:14Z", "edge-proxy-03", "analyst.k", "203.0.113.9", "http_get", "success"),
-        ("5", "2026-11-28T14:38:19Z", "srv-db-01", "postgres", "10.0.4.18", "db_auth", "success"),
-        ("6", "2026-11-28T14:38:22Z", "srv-app-11", "api_gateway", "10.0.7.3", "token_issue", "failure"),
-        ("7", "2026-11-28T14:38:27Z", "srv-dns-01", "named", "10.0.2.9", "zone_transfer", "denied"),
+        (
+            "1",
+            "2026-11-28T14:38:07Z",
+            "srv-web-04",
+            "svc_deploy",
+            "198.51.100.42",
+            "ssh_login",
+            "success",
+        ),
+
+        (
+            "2",
+            "2026-11-28T14:38:09Z",
+            "srv-web-04",
+            "svc_deploy",
+            "198.51.100.42",
+            "ssh_login",
+            "failure",
+        ),
+
+        (
+            "3",
+            "2026-11-28T14:38:11Z",
+            "bastion-02",
+            "j.turner",
+            "192.0.2.77",
+            "sudo",
+            "success",
+        ),
+
+        (
+            "4",
+            "2026-11-28T14:38:14Z",
+            "edge-proxy-03",
+            "analyst.k",
+            "203.0.113.9",
+            "http_get",
+            "success",
+        ),
+
+        (
+            "5",
+            "2026-11-28T14:38:19Z",
+            "srv-db-01",
+            "postgres",
+            "10.0.4.18",
+            "db_auth",
+            "success",
+        ),
+
+        (
+            "6",
+            "2026-11-28T14:38:22Z",
+            "srv-app-11",
+            "api_gateway",
+            "10.0.7.3",
+            "token_issue",
+            "failure",
+        ),
+
+        (
+            "7",
+            "2026-11-28T14:38:27Z",
+            "srv-dns-01",
+            "named",
+            "10.0.2.9",
+            "zone_transfer",
+            "denied",
+        ),
+
     ];
     for (row_index, cells) in rows.iter().enumerate() {
         let y = table.y + 46 + row_index as i32 * 34;
         if row_index % 2 == 1 {
-            canvas.fill_rect_clipped(Rect::new(table.x + 1, y - 8, table.w - 2, 30), theme.surface, table);
+            canvas.fill_rect_clipped(
+                Rect::new(table.x + 1, y - 8, table.w - 2, 30),
+                theme.surface,
+                table,
+            );
         }
         let mut cx = table.x + 16;
         for (index, cell) in cells.iter().enumerate() {
-            label(canvas, cx as f32, y as f32, cell, theme.text_on_base, if index == 0 { crate::text::Family::Mono } else { crate::text::Family::Mono }, crate::text::Weight::Regular, 11.5);
+            text(canvas, cx as f32, y as f32, cell, theme.text_on_base, 11.5);
             cx += widths[index];
         }
     }
     let footer = Rect::new(table.x + 16, table.y + table.h - 46, table.w - 32, 34);
-    label(canvas, footer.x as f32, (footer.y + 9) as f32, "Detected format: RFC 5424 syslog, tab fallback, 7 fields mapped", theme.text_secondary, crate::text::Family::Ui, crate::text::Weight::Regular, 11.5);
+    text(
+        canvas,
+        footer.x as f32,
+        footer.y + 9,
+        "Detected format: RFC 5424 syslog, tab fallback, 7 fields mapped",
+        theme.text_secondary,
+        11.5,
+    );
     let commit = Rect::new(footer.x + footer.w - 120, footer.y, 120, 34);
-    canvas.fill_rounded_rect(commit, 8, SeverityPalette::color(logforge_core::domain::Severity::Informational, theme.is_dark));
-    label(canvas, (commit.x + 30) as f32, (commit.y + 9) as f32, "Commit", theme.base, crate::text::Family::Ui, crate::text::Weight::Semibold, 12.5);
+    canvas.fill_rounded_rect(
+        commit,
+        8,
+        SeverityPalette::color(Sev::Informational, theme.is_dark),
+    );
+    strong(canvas, commit.x + 30, commit.y + 9, "Commit", theme.base, 12.5);
 }
 
 fn empty(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
@@ -1027,9 +1745,30 @@ fn empty(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         Rgba::rgb(24, 24, 26),
         Rgba::rgb(255, 255, 255),
     );
-    label(canvas, (card.x + card.w / 2 - 150) as f32, (card.y + 132) as f32, "Add your first source", theme.text_on_surface, crate::text::Family::Ui, crate::text::Weight::Semibold, 17.0);
-    label(canvas, (card.x + 80) as f32, (card.y + 166) as f32, "Point LogForge-SIEM at a log file or a folder. Parsing,", theme.text_secondary, crate::text::Family::Ui, crate::text::Weight::Regular, 12.5);
-    label(canvas, (card.x + 80) as f32, (card.y + 186) as f32, "redaction and indexing run locally on this machine.", theme.text_secondary, crate::text::Family::Ui, crate::text::Weight::Regular, 12.5);
+    strong(
+        canvas,
+        card.x + card.w / 2 - 150,
+        card.y + 132,
+        "Add your first source",
+        theme.text_on_surface,
+        17.0,
+    );
+    text(
+        canvas,
+        card.x + 80,
+        card.y + 166,
+        "Point LogForge-SIEM at a log file or a folder. Parsing,",
+        theme.text_secondary,
+        12.5,
+    );
+    text(
+        canvas,
+        card.x + 80,
+        card.y + 186,
+        "redaction and indexing run locally on this machine.",
+        theme.text_secondary,
+        12.5,
+    );
     let commands = [
         "logforge source add web --kind file_batch --location /var/log/nginx",
         "logforge ingest file /var/log/auth.log --parser rfc3164 --resume",
@@ -1038,6 +1777,6 @@ fn empty(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
     for (index, command) in commands.iter().enumerate() {
         let y = card.y + 214 + index as i32 * 26;
         canvas.fill_rounded_rect(Rect::new(card.x + 80, y - 4, card.w - 160, 22), 6, theme.surface);
-        label(canvas, (card.x + 90) as f32, y as f32, command, theme.text_on_base, crate::text::Family::Mono, crate::text::Weight::Regular, 11.5);
+        mono(canvas, card.x + 90, y as f32, command, theme.text_on_base, 11.5);
     }
 }
