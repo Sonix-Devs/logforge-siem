@@ -168,7 +168,15 @@ impl Canvas {
         }
     }
 
-    fn stroke_line_aa_device(&mut self, x0: f32, y0: f32, x1: f32, y1: f32, width: f32, color: Rgba) {
+    fn stroke_line_aa_device(
+        &mut self,
+        x0: f32,
+        y0: f32,
+        x1: f32,
+        y1: f32,
+        width: f32,
+        color: Rgba,
+    ) {
         let half = (width * 0.5).max(0.5);
         let min_x = (x0.min(x1) - half - 1.0).floor() as i32;
         let max_x = (x0.max(x1) + half + 1.0).ceil() as i32;
@@ -640,7 +648,11 @@ impl Canvas {
     ) {
         self.note_text(x, y, text, scale);
         let s = self.scale as f32;
-        let device_clip = if s > 1.0 { self.device_rect(clip) } else { clip };
+        let device_clip = if s > 1.0 {
+            self.device_rect(clip)
+        } else {
+            clip
+        };
         self.draw_styled(
             x as f32 * s,
             y as f32 * s,
@@ -648,8 +660,7 @@ impl Canvas {
             color,
             crate::text::Family::Ui,
             crate::text::Weight::Regular,
-            (scale.max(1) as f32 * crate::text::BASE_PX * s)
-                .min(crate::text::MAX_TEXT_PX * s),
+            (scale.max(1) as f32 * crate::text::BASE_PX * s).min(crate::text::MAX_TEXT_PX * s),
             device_clip,
         );
     }

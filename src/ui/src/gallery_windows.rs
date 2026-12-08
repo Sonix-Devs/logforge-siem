@@ -107,7 +107,6 @@ impl Shot {
     }
 }
 
-
 trait Position {
     fn at(self) -> f32;
 }
@@ -132,7 +131,15 @@ fn text(
     colour: Rgba,
     size: f32,
 ) {
-    paint_text(canvas, x.at(), y.at(), message, colour, crate::text::Weight::Regular, size);
+    paint_text(
+        canvas,
+        x.at(),
+        y.at(),
+        message,
+        colour,
+        crate::text::Weight::Regular,
+        size,
+    );
 }
 
 fn strong(
@@ -143,7 +150,15 @@ fn strong(
     colour: Rgba,
     size: f32,
 ) {
-    paint_text(canvas, x.at(), y.at(), message, colour, crate::text::Weight::Medium, size);
+    paint_text(
+        canvas,
+        x.at(),
+        y.at(),
+        message,
+        colour,
+        crate::text::Weight::Medium,
+        size,
+    );
 }
 
 fn mono(
@@ -195,12 +210,7 @@ pub fn window_shot(shot: Shot, variant: LookVariant) -> Vec<u8> {
         SCALE,
         theme.base,
     );
-    let frame = crate::frame::WindowFrame::new(
-        LOGICAL_WIDTH,
-        LOGICAL_HEIGHT,
-        48,
-        12,
-    );
+    let frame = crate::frame::WindowFrame::new(LOGICAL_WIDTH, LOGICAL_HEIGHT, 48, 12);
     let frame_theme = if variant.dark {
         crate::frame::Theme::Dark
     } else {
@@ -301,7 +311,11 @@ fn paint_rail(
         Shot::Settings => 12,
         _ => 0,
     };
-    let hover = if shot == Shot::RailHover { Some(5) } else { None };
+    let hover = if shot == Shot::RailHover {
+        Some(5)
+    } else {
+        None
+    };
     let icons = variant.icon_colors();
     let mut y = rail.y + 66;
     for (index, (glyph, title, count)) in items.iter().enumerate() {
@@ -351,12 +365,7 @@ fn paint_rail(
     if shot == Shot::RailHover {
         let lens_y = rail.y + 66 + 5 * 40;
         let lens = Rect::new(rail.x + 6, lens_y - 3, rail.w - 12, 44);
-        canvas.stroke_squircle(
-            lens,
-            11,
-            0.6,
-            Rgba::new(120, 170, 255, 90),
-        );
+        canvas.stroke_squircle(lens, 11, 0.6, Rgba::new(120, 170, 255, 90));
     }
 
     let footer_y = rail.y + rail.h - 52;
@@ -512,56 +521,83 @@ fn dashboard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "Events",
             "1,014,882",
             "+4.2%",
-            SeverityPalette::color(Sev::Informational,
-            theme.is_dark),
+            SeverityPalette::color(Sev::Informational, theme.is_dark),
         ),
-
         (
             "Alerts",
             "37",
             "12 new",
-            SeverityPalette::color(Sev::High,
-            theme.is_dark),
+            SeverityPalette::color(Sev::High, theme.is_dark),
         ),
-
         (
             "Open cases",
             "3",
             "1 overdue",
-            SeverityPalette::color(Sev::Medium,
-            theme.is_dark),
+            SeverityPalette::color(Sev::Medium, theme.is_dark),
         ),
-
         (
             "Ingest lag",
             "0.8 s",
             "steady",
-            SeverityPalette::color(Sev::Low,
-            theme.is_dark),
+            SeverityPalette::color(Sev::Low, theme.is_dark),
         ),
-
     ];
     let tile_w = (body.w - 28 * 2 - 3 * 16) / 4;
     for (index, (name, value, delta, colour)) in tiles.iter().enumerate() {
-        let rect = Rect::new(body.x + 28 + index as i32 * (tile_w + 16), body.y + 84, tile_w, 96);
-        panel(canvas, rect, 10, theme, crate::material::LookPreference::Automatic);
-        strong(canvas, rect.x + 16, rect.y + 14, name, theme.text_secondary, 12.0);
-        strong(canvas, rect.x + 16, rect.y + 36, value, theme.text_on_surface, 26.0);
+        let rect = Rect::new(
+            body.x + 28 + index as i32 * (tile_w + 16),
+            body.y + 84,
+            tile_w,
+            96,
+        );
+        panel(
+            canvas,
+            rect,
+            10,
+            theme,
+            crate::material::LookPreference::Automatic,
+        );
+        strong(
+            canvas,
+            rect.x + 16,
+            rect.y + 14,
+            name,
+            theme.text_secondary,
+            12.0,
+        );
+        strong(
+            canvas,
+            rect.x + 16,
+            rect.y + 36,
+            value,
+            theme.text_on_surface,
+            26.0,
+        );
         mono(canvas, rect.x + 16, rect.y + 70, delta, *colour, 11.5);
     }
 
     let chart = Rect::new(body.x + 28, body.y + 196, (body.w - 28 * 2) * 60 / 100, 280);
-    panel(canvas, chart, 10, theme, crate::material::LookPreference::Automatic);
-    strong(canvas, chart.x + 16, chart.y + 14, "Events per hour", theme.text_on_surface, 13.0);
+    panel(
+        canvas,
+        chart,
+        10,
+        theme,
+        crate::material::LookPreference::Automatic,
+    );
+    strong(
+        canvas,
+        chart.x + 16,
+        chart.y + 14,
+        "Events per hour",
+        theme.text_on_surface,
+        13.0,
+    );
     let series = [
-        38.0, 41.0, 36.0, 44.0, 52.0, 61.0, 58.0, 66.0, 72.0, 69.0, 75.0, 81.0,
-        77.0, 84.0, 79.0, 88.0, 92.0, 86.0, 90.0, 95.0, 89.0, 93.0, 97.0, 91.0,
+        38.0, 41.0, 36.0, 44.0, 52.0, 61.0, 58.0, 66.0, 72.0, 69.0, 75.0, 81.0, 77.0, 84.0, 79.0,
+        88.0, 92.0, 86.0, 90.0, 95.0, 89.0, 93.0, 97.0, 91.0,
     ];
     let plot = Rect::new(chart.x + 16, chart.y + 44, chart.w - 32, chart.h - 64);
-    let accent = SeverityPalette::color(
-        Sev::Informational,
-        theme.is_dark,
-    );
+    let accent = SeverityPalette::color(Sev::Informational, theme.is_dark);
     let mut previous: Option<(i32, i32)> = None;
     let step = plot.w as f32 / (series.len() as f32 - 1.0);
     let max = 100.0;
@@ -589,10 +625,22 @@ fn dashboard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
     ];
     for (index, (host, share)) in sources.iter().enumerate() {
         let y = side.y + 48 + index as i32 * 52;
-        mono(canvas, side.x + 16, y as f32, host, theme.text_on_base, 12.5);
+        mono(
+            canvas,
+            side.x + 16,
+            y as f32,
+            host,
+            theme.text_on_base,
+            12.5,
+        );
         let track = Rect::new(side.x + 16, y + 22, side.w - 32, 6);
         canvas.fill_rounded_rect(track, 3, theme.surface);
-        let filled = Rect::new(track.x, track.y, ((track.w as f32) * share / 100.0) as i32, 6);
+        let filled = Rect::new(
+            track.x,
+            track.y,
+            ((track.w as f32) * share / 100.0) as i32,
+            6,
+        );
         canvas.fill_rounded_rect(filled, 3, accent);
     }
 
@@ -602,15 +650,34 @@ fn dashboard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         body.w - 28 * 2,
         body.h - (chart.y + chart.h + 16) - body.y - 24,
     );
-    panel(canvas, table, 10, theme, crate::material::LookPreference::Automatic);
+    panel(
+        canvas,
+        table,
+        10,
+        theme,
+        crate::material::LookPreference::Automatic,
+    );
     let headers = ["Time", "Host", "User", "Action", "Outcome", "Severity"];
     let widths = [110, 170, 130, 150, 120, 110];
     let mut x = table.x + 16;
     for (index, header) in headers.iter().enumerate() {
-        strong(canvas, x as f32, table.y + 12, header, theme.text_secondary, 11.5);
+        strong(
+            canvas,
+            x as f32,
+            table.y + 12,
+            header,
+            theme.text_secondary,
+            11.5,
+        );
         x += widths[index];
     }
-    hairline(canvas, table.x + 16, table.y + 34, table.w - 32, theme.border);
+    hairline(
+        canvas,
+        table.x + 16,
+        table.y + 34,
+        table.w - 32,
+        theme.border,
+    );
     let rows = [
         (
             "14:38:07",
@@ -620,7 +687,6 @@ fn dashboard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "failure",
             Sev::High,
         ),
-
         (
             "14:37:52",
             "edge-proxy-03",
@@ -629,7 +695,6 @@ fn dashboard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "success",
             Sev::Informational,
         ),
-
         (
             "14:37:31",
             "srv-db-01",
@@ -638,7 +703,6 @@ fn dashboard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "success",
             Sev::Low,
         ),
-
         (
             "14:36:58",
             "bastion-02",
@@ -656,7 +720,6 @@ fn dashboard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "success",
             Sev::Informational,
         ),
-
     ];
     for (row_index, (time, host, user, action, outcome, severity)) in rows.iter().enumerate() {
         let y = table.y + 44 + row_index as i32 * 34;
@@ -674,12 +737,26 @@ fn dashboard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             cx += widths[index];
         }
         let colour = SeverityPalette::color(*severity, theme.is_dark);
-        badge(canvas, cx as f32, (y - 4) as f32, severity.label(), colour, theme.base, 11.0);
+        badge(
+            canvas,
+            cx as f32,
+            (y - 4) as f32,
+            severity.label(),
+            colour,
+            theme.base,
+            11.0,
+        );
     }
 }
 
 fn search(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
-    page_title(canvas, body, theme, "Search", "1,000,000 events scanned, 812 matches in 8.39 ms");
+    page_title(
+        canvas,
+        body,
+        theme,
+        "Search",
+        "1,000,000 events scanned, 812 matches in 8.39 ms",
+    );
     let bar = Rect::new(body.x + 28, body.y + 84, body.w - 28 * 2, 40);
     canvas.fill_rounded_rect(bar, 9, theme.surface);
     canvas.stroke_rounded_rect(bar, 9, theme.border);
@@ -698,15 +775,45 @@ fn search(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         SeverityPalette::color(Sev::Informational, theme.is_dark),
     );
     strong(canvas, run.x + 24, run.y + 7, "Run", theme.base, 12.5);
-    mono(canvas, bar.x + bar.w - 260, bar.y + 12, "8.39 ms", theme.text_secondary, 12.0);
+    mono(
+        canvas,
+        bar.x + bar.w - 260,
+        bar.y + 12,
+        "8.39 ms",
+        theme.text_secondary,
+        12.0,
+    );
 
-    let facets = Rect::new(body.x + 28, bar.y + 56, 250, body.h - (bar.y + 56 - body.y) - 24);
-    panel(canvas, facets, 10, theme, crate::material::LookPreference::Automatic);
-    strong(canvas, facets.x + 16, facets.y + 14, "Facets", theme.text_on_surface, 13.0);
+    let facets = Rect::new(
+        body.x + 28,
+        bar.y + 56,
+        250,
+        body.h - (bar.y + 56 - body.y) - 24,
+    );
+    panel(
+        canvas,
+        facets,
+        10,
+        theme,
+        crate::material::LookPreference::Automatic,
+    );
+    strong(
+        canvas,
+        facets.x + 16,
+        facets.y + 14,
+        "Facets",
+        theme.text_on_surface,
+        13.0,
+    );
     let groups: [(&str, [(&str, &str); 4]); 3] = [
         (
             "Severity",
-            [("critical", "7"), ("high", "48"), ("medium", "133"), ("low", "624")],
+            [
+                ("critical", "7"),
+                ("high", "48"),
+                ("medium", "133"),
+                ("low", "624"),
+            ],
         ),
         (
             "Host",
@@ -740,15 +847,34 @@ fn search(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         body.w - 28 * 2 - facets.w - 16,
         facets.h,
     );
-    panel(canvas, table, 10, theme, crate::material::LookPreference::Automatic);
+    panel(
+        canvas,
+        table,
+        10,
+        theme,
+        crate::material::LookPreference::Automatic,
+    );
     let headers = ["Time", "Host", "User", "Source IP", "Action"];
     let widths = [110, 170, 140, 150, 0];
     let mut x = table.x + 16;
     for (index, header) in headers.iter().enumerate() {
-        strong(canvas, x as f32, table.y + 12, header, theme.text_secondary, 11.5);
+        strong(
+            canvas,
+            x as f32,
+            table.y + 12,
+            header,
+            theme.text_secondary,
+            11.5,
+        );
         x += widths[index];
     }
-    hairline(canvas, table.x + 16, table.y + 34, table.w - 32, theme.border);
+    hairline(
+        canvas,
+        table.x + 16,
+        table.y + 34,
+        table.w - 32,
+        theme.border,
+    );
     let rows = [
         (
             "14:38:07.412",
@@ -757,7 +883,6 @@ fn search(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "198.51.100.42",
             "ssh_login",
         ),
-
         (
             "14:35:19.088",
             "srv-web-04",
@@ -765,15 +890,7 @@ fn search(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "198.51.100.42",
             "ssh_login",
         ),
-
-        (
-            "14:31:44.517",
-            "srv-web-04",
-            "root",
-            "203.0.113.9",
-            "sudo",
-        ),
-
+        ("14:31:44.517", "srv-web-04", "root", "203.0.113.9", "sudo"),
         (
             "14:28:03.201",
             "srv-web-04",
@@ -781,7 +898,6 @@ fn search(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "198.51.100.42",
             "ssh_login",
         ),
-
         (
             "14:22:55.640",
             "srv-web-04",
@@ -789,7 +905,6 @@ fn search(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "192.0.2.77",
             "key_rotate",
         ),
-
         (
             "14:19:31.118",
             "srv-web-04",
@@ -797,7 +912,6 @@ fn search(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "198.51.100.42",
             "ssh_login",
         ),
-
         (
             "14:12:09.905",
             "srv-web-04",
@@ -805,15 +919,7 @@ fn search(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "198.51.100.42",
             "scp_upload",
         ),
-
-        (
-            "14:07:47.332",
-            "srv-web-04",
-            "root",
-            "203.0.113.9",
-            "sudo",
-        ),
-
+        ("14:07:47.332", "srv-web-04", "root", "203.0.113.9", "sudo"),
         (
             "13:58:22.719",
             "srv-web-04",
@@ -821,7 +927,6 @@ fn search(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "198.51.100.42",
             "ssh_login",
         ),
-
         (
             "13:51:40.264",
             "srv-web-04",
@@ -857,16 +962,41 @@ fn event_detail(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         "Event 1,482,003",
         "srv-web-04, 2026-11-28T14:38:07.412Z, parsed by rfc5424",
     );
-    let left = Rect::new(body.x + 28, body.y + 84, (body.w - 28 * 2) * 55 / 100, body.h - 108);
-    panel(canvas, left, 10, theme, crate::material::LookPreference::Automatic);
-    strong(canvas, left.x + 16, left.y + 14, "Raw line", theme.text_secondary, 11.5);
+    let left = Rect::new(
+        body.x + 28,
+        body.y + 84,
+        (body.w - 28 * 2) * 55 / 100,
+        body.h - 108,
+    );
+    panel(
+        canvas,
+        left,
+        10,
+        theme,
+        crate::material::LookPreference::Automatic,
+    );
+    strong(
+        canvas,
+        left.x + 16,
+        left.y + 14,
+        "Raw line",
+        theme.text_secondary,
+        11.5,
+    );
     let raw = [
         "<134>1 2026-11-28T14:38:07.412Z srv-web-04 sshd 4821 - -",
         "Accepted publickey for svc_deploy from 198.51.100.42 port 51122",
         "ssh2: RSA SHA256:q3Zk9Xh2Lm4Tb8Vc1Wn7Yp0Rf6Jd5Hs",
     ];
     for (index, line) in raw.iter().enumerate() {
-        mono(canvas, left.x + 16, left.y + 40 + index as i32 * 22, line, theme.text_on_base, 11.5);
+        mono(
+            canvas,
+            left.x + 16,
+            left.y + 40 + index as i32 * 22,
+            line,
+            theme.text_on_base,
+            11.5,
+        );
     }
     hairline(canvas, left.x + 16, left.y + 116, left.w - 32, theme.border);
     let fields = [
@@ -881,13 +1011,45 @@ fn event_detail(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
     ];
     for (index, (key, value)) in fields.iter().enumerate() {
         let y = left.y + 134 + index as i32 * 34;
-        mono(canvas, left.x + 16, y as f32, key, theme.text_secondary, 12.0);
-        mono(canvas, left.x + 150, y as f32, value, theme.text_on_base, 12.0);
+        mono(
+            canvas,
+            left.x + 16,
+            y as f32,
+            key,
+            theme.text_secondary,
+            12.0,
+        );
+        mono(
+            canvas,
+            left.x + 150,
+            y as f32,
+            value,
+            theme.text_on_base,
+            12.0,
+        );
     }
 
-    let right = Rect::new(left.x + left.w + 16, left.y, body.w - 28 * 2 - left.w - 16, left.h);
-    panel(canvas, right, 10, theme, crate::material::LookPreference::Automatic);
-    strong(canvas, right.x + 16, right.y + 14, "Context", theme.text_on_surface, 13.0);
+    let right = Rect::new(
+        left.x + left.w + 16,
+        left.y,
+        body.w - 28 * 2 - left.w - 16,
+        left.h,
+    );
+    panel(
+        canvas,
+        right,
+        10,
+        theme,
+        crate::material::LookPreference::Automatic,
+    );
+    strong(
+        canvas,
+        right.x + 16,
+        right.y + 14,
+        "Context",
+        theme.text_on_surface,
+        13.0,
+    );
     let context = [
         ("Related alerts", "Threshold: failed SSH logins (high)"),
         ("Case", "#3 Bastion brute force investigation"),
@@ -911,58 +1073,53 @@ fn detections(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         "12 rules enabled, 6 types, 37 alerts in the last 24 hours",
     );
     let list = Rect::new(body.x + 28, body.y + 84, 380, body.h - 108);
-    panel(canvas, list, 10, theme, crate::material::LookPreference::Automatic);
+    panel(
+        canvas,
+        list,
+        10,
+        theme,
+        crate::material::LookPreference::Automatic,
+    );
     let rules = [
-        (
-            "Failed SSH logins",
-            "threshold",
-            "high",
-            true,
-        ),
-
+        ("Failed SSH logins", "threshold", "high", true),
         (
             "Password spray across hosts",
             "distinct_count",
             "critical",
             true,
         ),
-
-        (
-            "Sudo then file copy",
-            "sequence",
-            "medium",
-            true,
-        ),
-
-        (
-            "New admin account created",
-            "first_seen",
-            "high",
-            true,
-        ),
-
-        (
-            "Ingest silence from edge",
-            "absence",
-            "low",
-            false,
-        ),
-
-        (
-            "Auth failures spiking",
-            "rate_change",
-            "medium",
-            true,
-        ),
-
+        ("Sudo then file copy", "sequence", "medium", true),
+        ("New admin account created", "first_seen", "high", true),
+        ("Ingest silence from edge", "absence", "low", false),
+        ("Auth failures spiking", "rate_change", "medium", true),
     ];
     for (index, (name, kind, severity, enabled)) in rules.iter().enumerate() {
         let row = Rect::new(list.x + 8, list.y + 8 + index as i32 * 74, list.w - 16, 66);
         if index == 0 {
-            panel(canvas, row, 8, theme, crate::material::LookPreference::Glass);
+            panel(
+                canvas,
+                row,
+                8,
+                theme,
+                crate::material::LookPreference::Glass,
+            );
         }
-        strong(canvas, row.x + 12, row.y + 10, name, theme.text_on_surface, 13.0);
-        mono(canvas, row.x + 12, row.y + 32, kind, theme.text_secondary, 11.5);
+        strong(
+            canvas,
+            row.x + 12,
+            row.y + 10,
+            name,
+            theme.text_on_surface,
+            13.0,
+        );
+        mono(
+            canvas,
+            row.x + 12,
+            row.y + 32,
+            kind,
+            theme.text_secondary,
+            11.5,
+        );
         let sev = match *severity {
             "critical" => Sev::Critical,
             "high" => Sev::High,
@@ -1000,7 +1157,13 @@ fn detections(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         theme.text_secondary,
         12.0,
     );
-    hairline(canvas, detail.x + 18, detail.y + 74, detail.w - 36, theme.border);
+    hairline(
+        canvas,
+        detail.x + 18,
+        detail.y + 74,
+        detail.w - 36,
+        theme.border,
+    );
     let fields = [
         ("Query", "action:ssh_login AND outcome:failure"),
         ("Group by", "host, user"),
@@ -1011,12 +1174,39 @@ fn detections(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
     ];
     for (index, (key, value)) in fields.iter().enumerate() {
         let y = detail.y + 94 + index as i32 * 40;
-        strong(canvas, detail.x + 18, y as f32, key, theme.text_secondary, 11.5);
-        mono(canvas, detail.x + 150, y as f32, value, theme.text_on_base, 12.0);
+        strong(
+            canvas,
+            detail.x + 18,
+            y as f32,
+            key,
+            theme.text_secondary,
+            11.5,
+        );
+        mono(
+            canvas,
+            detail.x + 150,
+            y as f32,
+            value,
+            theme.text_on_base,
+            12.0,
+        );
     }
     let recent = Rect::new(detail.x + 18, detail.y + 344, detail.w - 36, detail.h - 366);
-    panel(canvas, recent, 8, theme, crate::material::LookPreference::Solid);
-    strong(canvas, recent.x + 12, recent.y + 10, "Recent firings", theme.text_secondary, 11.5);
+    panel(
+        canvas,
+        recent,
+        8,
+        theme,
+        crate::material::LookPreference::Solid,
+    );
+    strong(
+        canvas,
+        recent.x + 12,
+        recent.y + 10,
+        "Recent firings",
+        theme.text_secondary,
+        11.5,
+    );
     let fires = [
         ("14:38", "srv-web-04 / svc_deploy", "high"),
         ("13:52", "bastion-02 / j.turner", "high"),
@@ -1025,9 +1215,27 @@ fn detections(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
     ];
     for (index, (time, target, severity)) in fires.iter().enumerate() {
         let y = recent.y + 36 + index as i32 * 30;
-        mono(canvas, recent.x + 12, y as f32, time, theme.text_secondary, 11.5);
-        mono(canvas, recent.x + 66, y as f32, target, theme.text_on_base, 11.5);
-        let sev = if *severity == "high" { Sev::High } else { Sev::Medium };
+        mono(
+            canvas,
+            recent.x + 12,
+            y as f32,
+            time,
+            theme.text_secondary,
+            11.5,
+        );
+        mono(
+            canvas,
+            recent.x + 66,
+            y as f32,
+            target,
+            theme.text_on_base,
+            11.5,
+        );
+        let sev = if *severity == "high" {
+            Sev::High
+        } else {
+            Sev::Medium
+        };
         badge(
             canvas,
             (recent.x + recent.w - 70) as f32,

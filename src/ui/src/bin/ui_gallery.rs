@@ -263,8 +263,14 @@ fn contact_sheet(names: &[String]) -> String {
         "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">\n<title>LogForge-SIEM gallery</title>\n<style>\nbody{margin:0;padding:32px;background:#16161a;color:#e8e9ec;font-family:system-ui,sans-serif}\nh1{font-size:22px;font-weight:600;margin:0 0 4px}\np{color:#9aa0a8;margin:0 0 28px}\nh2{font-size:15px;font-weight:600;margin:36px 0 12px;color:#c9ced6}\n.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:20px}\nfigure{margin:0;background:#1e1e22;border:1px solid #2e2e34;border-radius:10px;overflow:hidden}\nimg{display:block;width:100%;height:auto}\nfigcaption{padding:8px 12px;font-size:12px;color:#9aa0a8;font-family:ui-monospace,monospace}\n</style></head><body>\n<h1>LogForge-SIEM gallery</h1>\n<p>Rendered by ui-gallery. Opens offline, every image is a local file.</p>\n",
     );
     for theme in ["dark", "light"] {
-        html.push_str(&format!("<h2>{}</h2>\n<div class=\"grid\">\n", capitalize(theme)));
-        for name in names.iter().filter(|name| name.starts_with(theme) && name.contains("@2x")) {
+        html.push_str(&format!(
+            "<h2>{}</h2>\n<div class=\"grid\">\n",
+            capitalize(theme)
+        ));
+        for name in names
+            .iter()
+            .filter(|name| name.starts_with(theme) && name.contains("@2x"))
+        {
             html.push_str(&format!(
                 "<figure><img src=\"{name}\" alt=\"{name}\"><figcaption>{name}</figcaption></figure>\n"
             ));

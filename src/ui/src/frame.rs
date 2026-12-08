@@ -147,10 +147,7 @@ fn paint_title_bar(canvas: &mut Canvas, frame: WindowFrame, theme: Theme, title:
     );
     let clip_top = crate::canvas::Rect::new(bar.x, bar.y, bar.w, bar.h + frame.radius);
     canvas.fill_rect_clipped(bar, theme.title_fill(), clip_top);
-    canvas.fill_rect(
-        Rect::new(bar.x, bar.y + bar.h, bar.w, 1),
-        theme.border(),
-    );
+    canvas.fill_rect(Rect::new(bar.x, bar.y + bar.h, bar.w, 1), theme.border());
 
     let icon_box = 20;
     let icon_x = bar.x + 14;
@@ -184,20 +181,8 @@ fn paint_controls(canvas: &mut Canvas, bar: Rect, theme: Theme) {
     let min_cx = max_cx - 46;
 
     let arm = 5;
-    canvas.draw_line(
-        close_cx - arm,
-        cy - arm,
-        close_cx + arm,
-        cy + arm,
-        colour,
-    );
-    canvas.draw_line(
-        close_cx - arm,
-        cy + arm,
-        close_cx + arm,
-        cy - arm,
-        colour,
-    );
+    canvas.draw_line(close_cx - arm, cy - arm, close_cx + arm, cy + arm, colour);
+    canvas.draw_line(close_cx - arm, cy + arm, close_cx + arm, cy - arm, colour);
 
     canvas.stroke_rect(Rect::new(max_cx - 5, cy - 5, 11, 11), colour);
 
