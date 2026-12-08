@@ -499,15 +499,6 @@ fn page_title(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens, title: &str,
     );
 }
 
-const HOSTS: [&str; 6] = [
-    "srv-web-04",
-    "srv-db-01",
-    "bastion-02",
-    "srv-app-11",
-    "edge-proxy-03",
-    "srv-dns-01",
-];
-
 fn dashboard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
     page_title(
         canvas,
@@ -1525,7 +1516,7 @@ fn settings(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens, variant: LookV
     let icons = variant.icon_colors();
     let show_colour = matches!(icons.mode, IconColorMode::Colourful);
     for (index, mode) in [(0, "Monochrome"), (1, "Colourful")].iter() {
-        let chip = Rect::new(pane.x + 24 + *index as i32 * 152, pane.y + 234, 140, 34);
+        let chip = Rect::new(pane.x + 24 + *index * 152, pane.y + 234, 140, 34);
         let pick = match icons.mode {
             IconColorMode::Monochrome => *index == 0,
             IconColorMode::Colourful => *index == 1,

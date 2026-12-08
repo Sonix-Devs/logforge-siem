@@ -64,10 +64,6 @@ impl Canvas {
         self.scale
     }
 
-    fn device_len(&self, logical: i32) -> i32 {
-        logical * self.scale as i32
-    }
-
     fn device_rect(&self, rect: Rect) -> Rect {
         let s = self.scale as i32;
         if s == 1 {

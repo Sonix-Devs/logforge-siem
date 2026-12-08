@@ -189,10 +189,9 @@ fn downscale(png_bytes: &[u8], width: u32, height: u32) -> Vec<u8> {
         Err(_) => return Vec::new(),
     };
     let mut buffer = vec![0; reader.output_buffer_size()];
-    let info = match reader.next_frame(&mut buffer) {
-        Ok(info) => info,
-        Err(_) => return Vec::new(),
-    };
+    if reader.next_frame(&mut buffer).is_err() {
+        return Vec::new();
+    }
     let target_w = (width * 3 / 4).max(1);
     let target_h = (height * 3 / 4).max(1);
     let channels = if info.color_type == png::ColorType::Rgba { 4 } else { 3 };
