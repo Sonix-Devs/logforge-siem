@@ -7,10 +7,21 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-11-28
+## [0.1.0-dev] - 2026-11-28
 
 ### Added
 
+- An application icon pack: PNGs from 16 to 1024, a Windows `.ico`, an macOS
+  `.icns`, a Linux `.desktop` entry with hicolor sizes, and the vector mark.
+  The window title bar and taskbar read the same files, the About page and the
+  first-run splash draw the mark through the app's own vector path, and the
+  Windows binary carries the icon and a version resource.
+- A Windows-styled screenshot set rendered by the headless `ui-gallery`
+  renderer on the CPU glass path, twelve screens in dark and light glass plus
+  solid dashboard and settings, at two scales inside a window frame. CI
+  publishes them together with a contact sheet and a `MANIFEST.txt` as the
+  `gallery` artifact.
+- A 1280 by 640 social preview drawn from the real mark.
 - Editable seven-page `docs/diagrams/logforge-siem.drawio` workbook and a
   standard-library builder, `docs/diagrams/generate.py`, with geometry,
   edge-anchor and text-fit checks.
@@ -60,7 +71,7 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Undo covers navigation, query changes, column sorts and column moves.
 - Keyboard shortcuts are documented in `docs/USAGE.md` and match what the
   window answers to.
-- The version is `1.0.0` across the workspace and every crate inherits it.
+- The version is `0.1.0-dev` across the workspace and every crate inherits it.
 
 ### Fixed
 
@@ -100,8 +111,6 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the ingest path.
 - Every release artifact ships with a SHA-256 checksum and a build provenance
   attestation.
-
-## [0.1.0-dev] - 2026-11-28
 
 ### Added
 

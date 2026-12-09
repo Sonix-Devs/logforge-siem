@@ -311,6 +311,7 @@ fn write_all(dir: &str) {
         shots.len(),
         manifest_path.display()
     );
+    write_windows(&Path::new(dir).join("windows").display().to_string());
 }
 
 fn paint_widget_sheet(canvas: &mut Canvas, theme: &ThemeTokens) {

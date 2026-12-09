@@ -22,6 +22,13 @@ pub fn try_load_png_rgba(path: &Path) -> Option<(u32, u32, Vec<u8>)> {
 }
 
 #[cfg(feature = "desktop-window")]
+fn window_icon() -> Option<winit::window::Icon> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/icon/icon-256.png");
+    let (width, height, rgba) = try_load_png_rgba(&path)?;
+    winit::window::Icon::from_rgba(rgba, width, height).ok()
+}
+
+#[cfg(feature = "desktop-window")]
 pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
     use std::num::NonZeroU32;
     use std::rc::Rc;
@@ -49,9 +56,15 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
             if self.window.is_some() {
                 return;
             }
-            let attrs = Window::default_attributes()
-                .with_title("LogForge-SIEM")
-                .with_inner_size(LogicalSize::new(1280.0, 800.0));
+            let attrs = match window_icon() {
+                Some(icon) => Window::default_attributes()
+                    .with_title("LogForge-SIEM")
+                    .with_inner_size(LogicalSize::new(1280.0, 800.0))
+                    .with_window_icon(Some(icon)),
+                None => Window::default_attributes()
+                    .with_title("LogForge-SIEM")
+                    .with_inner_size(LogicalSize::new(1280.0, 800.0)),
+            };
             if let Ok(win) = event_loop.create_window(attrs) {
                 let rc_win = Rc::new(win);
                 if let Ok(ctx) = softbuffer::Context::new(Rc::clone(&rc_win)) {
