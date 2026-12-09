@@ -188,7 +188,11 @@ fn downscale(png_bytes: &[u8], width: u32, height: u32) -> Vec<u8> {
         Ok(reader) => reader,
         Err(_) => return Vec::new(),
     };
-    let mut buffer = vec![0; reader.output_buffer_size()];
+    let stride = match reader.output_buffer_size() {
+        Some(size) => size,
+        None => return Vec::new(),
+    };
+    let mut buffer = vec![0; stride];
     let info = match reader.next_frame(&mut buffer) {
         Ok(info) => info,
         Err(_) => return Vec::new(),
