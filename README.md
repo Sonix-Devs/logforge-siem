@@ -1,11 +1,15 @@
 <p align="center">
-  <img src="assets/brand/sonix-devs.png" alt="Sonix Devs" width="180" />
+  <img src="assets/icon/icon-256.png" alt="LogForge-SIEM" width="96" height="96" />
 </p>
 
 # LogForge-SIEM
 
 A local-first SIEM in one SQLite file: a desktop GUI, a terminal UI and a
 scriptable CLI over the same data.
+
+<p align="center">
+  <img src="assets/brand/social-preview.png" alt="The mark beside a query for high severity events on one host" width="960" />
+</p>
 
 ![Five layers stacked: front ends, service facade, pipeline, store and audit chain](docs/images/architecture.svg)
 *The 13 crates and the inward dependency direction. The amber card is the boundary every front end calls.*
@@ -134,3 +138,7 @@ product relies on.
 ## Licence
 
 MIT. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+<p align="center">
+  <img src="assets/brand/sonix-devs.png" alt="Sonix Devs" width="180" />
+</p>
