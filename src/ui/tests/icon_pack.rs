@@ -66,11 +66,7 @@ fn the_mark_declares_its_view_box() {
     let svg = std::fs::read_to_string(dir.join("logforge-siem-mark.svg")).expect("mark svg");
     assert!(svg.contains("viewBox=\""), "the mark needs a view box");
     assert!(svg.contains("<path"), "the mark needs a path");
-    assert_eq!(
-        svg.matches("<path").count(),
-        3,
-        "the mark is three shapes"
-    );
+    assert_eq!(svg.matches("<path").count(), 3, "the mark is three shapes");
 }
 
 #[test]
