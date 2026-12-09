@@ -211,9 +211,8 @@ fn downscale(png_bytes: &[u8], width: u32, height: u32) -> Vec<u8> {
             let sy = (ty * height / target_h).min(height - 1);
             let si = ((sy * width + sx) * channels) as usize;
             let di = ((ty * target_w + tx) * channels) as usize;
-            for channel in 0..channels as usize {
-                out[di + channel] = buffer[si + channel];
-            }
+            let span = channels as usize;
+            out[di..di + span].copy_from_slice(&buffer[si..si + span]);
         }
     }
     let mut encoded = Vec::new();

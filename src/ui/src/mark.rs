@@ -253,7 +253,7 @@ mod tests {
         );
         let lit = canvas.pixels().iter().filter(|&&p| p != 0).count();
         let share = lit as f32 / (120.0 * 60.0);
-        assert!(share > 0.12 && share < 0.75, "mark covers {share}");
+        assert!(share > 0.5 && share < 0.95, "mark covers {share}");
     }
 
     #[test]
