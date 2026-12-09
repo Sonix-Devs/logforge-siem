@@ -2,15 +2,15 @@ pub mod canvas;
 pub mod charts;
 pub mod frame;
 pub mod gallery;
-mod gallery_windows;
 mod gallery_scene;
 mod gallery_screens;
+mod gallery_windows;
 pub mod glass;
 pub mod icons;
 mod interior;
-pub mod mark;
 #[cfg(test)]
 mod layout_tests;
+pub mod mark;
 pub mod material;
 pub mod motion;
 pub mod nav_items;
@@ -35,11 +35,11 @@ pub use gallery::{
 };
 pub use gallery_windows::window_shot;
 pub use gallery_windows::Shot as WindowShot;
+pub use mark::paint_mark;
 pub use material::{
     choose_look, material_for, snap_to_grid, GlassRecipe, Layer, Look, LookPreference, Material,
     RadiusScale, RenderingBudget, SurfaceRequest, GRID, ROW_HEIGHTS, SPACING_STEPS,
 };
-pub use mark::paint_mark;
 pub use motion::{ease_in_cubic, ease_out_cubic, Tween};
 pub use nav_rail::{NavItem, NavRailState, NavSection, NAV_ITEMS};
 pub use rail_input::{accessible_name, RailInput, RailKey};

@@ -73,7 +73,12 @@ pub(crate) fn badge(
     let width = canvas.measure_text(text, Weight::Medium, px) + px * 1.6;
     let height = px + 8.0;
     canvas.fill_rounded_rect(
-        Rect::new(x as i32, y as i32, width.ceil() as i32, height.ceil() as i32),
+        Rect::new(
+            x as i32,
+            y as i32,
+            width.ceil() as i32,
+            height.ceil() as i32,
+        ),
         (height / 2.0) as i32,
         background,
     );
@@ -94,14 +99,7 @@ pub(crate) fn hairline(canvas: &mut Canvas, x: i32, y: i32, w: i32, color: Rgba)
     canvas.fill_rect(Rect::new(x, y, w, 1), color);
 }
 
-pub(crate) fn icon(
-    canvas: &mut Canvas,
-    glyph: Icon,
-    x: i32,
-    y: i32,
-    size: i32,
-    color: Rgba,
-) {
+pub(crate) fn icon(canvas: &mut Canvas, glyph: Icon, x: i32, y: i32, size: i32, color: Rgba) {
     glyph.draw(canvas, Rect::new(x, y, size, size), color);
 }
 

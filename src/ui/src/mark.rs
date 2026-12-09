@@ -26,7 +26,10 @@ fn numbers(path: &str) -> Vec<f32> {
     while index < bytes.len() {
         let ch = bytes[index];
         let is_lead = ch == '-' || ch == '.';
-        if ch.is_ascii_digit() || (is_lead && !current.is_empty()) || (is_lead && current.is_empty()) {
+        if ch.is_ascii_digit()
+            || (is_lead && !current.is_empty())
+            || (is_lead && current.is_empty())
+        {
             current.push(ch);
         } else if !current.is_empty() {
             if let Ok(value) = current.parse::<f32>() {
@@ -218,12 +221,7 @@ pub fn paint_mark(canvas: &mut Canvas, rect: Rect, color: Rgba) {
         for polygon in flatten(&parse(path), 0.08) {
             let mapped: Vec<(f32, f32)> = polygon
                 .iter()
-                .map(|(x, y)| {
-                    (
-                        offset_x + (x - vx) * scale,
-                        offset_y + (y - vy) * scale,
-                    )
-                })
+                .map(|(x, y)| (offset_x + (x - vx) * scale, offset_y + (y - vy) * scale))
                 .collect();
             all.extend(mapped.iter().copied());
             canvas.fill_polygon_aa(&mapped, color);
@@ -248,7 +246,11 @@ mod tests {
     #[test]
     fn the_mark_covers_a_plausible_share_of_its_box() {
         let mut canvas = Canvas::new(120, 60, Rgba::rgb(0, 0, 0));
-        paint_mark(&mut canvas, Rect::new(0, 0, 120, 60), Rgba::rgb(255, 255, 255));
+        paint_mark(
+            &mut canvas,
+            Rect::new(0, 0, 120, 60),
+            Rgba::rgb(255, 255, 255),
+        );
         let lit = canvas.pixels().iter().filter(|&&p| p != 0).count();
         let share = lit as f32 / (120.0 * 60.0);
         assert!(share > 0.12 && share < 0.75, "mark covers {share}");

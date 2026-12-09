@@ -1,5 +1,5 @@
 use crate::canvas::{Canvas, Rect};
-use crate::gallery::{LookVariant, ScreenId};
+use crate::gallery::LookVariant;
 use crate::interior::{badge, hairline, icon, label, panel};
 use crate::material::Look;
 use crate::theme::{Rgba, SeverityPalette, ThemeTokens};
@@ -2264,15 +2264,42 @@ fn import_wizard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         }
     }
     let table = Rect::new(body.x + 28, body.y + 160, body.w - 28 * 2, body.h - 184);
-    panel(canvas, table, 10, theme, crate::material::LookPreference::Automatic);
-    let headers = ["Line", "Timestamp", "Host", "User", "Source IP", "Action", "Outcome"];
+    panel(
+        canvas,
+        table,
+        10,
+        theme,
+        crate::material::LookPreference::Automatic,
+    );
+    let headers = [
+        "Line",
+        "Timestamp",
+        "Host",
+        "User",
+        "Source IP",
+        "Action",
+        "Outcome",
+    ];
     let widths = [70, 210, 160, 150, 160, 140, 120];
     let mut x = table.x + 16;
     for (index, header) in headers.iter().enumerate() {
-        strong(canvas, x as f32, table.y + 12, header, theme.text_secondary, 11.5);
+        strong(
+            canvas,
+            x as f32,
+            table.y + 12,
+            header,
+            theme.text_secondary,
+            11.5,
+        );
         x += widths[index];
     }
-    hairline(canvas, table.x + 16, table.y + 34, table.w - 32, theme.border);
+    hairline(
+        canvas,
+        table.x + 16,
+        table.y + 34,
+        table.w - 32,
+        theme.border,
+    );
     let rows = [
         (
             "1",
@@ -2283,7 +2310,6 @@ fn import_wizard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "ssh_login",
             "success",
         ),
-
         (
             "2",
             "2026-11-28T14:38:09Z",
@@ -2293,7 +2319,6 @@ fn import_wizard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "ssh_login",
             "failure",
         ),
-
         (
             "3",
             "2026-11-28T14:38:11Z",
@@ -2303,7 +2328,6 @@ fn import_wizard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "sudo",
             "success",
         ),
-
         (
             "4",
             "2026-11-28T14:38:14Z",
@@ -2313,7 +2337,6 @@ fn import_wizard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "http_get",
             "success",
         ),
-
         (
             "5",
             "2026-11-28T14:38:19Z",
@@ -2323,7 +2346,6 @@ fn import_wizard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "db_auth",
             "success",
         ),
-
         (
             "6",
             "2026-11-28T14:38:22Z",
@@ -2333,7 +2355,6 @@ fn import_wizard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "token_issue",
             "failure",
         ),
-
         (
             "7",
             "2026-11-28T14:38:27Z",
@@ -2343,7 +2364,6 @@ fn import_wizard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
             "zone_transfer",
             "denied",
         ),
-
     ];
     for (row_index, cells) in rows.iter().enumerate() {
         let y = table.y + 46 + row_index as i32 * 34;
@@ -2380,13 +2400,37 @@ fn import_wizard(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
         8,
         SeverityPalette::color(Sev::Informational, theme.is_dark),
     );
-    strong(canvas, commit.x + 30, commit.y + 9, "Commit", theme.base, 12.5);
+    strong(
+        canvas,
+        commit.x + 30,
+        commit.y + 9,
+        "Commit",
+        theme.base,
+        12.5,
+    );
 }
 
 fn empty(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
-    page_title(canvas, body, theme, "Overview", "Nothing has been ingested yet");
-    let card = Rect::new(body.x + body.w / 2 - 300, body.y + body.h / 2 - 170, 600, 320);
-    panel(canvas, card, 12, theme, crate::material::LookPreference::Automatic);
+    page_title(
+        canvas,
+        body,
+        theme,
+        "Overview",
+        "Nothing has been ingested yet",
+    );
+    let card = Rect::new(
+        body.x + body.w / 2 - 300,
+        body.y + body.h / 2 - 170,
+        600,
+        320,
+    );
+    panel(
+        canvas,
+        card,
+        12,
+        theme,
+        crate::material::LookPreference::Automatic,
+    );
     crate::mark::paint_mark_in_tile(
         canvas,
         Rect::new(card.x + card.w / 2 - 30, card.y + 48, 60, 60),
@@ -2424,7 +2468,18 @@ fn empty(canvas: &mut Canvas, body: Rect, theme: &ThemeTokens) {
     ];
     for (index, command) in commands.iter().enumerate() {
         let y = card.y + 214 + index as i32 * 26;
-        canvas.fill_rounded_rect(Rect::new(card.x + 80, y - 4, card.w - 160, 22), 6, theme.surface);
-        mono(canvas, card.x + 90, y as f32, command, theme.text_on_base, 11.5);
+        canvas.fill_rounded_rect(
+            Rect::new(card.x + 80, y - 4, card.w - 160, 22),
+            6,
+            theme.surface,
+        );
+        mono(
+            canvas,
+            card.x + 90,
+            y as f32,
+            command,
+            theme.text_on_base,
+            11.5,
+        );
     }
 }
