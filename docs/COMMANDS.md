@@ -31,7 +31,7 @@ logforge gui
 Launch the full-screen terminal interface.
 
 ```
-logforge tui [--monochrome]
+logforge tui [--monochrome] [--frames <frames>]
 ```
 
 ### source
@@ -189,6 +189,7 @@ Read, validate, and move settings.
 ```
 logforge config export <file>
 logforge config get <key>
+logforge config icons <cmd>
 logforge config import <file>
 logforge config list
 logforge config set <key> <value>

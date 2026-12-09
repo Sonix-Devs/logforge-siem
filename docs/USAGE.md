@@ -36,7 +36,7 @@ logforge query run "Bastion Failures"
 
 ## 4. Triage alerts and work cases
 
-![Rule match, suppression gate, then the four alert statuses new, acknowledged, linked_to_case, and closed](images/alert-states.svg)
+![The alert lifecycle from fired to new, acknowledged, linked to a case and closed, with the command for each step](images/alert-states.svg)
 *How one rule match becomes an alert, and which CLI command moves it to the next status.*
 
 ```bash
@@ -49,9 +49,39 @@ logforge case task 1 --add "Rotate deploy SSH keys"
 logforge case export 1 --report-format html --out case-1.html
 ```
 
-## 5. Navigation shortcuts (GUI and TUI)
+## 5. Navigation shortcuts
 
-- `Ctrl+K`: Open global command palette
+The list below is what the desktop window binds. The terminal interface has
+its own keys, listed after it.
+
+- `Ctrl+K`: Open the global command palette, which filters on the screen name and its id
 - `[`: Collapse or expand the left navigation rail
-- `/`: Focus search query bar (TUI)
-- `Alt+1` .. `Alt+0`, `Alt+N`, `Alt+A`, `Ctrl+,`, `F1`: Jump directly to screens
+- `/`: Focus the search query bar and type into it; `Enter` runs the query, `Esc` leaves
+- `Esc`: Leave whichever field has focus
+- `Ctrl+Z`: Undo the last navigation, query or column sort
+- `Ctrl+C`: Copy the focused field, or the selected table rows when no field has focus
+- `Ctrl+E`: Export the visible view to a CSV in the temporary directory
+- `Ctrl+Shift+E`: Export the visible view to JSON
+- `Ctrl+Shift+C`: Open and close the column chooser
+- `Alt+Left`, `Alt+Right`: Move the sorted column one place; `Ctrl+Z` puts it back
+- `F1`: Jump to the About screen
+- `a`: Acknowledge the selected alert on the Alerts screen
+- `d`: Load the demo data from the Overview screen
+
+Clicking a column header sorts by that column and a second click flips the
+direction; the press that lands on the trailing edge resizes instead. The
+Settings filter and the About guide search are ordinary fields: click one and
+type.
+
+### Terminal interface
+
+- `q`: Quit
+- `Ctrl+K`: Open the command palette
+- `[`: Collapse or expand the left navigation rail
+- `/`: Focus the search query bar
+- `Tab`, `Shift+Tab` or `J`, `K`: Move between screens
+- `j`, `k` or the arrow keys: Move between rows
+- `a`, `c`: Acknowledge or close the selected alert on the Alerts screen
+- `d`: Load the demo data on the Overview screen
+- `m`: Mark the selected notification read on the Notifications screen
+- `I`: Switch icon colours between monochrome and colourful

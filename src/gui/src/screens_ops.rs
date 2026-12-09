@@ -284,6 +284,35 @@ impl GuiApp {
     }
 
     pub(crate) fn render_notifications(&self, canvas: &mut Canvas, area: Rect) {
+        let label = "Send a banner";
+        let w = canvas.measure_text(label, logforge_ui::text::Weight::Regular, 7.0) as i32 + 28;
+        let rect = Rect::new(area.x + 4, area.y, w, 26);
+        draw_button(
+            canvas,
+            rect,
+            label,
+            false,
+            ControlState::Normal,
+            &self.theme,
+        );
+        self.settings_actions
+            .borrow_mut()
+            .push((SettingsAction::PreviewBanner, rect));
+        let unread = self
+            .service
+            .list_notifications(false)
+            .unwrap_or_default()
+            .iter()
+            .filter(|n| !n.read)
+            .count();
+        canvas.draw_text(
+            rect.x + rect.w + 16,
+            area.y + 8,
+            &format!("{unread} unread"),
+            self.theme.text_on_surface,
+            1,
+        );
+        let area = Rect::new(area.x, area.y + 34, area.w, area.h - 34);
         let items = self.service.list_notifications(false).unwrap_or_default();
         let rows: Vec<Vec<String>> = items
             .iter()
@@ -334,7 +363,7 @@ impl GuiApp {
             canvas,
             Rect::new(area.x, area.y + 20, area.w, area.h - 20),
             &rows,
-            &vec![Some(self.theme.brand); rows.len()],
+            &vec![Some(CategoricalPalette::color_at(0, self.theme.is_dark)); rows.len()],
             "Audit log empty.",
             &self.theme,
         );
@@ -343,27 +372,18 @@ impl GuiApp {
     pub(crate) fn render_settings(&self, canvas: &mut Canvas, area: Rect) {
         canvas.fill_rounded_rect(area, 8, self.theme.surface);
         canvas.stroke_rounded_rect(area, 8, self.theme.border);
+        let filter = Rect::new(area.x + 12, area.y + 24, 180, 24);
+        self.register_focus_region("settings_filter", filter);
         draw_text_input(
             canvas,
-            Rect::new(area.x + 12, area.y + 24, 180, 24),
+            filter,
             "Filter Settings",
             &self.settings_search,
-            false,
+            self.edit_target == Some(EditTarget::SettingsFilter),
             &self.theme,
         );
-        let sections = [
-            "Appearance",
-            "Launch",
-            "Data",
-            "Notifications",
-            "Network (All Off)",
-            "Ingestion",
-            "Redaction",
-            "Detection",
-            "Retention",
-            "Category Colours",
-            "Advanced",
-        ];
+        let sections = SETTINGS_SECTIONS;
+        let mut visible = 0;
         for (i, sec) in sections.iter().enumerate() {
             if !self.settings_search.is_empty()
                 && !sec
@@ -372,67 +392,72 @@ impl GuiApp {
             {
                 continue;
             }
-            let y = area.y + 62 + i as i32 * 24;
+            let y = area.y + 62 + visible * 24;
+            visible += 1;
+            let row = Rect::new(area.x + 12, y - 4, 180, 22);
             if i == self.settings_section {
-                canvas.fill_rounded_rect(
-                    Rect::new(area.x + 12, y - 4, 180, 22),
-                    6,
-                    self.theme.brand,
-                );
-                canvas.draw_text(area.x + 20, y, sec, self.theme.text_on_brand, 1);
+                canvas.fill_rounded_rect(row, 6, self.theme.primary);
+                canvas.draw_text(area.x + 20, y, sec, self.theme.text_on_primary, 1);
             } else {
                 canvas.draw_text(area.x + 20, y, sec, self.theme.text_on_surface, 1);
             }
+            self.settings_actions
+                .borrow_mut()
+                .push((SettingsAction::Section((*sec).to_string()), row));
         }
 
         let px = area.x + 216;
-        let lines = [
-            format!(
-                "Theme: {} (default: light, env: LOGFORGE_THEME)",
-                self.config.theme.as_str()
-            ),
-            format!(
-                "Text Scale: {}% (valid: 100..=200%)",
-                self.config.text_scale_percent
-            ),
-            format!(
-                "Queue Capacity: {} (policy: {})",
-                self.config.queue_capacity,
-                self.config.drop_policy.as_str()
-            ),
-            format!("Default Timezone: {}", self.config.default_timezone),
-            format!(
-                "TCP Syslog Loopback ({}) -> enabled={}",
-                self.config.tcp_syslog_bind, self.config.tcp_syslog_enabled
-            ),
-            format!(
-                "UDP Syslog Loopback ({}) -> enabled={}",
-                self.config.udp_syslog_bind, self.config.udp_syslog_enabled
-            ),
-            format!(
-                "HTTP JSONL Loopback ({}) -> enabled={}",
-                self.config.http_jsonl_bind, self.config.http_jsonl_enabled
-            ),
-            format!("Database File: {}", self.config.database_path.display()),
-        ];
-        for (i, l) in lines.iter().enumerate() {
-            canvas.draw_text(
+        if self.settings_section == 0 {
+            self.render_appearance(canvas, Rect::new(px, area.y + 8, area.w - 228, area.h - 16));
+        } else {
+            let lines = [
+                format!(
+                    "Theme: {} (default: light, env: LOGFORGE_THEME)",
+                    self.config.theme.as_str()
+                ),
+                format!(
+                    "Text Scale: {}% (valid: 100..=200%)",
+                    self.config.text_scale_percent
+                ),
+                format!(
+                    "Queue Capacity: {} (policy: {})",
+                    self.config.queue_capacity,
+                    self.config.drop_policy.as_str()
+                ),
+                format!("Default Timezone: {}", self.config.default_timezone),
+                format!(
+                    "TCP Syslog Loopback ({}) -> enabled={}",
+                    self.config.tcp_syslog_bind, self.config.tcp_syslog_enabled
+                ),
+                format!(
+                    "UDP Syslog Loopback ({}) -> enabled={}",
+                    self.config.udp_syslog_bind, self.config.udp_syslog_enabled
+                ),
+                format!(
+                    "HTTP JSONL Loopback ({}) -> enabled={}",
+                    self.config.http_jsonl_bind, self.config.http_jsonl_enabled
+                ),
+                format!("Database File: {}", self.config.database_path.display()),
+            ];
+            for (i, l) in lines.iter().enumerate() {
+                canvas.draw_text(
+                    px,
+                    area.y + 20 + i as i32 * 24,
+                    l,
+                    self.theme.text_on_surface,
+                    1,
+                );
+            }
+            draw_switch(
+                canvas,
                 px,
-                area.y + 20 + i as i32 * 24,
-                l,
-                self.theme.text_on_surface,
-                1,
+                area.y + 230,
+                "Reduced Motion",
+                self.config.reduced_motion,
+                false,
+                &self.theme,
             );
         }
-        draw_switch(
-            canvas,
-            px,
-            area.y + 230,
-            "Reduced Motion",
-            self.config.reduced_motion,
-            false,
-            &self.theme,
-        );
     }
 
     pub(crate) fn render_about(&self, canvas: &mut Canvas, area: Rect) {
@@ -496,12 +521,14 @@ impl GuiApp {
                 );
             }
             1 => {
+                let guide = Rect::new(area.x + 20, body_y + 12, 320, 24);
+                self.register_focus_region("about_search", guide);
                 draw_text_input(
                     canvas,
-                    Rect::new(area.x + 20, body_y + 12, 320, 24),
+                    guide,
                     "Search Offline Usage Guide",
                     &self.about_search,
-                    false,
+                    self.edit_target == Some(EditTarget::AboutSearch),
                     &self.theme,
                 );
                 let needle = self.about_search.to_ascii_lowercase();
@@ -573,4 +600,129 @@ impl GuiApp {
 
 fn render_case_timeline_preview(case: &CaseRecord) -> String {
     render_case_report(case, ExportFormat::Markdown).unwrap_or_default()
+}
+
+impl GuiApp {
+    pub(crate) fn render_appearance(&self, canvas: &mut Canvas, area: Rect) {
+        let mut y = area.y + 8;
+
+        canvas.draw_text(area.x, y, "Theme", self.theme.text_on_surface, 1);
+        y += 20;
+        let choices = [
+            (ThemeChoice::Light, "Light"),
+            (ThemeChoice::Dark, "Dark"),
+            (ThemeChoice::HighContrast, "High contrast"),
+            (ThemeChoice::FollowSystem, "System"),
+        ];
+        let mut bx = area.x;
+        for (choice, label) in choices {
+            let w = canvas.measure_text(label, logforge_ui::text::Weight::Regular, 7.0) as i32 + 28;
+            let rect = Rect::new(bx, y, w, 26);
+            draw_button(
+                canvas,
+                rect,
+                label,
+                self.config.theme == choice,
+                ControlState::Normal,
+                &self.theme,
+            );
+            self.settings_actions
+                .borrow_mut()
+                .push((SettingsAction::Theme(choice), rect));
+            bx += w + 8;
+        }
+        y += 42;
+
+        canvas.draw_text(area.x, y, "Icon colours", self.theme.text_on_surface, 1);
+        y += 20;
+        let modes = [
+            (IconColorMode::Monochrome, "Monochrome"),
+            (IconColorMode::Colourful, "Colourful"),
+        ];
+        let mut bx = area.x;
+        for (mode, label) in modes {
+            let w = canvas.measure_text(label, logforge_ui::text::Weight::Regular, 7.0) as i32 + 28;
+            let rect = Rect::new(bx, y, w, 26);
+            draw_button(
+                canvas,
+                rect,
+                label,
+                self.config.icons.mode == mode,
+                ControlState::Normal,
+                &self.theme,
+            );
+            self.settings_actions
+                .borrow_mut()
+                .push((SettingsAction::IconMode(mode), rect));
+            bx += w + 8;
+        }
+        let note = if self.config.icons.mode == IconColorMode::Monochrome {
+            "Icons follow the text colour."
+        } else {
+            "Each category has its own colour; too-dark picks are lifted to 3:1."
+        };
+        canvas.draw_text(bx + 6, y + 8, note, self.theme.text_secondary, 1);
+        y += 46;
+
+        if self.config.icons.mode == IconColorMode::Colourful {
+            let table = if self.theme.is_dark {
+                &IconColorDefaults::DARK
+            } else {
+                &IconColorDefaults::LIGHT
+            };
+            let categories: Vec<String> = table.iter().map(|(id, _)| (*id).to_string()).collect();
+            for category in categories {
+                let colour = icon_color(&category, &self.theme, &self.config.icons);
+                let swatch = Rect::new(area.x, y, 18, 18);
+                canvas.fill_rounded_rect(swatch, 4, colour);
+                canvas.stroke_rounded_rect(swatch, 4, self.theme.component_border);
+                let custom = self.config.icons.overrides.contains_key(&category);
+                let label = if custom {
+                    format!("{category} (custom)")
+                } else {
+                    category.clone()
+                };
+                canvas.draw_text_clipped(
+                    area.x + 28,
+                    y + 5,
+                    &label,
+                    self.theme.text_on_surface,
+                    1,
+                    Rect::new(area.x + 26, y - 2, 156, 20),
+                );
+                canvas.draw_text(
+                    area.x + 190,
+                    y + 5,
+                    &colour.to_hex(),
+                    self.theme.text_secondary,
+                    1,
+                );
+                let pick = Rect::new(area.x + 268, y - 3, 96, 24);
+                draw_button(
+                    canvas,
+                    pick,
+                    "Next colour",
+                    false,
+                    ControlState::Normal,
+                    &self.theme,
+                );
+                self.settings_actions
+                    .borrow_mut()
+                    .push((SettingsAction::IconColour(category), pick));
+                y += 26;
+            }
+            let reset = Rect::new(area.x, y + 6, 112, 28);
+            draw_button(
+                canvas,
+                reset,
+                "Reset all",
+                false,
+                ControlState::Normal,
+                &self.theme,
+            );
+            self.settings_actions
+                .borrow_mut()
+                .push((SettingsAction::IconReset, reset));
+        }
+    }
 }

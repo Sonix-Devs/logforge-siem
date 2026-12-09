@@ -16,7 +16,21 @@ Terminal rendering additionally honors `NO_COLOR` (forces monochrome output) and
 |---|---|---|---|---|
 | `database_path` | Data | Platform local data dir | Writable parent directory + file path | `--db <PATH>`, `LOGFORGE_DB` |
 | `theme` | Appearance | `light` | `light`, `dark`, `follow_system`, `high_contrast` | `logforge config theme <THEME>` |
-| `palette` | Appearance | `brand` | `brand`, `forest_amber`, `crimson_amber`, `graphite_cyan`, `plum_brass`, `teal_coral`, `custom` | `SettingsBundle` JSON import |
+| `icons.mode` | Appearance | `monochrome` | `monochrome`, `colourful` | `logforge config icons mode <MODE>` |
+| `icons.overrides` | Appearance | `{}` (empty) | `"<category>": "#RRGGBB"`, one entry per navigation category | `logforge config icons set <CATEGORY> <HEX>` |
+| `icons` (reset) | Appearance | — | Clears every per-category override | `logforge config icons reset` |
+
+Icons are monochrome by default: each one is drawn in the text colour of the
+surface it sits on, so no theme has a tinted icon set. Setting
+`icons.mode = "colourful"` gives every navigation category its own colour, and
+`icons.overrides` replaces the shipped colour for a single category. `set`
+turns colourful mode on, rejects a category that is not on the navigation rail,
+and rejects anything that is not `#RRGGBB`. A colour that is too dark to read on
+the rail, the raised travelling tile or the hover fill is lifted towards white
+(dark themes) or black (light themes) until it clears 3 to 1, so a pick is
+adjusted rather than silently dropped. `logforge config icons show` prints the
+mode and each category's effective colour; `logforge config icons reset` clears
+every override.
 | `density_compact` | Appearance | `false` | `true`, `false` | `logforge config set density_compact` |
 | `text_scale_percent` | Appearance | `100` | `100..=200` (percent) | `logforge config set text_scale_percent` |
 | `reduced_motion` | Appearance | `false` | `true`, `false` (disables rail stagger and slide tweens) | `logforge config set reduced_motion` |

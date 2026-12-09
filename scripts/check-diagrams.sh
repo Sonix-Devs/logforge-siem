@@ -5,4 +5,5 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
 python3 -B docs/diagrams/generate.py --check-only
-printf 'diagram geometry and rendered SVG files are current\n'
+python3 -B scripts/check-diagram-render.py
+printf 'diagram geometry, workbook and rendered files are current\n'

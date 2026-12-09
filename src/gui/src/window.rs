@@ -22,6 +22,13 @@ pub fn try_load_png_rgba(path: &Path) -> Option<(u32, u32, Vec<u8>)> {
 }
 
 #[cfg(feature = "desktop-window")]
+fn window_icon() -> Option<winit::window::Icon> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/icon/icon-256.png");
+    let (width, height, rgba) = try_load_png_rgba(&path)?;
+    winit::window::Icon::from_rgba(rgba, width, height).ok()
+}
+
+#[cfg(feature = "desktop-window")]
 pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
     use std::num::NonZeroU32;
     use std::rc::Rc;
@@ -39,6 +46,9 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
         window: Option<Rc<Window>>,
         surface: Option<softbuffer::Surface<Rc<Window>, Rc<Window>>>,
         last_frame: Instant,
+        ctrl_down: bool,
+        shift_down: bool,
+        alt_down: bool,
     }
 
     impl ApplicationHandler for DesktopRunner {
@@ -46,9 +56,15 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
             if self.window.is_some() {
                 return;
             }
-            let attrs = Window::default_attributes()
-                .with_title("LogForge-SIEM")
-                .with_inner_size(LogicalSize::new(1280.0, 800.0));
+            let attrs = match window_icon() {
+                Some(icon) => Window::default_attributes()
+                    .with_title("LogForge-SIEM")
+                    .with_inner_size(LogicalSize::new(1280.0, 800.0))
+                    .with_window_icon(Some(icon)),
+                None => Window::default_attributes()
+                    .with_title("LogForge-SIEM")
+                    .with_inner_size(LogicalSize::new(1280.0, 800.0)),
+            };
             if let Ok(win) = event_loop.create_window(attrs) {
                 let rc_win = Rc::new(win);
                 if let Ok(ctx) = softbuffer::Context::new(Rc::clone(&rc_win)) {
@@ -81,6 +97,48 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                         win.request_redraw();
                     }
                 }
+                WindowEvent::ModifiersChanged(modifiers) => {
+                    self.ctrl_down = modifiers.state().control_key();
+                    self.shift_down = modifiers.state().shift_key();
+                    self.alt_down = modifiers.state().alt_key();
+                }
+                WindowEvent::CursorMoved { position, .. } => {
+                    self.app.drag_to(position.x.round() as i32);
+                    self.app.last_pointer = (position.x.round() as i32, position.y.round() as i32);
+                }
+                WindowEvent::MouseInput {
+                    state,
+                    button: winit::event::MouseButton::Left,
+                    ..
+                } => {
+                    let (x, y) = self.app.last_pointer;
+                    match state {
+                        ElementState::Pressed => {
+                            if self.shift_down {
+                                self.app.toggle_selection_at(x, y);
+                            } else {
+                                self.app.press_at(x, y);
+                            }
+                        }
+                        ElementState::Released => self.app.release_at(),
+                    }
+                    if let Some(win) = &self.window {
+                        win.request_redraw();
+                    }
+                }
+                WindowEvent::MouseWheel { delta, .. } => {
+                    let lines = match delta {
+                        winit::event::MouseScrollDelta::LineDelta(_, y) => -y.round() as i32,
+                        winit::event::MouseScrollDelta::PixelDelta(pos) => {
+                            -(pos.y as f32 / 24.0).round() as i32
+                        }
+                    };
+                    let (x, y) = self.app.last_pointer;
+                    self.app.scroll_rows_at(x, y, lines);
+                    if let Some(win) = &self.window {
+                        win.request_redraw();
+                    }
+                }
                 WindowEvent::DroppedFile(path) => {
                     self.app.handle_dropped_file(&path);
                     if let Some(win) = &self.window {
@@ -94,12 +152,39 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                         Key::Named(NamedKey::Escape) => {
                             self.app.command_palette_open = false;
                             self.app.external_url_dialog = None;
+                            self.app.end_edit();
+                        }
+                        Key::Named(NamedKey::Backspace) if self.app.edit_target.is_some() => {
+                            self.app.backspace();
+                        }
+                        Key::Named(NamedKey::Enter) if self.app.search_editing => {
+                            self.app.commit_search();
+                        }
+                        Key::Named(NamedKey::Enter) if self.app.edit_target.is_some() => {
+                            self.app.end_edit();
+                        }
+                        Key::Named(NamedKey::ArrowLeft) if self.alt_down => {
+                            let col = self.app.table.sort_column;
+                            if self.app.move_column(col, -1) {
+                                if let Some(win) = &self.window {
+                                    win.request_redraw();
+                                }
+                            }
+                        }
+                        Key::Named(NamedKey::ArrowRight) if self.alt_down => {
+                            let col = self.app.table.sort_column;
+                            if self.app.move_column(col, 1) {
+                                if let Some(win) = &self.window {
+                                    win.request_redraw();
+                                }
+                            }
                         }
                         Key::Named(NamedKey::F1) => self.app.select_screen("about"),
                         Key::Named(NamedKey::ArrowDown) => {
                             if self.app.command_palette_open {
+                                let last = self.app.command_matches().len().saturating_sub(1);
                                 self.app.command_selected =
-                                    (self.app.command_selected + 1).min(NAV_ITEMS.len() - 1);
+                                    (self.app.command_selected + 1).min(last);
                             } else {
                                 self.app.table.selected_row =
                                     self.app.table.selected_row.saturating_add(1);
@@ -115,8 +200,14 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                             }
                         }
                         Key::Named(NamedKey::Enter) if self.app.command_palette_open => {
-                            let idx = self.app.command_selected.min(NAV_ITEMS.len() - 1);
-                            self.app.select_screen(NAV_ITEMS[idx].id);
+                            let matches = self.app.command_matches();
+                            if let Some(item) = matches.get(
+                                self.app
+                                    .command_selected
+                                    .min(matches.len().saturating_sub(1)),
+                            ) {
+                                self.app.select_screen(item);
+                            }
                             self.app.command_palette_open = false;
                         }
                         Key::Named(NamedKey::Tab) => {
@@ -125,13 +216,71 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                             self.app.select_screen(NAV_ITEMS[next].id);
                         }
                         Key::Character(ch) => {
-                            if ch.as_str() == "[" {
+                            let ctrl = self.ctrl_down;
+                            if self.app.command_palette_open && !ctrl {
+                                self.app.command_query.push_str(ch);
+                                self.app.command_selected = 0;
+                                if let Some(win) = &self.window {
+                                    win.request_redraw();
+                                }
+                                return;
+                            }
+                            if self.app.edit_target.is_some() && !ctrl {
+                                for c in ch.chars() {
+                                    self.app.type_char(c);
+                                }
+                                if let Some(win) = &self.window {
+                                    win.request_redraw();
+                                }
+                                return;
+                            }
+                            if ctrl && !self.shift_down && ch.eq_ignore_ascii_case("c") {
+                                let text = self.app.copy_text().or_else(|| self.app.copy_rows());
+                                if let Some(text) = text {
+                                    if let Ok(mut board) = arboard::Clipboard::new() {
+                                        let _ = board.set_text(text);
+                                    }
+                                    if let Some(win) = &self.window {
+                                        win.request_redraw();
+                                    }
+                                }
+                            } else if ctrl && self.shift_down && ch.eq_ignore_ascii_case("c") {
+                                self.app.column_chooser_open = !self.app.column_chooser_open;
+                                if let Some(win) = &self.window {
+                                    win.request_redraw();
+                                }
+                            } else if ctrl && self.shift_down && ch.eq_ignore_ascii_case("e") {
+                                let _ = self.app.export_view(crate::TableExport::Json);
+                                if let Some(win) = &self.window {
+                                    win.request_redraw();
+                                }
+                            } else if ctrl && ch.eq_ignore_ascii_case("e") {
+                                let _ = self.app.export_view(crate::TableExport::Csv);
+                                if let Some(win) = &self.window {
+                                    win.request_redraw();
+                                }
+                            } else if ctrl && ch.eq_ignore_ascii_case("v") {
+                                if let Ok(mut board) = arboard::Clipboard::new() {
+                                    if let Ok(text) = board.get_text() {
+                                        self.app.paste_text(&text);
+                                    }
+                                }
+                            } else if ctrl && ch.eq_ignore_ascii_case("x") {
+                                if let Some(text) = self.app.cut_text() {
+                                    if let Ok(mut board) = arboard::Clipboard::new() {
+                                        let _ = board.set_text(text);
+                                    }
+                                }
+                            } else if ch.as_str() == "[" {
                                 self.app.toggle_rail();
-                            } else if ch.as_str() == "/" && !self.app.search_editing {
-                                self.app.select_screen("search");
-                                self.app.search_editing = true;
-                            } else if ch.eq_ignore_ascii_case("z") && !self.app.search_editing {
+                            } else if ch.as_str() == "/" && self.app.edit_target.is_none() {
+                                self.app.begin_search();
+                            } else if ctrl && ch.eq_ignore_ascii_case("z") {
                                 let _ = self.app.undo_last();
+                            } else if ctrl && ch.eq_ignore_ascii_case("k") {
+                                self.app.command_palette_open = !self.app.command_palette_open;
+                                self.app.command_query.clear();
+                                self.app.command_selected = 0;
                             } else if ch.eq_ignore_ascii_case("d")
                                 && self.app.active_screen() == "overview"
                                 && !self.app.search_editing
@@ -153,8 +302,6 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                                             format!("Acknowledged alert #{}", a.id);
                                     }
                                 }
-                            } else if ch.eq_ignore_ascii_case("k") && !self.app.search_editing {
-                                self.app.command_palette_open = !self.app.command_palette_open;
                             }
                         }
                         _ => {}
@@ -167,6 +314,7 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                     let now = Instant::now();
                     let dt_ms = (now - self.last_frame).as_secs_f32() * 1000.0;
                     self.last_frame = now;
+                    self.app.begin_frame_regions();
                     self.app.render_frame(&mut self.canvas, dt_ms);
 
                     if let Some(surf) = &mut self.surface {
@@ -197,6 +345,9 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
         window: None,
         surface: None,
         last_frame: Instant::now(),
+        ctrl_down: false,
+        shift_down: false,
+        alt_down: false,
     };
     event_loop.run_app(&mut runner).map_err(|e| {
         LogforgeError::storage(

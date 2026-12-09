@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/brand/sonix-devs.png" alt="Sonix Devs" width="180" />
+  <img src="assets/icon/icon-256.png" alt="LogForge-SIEM" width="96" height="96" />
 </p>
 
 # LogForge-SIEM
@@ -7,11 +7,52 @@
 A local-first SIEM in one SQLite file: a desktop GUI, a terminal UI and a
 scriptable CLI over the same data.
 
-![Thirteen crates grouped into four layers, with three front ends calling the service layer over one SQLite WAL store](docs/images/architecture.svg)
-*The 13 crates and the inward dependency direction. The gold card is the boundary every front end calls.*
+<p align="center">
+  <img src="assets/brand/social-preview.png" alt="The mark beside a query for high severity events on one host" width="960" />
+</p>
 
-![One synthetic SSH log line moving through parse, dedup, correlation, alerting, and audit](docs/images/flow.svg)
+![Five layers stacked: front ends, service facade, pipeline, store and audit chain](docs/images/architecture.svg)
+*The 13 crates and the inward dependency direction. The amber card is the boundary every front end calls.*
+
+![One demo SSH line moving through intake, parsing, redaction, the writer, detection, the alert and the audit chain](docs/images/flow.svg)
 *One `[DEMO]` SSH log line traced end to end, from the source file to Alert #1 and its audit entry.*
+
+## Install
+
+Download the archive for your platform from
+[Releases](https://github.com/Sonix-Devs/logforge-siem/releases), check its
+`.sha256` sibling, and put the binary on your `PATH`.
+
+Linux (`x86_64`):
+
+```bash
+sha256sum --check logforge-siem-linux-x64.tar.gz.sha256
+mkdir -p logforge-siem && tar -xzf logforge-siem-linux-x64.tar.gz -C logforge-siem
+sudo install -m 0755 logforge-siem/logforge /usr/local/bin/logforge
+```
+
+macOS (`arm64`):
+
+```bash
+shasum -a 256 --check logforge-siem-macos-arm64.tar.gz.sha256
+mkdir -p logforge-siem && tar -xzf logforge-siem-macos-arm64.tar.gz -C logforge-siem
+sudo install -m 0755 logforge-siem/logforge /usr/local/bin/logforge
+xattr -d com.apple.quarantine /usr/local/bin/logforge
+```
+
+Windows (`x86_64`): download `logforge-siem-windows-x64.exe`, verify the
+SHA-256 that `certutil -hashfile logforge-siem-windows-x64.exe SHA256` prints,
+then move it into a folder on your `PATH` as `logforge.exe`.
+
+Every artifact also carries a build provenance attestation, which records the
+workflow and commit that produced it:
+
+```bash
+gh attestation verify logforge-siem-linux-x64.tar.gz --repo Sonix-Devs/logforge-siem
+```
+
+[`docs/INSTALLATION.md`](docs/INSTALLATION.md) has the per-platform detail,
+including a per-user install with no root and the desktop launcher entry.
 
 ## Quick start
 
@@ -97,3 +138,7 @@ product relies on.
 ## Licence
 
 MIT. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+<p align="center">
+  <img src="assets/brand/sonix-devs.png" alt="Sonix Devs" width="180" />
+</p>

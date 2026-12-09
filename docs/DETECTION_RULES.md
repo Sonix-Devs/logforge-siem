@@ -9,7 +9,7 @@
 5. **Absence (`absence`)**: tracks the last event timestamp per `group_key` and fires when silence exceeds `max_silence_seconds`.
 6. **Distinct count (`distinct_count`)**: fires when a single `group_key` appears with `>= threshold` distinct `distinct_field` values inside `window_seconds` (for example lateral movement across hosts).
 
-![CorrelationEngine dispatching to six evaluators, with window state saved to SQLite and fired alerts dispatched](images/detection-rules.svg)
+![The six rule types, the persisted window state, and the alert that each match produces](images/detection-rules.svg)
 *`CorrelationEngine` feeds all six evaluators, saves open windows to `rule_state`, and dispatches every fired alert.*
 
 ## Restart persistence

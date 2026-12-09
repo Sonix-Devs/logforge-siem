@@ -64,26 +64,100 @@ impl ThemeChoice {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum PaletteName {
-    Brand,
-    ForestAmber,
-    CrimsonAmber,
-    GraphiteCyan,
-    PlumBrass,
-    TealCoral,
-    Custom {
-        brand_hex: String,
-        highlight_hex: String,
-    },
+pub enum IconColorMode {
+    #[default]
+    Monochrome,
+    Colourful,
 }
+
+impl IconColorMode {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Monochrome => "monochrome",
+            Self::Colourful => "colourful",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "monochrome" | "mono" | "plain" => Some(Self::Monochrome),
+            "colourful" | "colorful" | "colour" | "color" => Some(Self::Colourful),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct IconColors {
+    #[serde(default)]
+    pub mode: IconColorMode,
+    #[serde(default)]
+    pub overrides: std::collections::BTreeMap<String, String>,
+}
+
+impl IconColors {
+    pub fn color_for(&self, nav_id: &str, default_hex: &str) -> Option<String> {
+        if self.mode == IconColorMode::Monochrome {
+            return None;
+        }
+        Some(
+            self.overrides
+                .get(nav_id)
+                .cloned()
+                .unwrap_or_else(|| default_hex.to_string()),
+        )
+    }
+
+    pub fn set(&mut self, nav_id: &str, hex: &str) {
+        self.overrides
+            .insert(nav_id.to_string(), hex.to_ascii_uppercase());
+    }
+
+    pub fn reset(&mut self, nav_id: &str) {
+        self.overrides.remove(nav_id);
+    }
+}
+
+pub fn normalize_hex_color(value: &str) -> Option<String> {
+    let trimmed = value.trim();
+    let with_hash = if trimmed.starts_with('#') {
+        trimmed.to_string()
+    } else {
+        format!("#{trimmed}")
+    };
+    let digits = with_hash.trim_start_matches('#');
+    if digits.len() == 6 && digits.chars().all(|c| c.is_ascii_hexdigit()) {
+        Some(with_hash.to_ascii_uppercase())
+    } else {
+        None
+    }
+}
+
+pub const KNOWN_ICON_CATEGORIES: [&str; 14] = [
+    "overview",
+    "search",
+    "saved_queries",
+    "sources",
+    "schema",
+    "detections",
+    "alerts",
+    "cases",
+    "dashboards",
+    "retention",
+    "notifications",
+    "audit",
+    "settings",
+    "about",
+];
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AppConfig {
     pub database_path: PathBuf,
     pub theme: ThemeChoice,
-    pub palette: PaletteName,
+    #[serde(default)]
+    pub icons: IconColors,
     pub density_compact: bool,
     pub text_scale_percent: u16,
     pub reduced_motion: bool,
@@ -117,7 +191,7 @@ impl Default for AppConfig {
         Self {
             database_path: default_db,
             theme: ThemeChoice::Light,
-            palette: PaletteName::Brand,
+            icons: IconColors::default(),
             density_compact: false,
             text_scale_percent: 100,
             reduced_motion: false,
@@ -146,6 +220,22 @@ impl Default for AppConfig {
 
 impl AppConfig {
     pub fn validate(&self) -> Result<()> {
+        for (category, hex) in &self.icons.overrides {
+            if !KNOWN_ICON_CATEGORIES.contains(&category.as_str()) {
+                return Err(LogforgeError::validation(
+                    "appearance.icons.overrides",
+                    format!("'{category}' is not a navigation category"),
+                    "Use one of the navigation categories listed in `logforge config icons show`.",
+                ));
+            }
+            if normalize_hex_color(hex).is_none() {
+                return Err(LogforgeError::validation(
+                    "appearance.icons.overrides",
+                    format!("{hex:?} is not a #RRGGBB colour"),
+                    "Pass six hex digits, for example #FF6B6B.",
+                ));
+            }
+        }
         if !(100..=200).contains(&self.text_scale_percent) {
             return Err(LogforgeError::validation(
                 "appearance.text_scale_percent",

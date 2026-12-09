@@ -32,6 +32,8 @@ pub enum Commands {
     Tui {
         #[arg(long)]
         monochrome: bool,
+        #[arg(long, help = "render this many frames without a terminal, then exit")]
+        frames: Option<u32>,
     },
     Source {
         #[command(subcommand)]
@@ -398,12 +400,35 @@ pub enum AuditCmd {
 
 #[derive(Debug, Subcommand)]
 pub enum ConfigCmd {
-    Get { key: String },
-    Set { key: String, value: String },
+    Get {
+        key: String,
+    },
+    Set {
+        key: String,
+        value: String,
+    },
     List,
-    Export { file: PathBuf },
-    Import { file: PathBuf },
-    Theme { choice: String },
+    Export {
+        file: PathBuf,
+    },
+    Import {
+        file: PathBuf,
+    },
+    Theme {
+        choice: String,
+    },
+    Icons {
+        #[command(subcommand)]
+        cmd: IconCmd,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum IconCmd {
+    Mode { mode: String },
+    Set { category: String, hex: String },
+    Reset,
+    Show,
 }
 
 #[derive(Debug, Subcommand)]
