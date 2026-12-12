@@ -335,21 +335,17 @@ jobs:
       - name: Build the command line and desktop binary
         shell: bash
         run: |
-          set -o pipefail
           touch src/cli/build.rs
-          CARGO_LOG= cargo build --release --package logforge-cli --bin logforge --target x86_64-pc-windows-msvc 2>&1 | tee build.log
-          echo "=== build script lines ==="
-          grep -E "warning: logforge-cli@" build.log | head -20 || true
-          echo "=== end ==="
-          code=${PIPESTATUS[0]:-$?}
-          if [ "$code" -ne 0 ]; then
-            grep -E "warning: logforge-cli@|error" build.log | tail -20 | while IFS= read -r line; do
-              escaped="${line//\%/%25}"
-              escaped="${escaped//$'\r'/%0D}"
-              escaped="${escaped//$'\n'/%0A}"
-              echo "::error title=cargo::$escaped"
-            done
-          fi
+          set +e
+          cargo build --release --package logforge-cli --bin logforge --target x86_64-pc-windows-msvc > build.log 2>&1
+          code=$?
+          set -e
+          tail -25 build.log | while IFS= read -r line; do
+            escaped="${line//\%/%25}"
+            escaped="${escaped//$'\r'/%0D}"
+            escaped="${escaped//$'\n'/%0A}"
+            echo "::warning title=cargo::$escaped"
+          done
           exit "$code"
       - name: Verify the icon and version resource are in the binary
         shell: pwsh
