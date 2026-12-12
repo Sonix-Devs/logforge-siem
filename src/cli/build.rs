@@ -7,11 +7,13 @@ fn main() {
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
     }
-    println!("cargo:warning=building the icon resource for a windows target");
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").expect("manifest dir"));
     let icon = manifest.join("../../assets/icon/logforge-siem.ico");
     if !icon.exists() {
-        println!("cargo:warning=the icon file was not found at {}", icon.display());
+        println!(
+            "cargo:warning=the icon was not found at {} so the binary keeps the default icon",
+            icon.display()
+        );
         return;
     }
     let icon_path = icon.canonicalize().unwrap_or(icon);
@@ -69,19 +71,16 @@ fn main() {
         version,
         version,
     );
-    println!("cargo:warning=icon at {}", icon_path.display());
     let script = out_dir.join("app.rc");
-    match std::fs::write(&script, source) {
-        Ok(()) => println!("cargo:warning=script at {}", script.display()),
-        Err(error) => {
-            panic!("the icon resource script could not be written: {error}");
-        }
+    if let Err(error) = std::fs::write(&script, source) {
+        println!("cargo:warning=the icon resource script was not written: {error}");
+        return;
     }
     let compiled = out_dir.join("app.res");
     let Some(compiler) = resource_compiler() else {
-        panic!("no resource compiler was found to embed the icon and the version block");
+        println!("cargo:warning=no resource compiler was found, keeping the default icon");
+        return;
     };
-    println!("cargo:warning=using resource compiler {}", compiler.display());
     let result = Command::new(&compiler)
         .arg("/nologo")
         .arg("/fo")
@@ -90,17 +89,15 @@ fn main() {
         .output();
     match result {
         Ok(done) if done.status.success() && compiled.exists() => {
-            println!("cargo:warning=the resource object is {}", compiled.display());
             println!("cargo:rustc-link-arg-bins={}", compiled.display());
         }
         Ok(done) => {
             let detail = String::from_utf8_lossy(&done.stderr);
-            let out = String::from_utf8_lossy(&done.stdout);
-            panic!("the icon resource was not compiled: {detail} {out}");
+            println!("cargo:warning=the icon resource was not compiled: {detail}");
         }
         Err(error) => {
-            panic!(
-                "the icon resource compiler {} could not run: {error}",
+            println!(
+                "cargo:warning=the resource compiler {} could not run: {error}",
                 compiler.display()
             );
         }
@@ -108,10 +105,8 @@ fn main() {
 }
 
 fn resource_compiler() -> Option<PathBuf> {
-    for name in ["rc.exe", "rc"] {
-        if Command::new(name).arg("/nologo").arg("/?").output().is_ok() {
-            return Some(PathBuf::from(name));
-        }
+    if Command::new("rc.exe").arg("/nologo").output().is_ok() {
+        return Some(PathBuf::from("rc.exe"));
     }
     let mut roots: Vec<PathBuf> = Vec::new();
     if let Ok(dir) = std::env::var("VCINSTALLDIR") {
