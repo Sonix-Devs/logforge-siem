@@ -73,7 +73,8 @@ fn main() {
         return;
     }
     let compiled = out_dir.join("app.res");
-    let result = Command::new("rc.exe")
+    let compiler = resource_compiler();
+    let result = Command::new(&compiler)
         .arg("/nologo")
         .arg("/fo")
         .arg(&compiled)
@@ -88,7 +89,46 @@ fn main() {
             println!("cargo:warning=the icon resource was not compiled: {detail}");
         }
         Err(error) => {
-            println!("cargo:warning=the icon resource compiler is unavailable: {error}");
+            println!("cargo:warning=the icon resource compiler {compiler} is unavailable: {error}");
         }
     }
+}
+
+fn resource_compiler() -> String {
+    if Command::new("rc.exe")
+        .arg("/?")
+        .output()
+        .map(|done| done.status.success() || !done.stdout.is_empty() || !done.stderr.is_empty())
+        .unwrap_or(false)
+    {
+        return "rc.exe".to_string();
+    }
+    let listed = Command::new("vswhere")
+        .args([
+            "-latest",
+            "-products",
+            "*",
+            "-requires",
+            "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+            "-property",
+            "installationPath",
+        ])
+        .output();
+    if let Ok(done) = listed {
+        if done.status.success() {
+            let root = String::from_utf8_lossy(&done.stdout).trim().to_string();
+            if !root.is_empty() {
+                let bin = PathBuf::from(root).join("VC/Tools/MSVC");
+                if let Ok(entries) = std::fs::read_dir(&bin) {
+                    for entry in entries.flatten() {
+                        let candidate = entry.path().join("bin/Hostx64/x64/rc.exe");
+                        if candidate.exists() {
+                            return candidate.display().to_string();
+                        }
+                    }
+                }
+            }
+        }
+    }
+    "rc.exe".to_string()
 }

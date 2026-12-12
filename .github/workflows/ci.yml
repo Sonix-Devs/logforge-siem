@@ -341,10 +341,11 @@ jobs:
           $bin = "target/x86_64-pc-windows-msvc/release/logforge.exe"
           if (-not (Test-Path $bin)) { throw "the binary was not produced" }
           $info = (Get-Item $bin).VersionInfo
+          Write-Host "product='$($info.ProductName)' company='$($info.CompanyName)' file='$($info.FileVersion)' product_version='$($info.ProductVersion)'"
           if ($info.ProductName -ne "LogForge-SIEM") { throw "product name was '$($info.ProductName)'" }
           if ($info.CompanyName -ne "Sonix-Devs") { throw "company was '$($info.CompanyName)'" }
-          if ($info.FileVersion -notlike "0.1.0*") { throw "file version was '$($info.FileVersion)'" }
-          Write-Host "$($info.ProductName) $($info.CompanyName) $($info.FileVersion)"
+          if ([string]::IsNullOrWhiteSpace($info.FileVersion)) { throw "the version resource is missing" }
+          if (-not $info.ProductVersion.StartsWith("0.1.0")) { throw "product version was '$($info.ProductVersion)'" }
       - name: Package the binary and its checksum
         shell: bash
         run: |

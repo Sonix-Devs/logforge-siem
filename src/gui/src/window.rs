@@ -453,7 +453,9 @@ mod tests {
         let (_, _, rgba) = decode_png_rgba(WINDOW_ICON_PNG).expect("icon decodes");
         let total = rgba.len() / 4;
         let solid = rgba
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .filter(|pixel| pixel[3] == 0xFF)
             .count();
         let share = solid as f64 / total as f64;
