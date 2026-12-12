@@ -38,7 +38,7 @@ pub const CLI_CAPABILITIES: &[&str] = &[
 ];
 
 pub fn execute_cli(cli: Cli, out: &mut impl Write) -> Result<()> {
-    match cli.command {
+    match cli.command.unwrap_or(Commands::Gui) {
         Commands::Version => {
             let info = serde_json::json!({
                 "name": "LogForge-SIEM",

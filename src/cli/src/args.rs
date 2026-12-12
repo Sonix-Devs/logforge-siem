@@ -23,7 +23,7 @@ pub struct Cli {
     pub format: OutputFormat,
 
     #[command(subcommand)]
-    pub command: Commands,
+    pub command: Option<Commands>,
 }
 
 #[derive(Debug, Subcommand)]
