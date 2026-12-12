@@ -76,8 +76,7 @@ fn main() {
     }
     let compiled = out_dir.join("app.res");
     let Some(compiler) = resource_compiler() else {
-        println!("cargo:warning=no resource compiler was found");
-        return;
+        panic!("no resource compiler was found to embed the icon and the version block");
     };
     println!("cargo:warning=using resource compiler {}", compiler.display());
     let result = Command::new(&compiler)
@@ -94,11 +93,11 @@ fn main() {
         Ok(done) => {
             let detail = String::from_utf8_lossy(&done.stderr);
             let out = String::from_utf8_lossy(&done.stdout);
-            println!("cargo:warning=the icon resource was not compiled: {detail} {out}");
+            panic!("the icon resource was not compiled: {detail} {out}");
         }
         Err(error) => {
-            println!(
-                "cargo:warning=the icon resource compiler {} is unavailable: {error}",
+            panic!(
+                "the icon resource compiler {} could not run: {error}",
                 compiler.display()
             );
         }
