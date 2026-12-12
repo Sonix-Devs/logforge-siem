@@ -334,7 +334,17 @@ jobs:
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Build the command line and desktop binary
         shell: bash
-        run: cargo build --release --package logforge-cli --bin logforge --target x86_64-pc-windows-msvc
+        run: |
+          set -o pipefail
+          cargo build --release --package logforge-cli --bin logforge --target x86_64-pc-windows-msvc 2>&1 | tee build.log
+          if grep -q "cargo:warning" build.log; then
+            grep "cargo:warning" build.log | head -5 | while IFS= read -r line; do
+              escaped="${line//\%/%25}"
+              escaped="${escaped//$'\r'/%0D}"
+              escaped="${escaped//$'\n'/%0A}"
+              echo "::warning title=build script::${escaped}"
+            done
+          fi
       - name: Verify the icon and version resource are in the binary
         shell: pwsh
         run: |

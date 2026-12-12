@@ -7,9 +7,11 @@ fn main() {
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
     }
+    println!("cargo:warning=building the icon resource for a windows target");
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").expect("manifest dir"));
     let icon = manifest.join("../../assets/icon/logforge-siem.ico");
     if !icon.exists() {
+        println!("cargo:warning=the icon file was not found at {}", icon.display());
         return;
     }
     let icon_path = icon.canonicalize().unwrap_or(icon);
@@ -74,6 +76,7 @@ fn main() {
     }
     let compiled = out_dir.join("app.res");
     let compiler = resource_compiler();
+    println!("cargo:warning=using resource compiler {compiler}");
     let result = Command::new(&compiler)
         .arg("/nologo")
         .arg("/fo")
