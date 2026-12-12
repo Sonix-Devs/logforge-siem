@@ -1,6 +1,6 @@
 # Architecture
 
-![Three interfaces over one service facade, the shared design system, and a single SQLite WAL file](images/front-ends.svg)
+![The three front ends above the shared design system, the service facade and one SQLite WAL file](images/front-ends.svg)
 *GUI, TUI, and CLI share `NAV_ITEMS`, themes, and one `LogforgeService` façade over a single SQLite WAL file.*
 
 ## Workspace layout and inward dependency rule
@@ -41,9 +41,55 @@ Front ends (`logforge-gui`, `logforge-tui`, `logforge-cli`) never import `rusqli
 
 ## Concurrency, SQLite WAL, and memory bounds
 
-![Producers feeding a bounded queue, the two backpressure policies, and the single-pass batch writer that saves offsets](images/ingestion.svg)
+![Producers feeding a bounded queue, both full-queue policies, and the writer that saves byte offsets](images/ingestion.svg)
 *Producers, the bounded queue, both backpressure policies, and the writer that commits one WAL batch before saving offsets.*
 
 - **Single serialized writer per process:** `LogforgeService` guards `ServiceState` (`SqliteStore` + `CorrelationEngine` + `AppConfig`) behind `Arc<Mutex<ServiceState>>`.
 - **Cross-process visibility:** SQLite connections enable `PRAGMA journal_mode = WAL`, `PRAGMA synchronous = NORMAL`, `PRAGMA foreign_keys = ON`, and `busy_timeout = 5000 ms`. Concurrent CLI queries, TUI sessions, and GUI mutations against the same `.db` file observe committed state immediately.
 - **Strict memory ceilings:** Intake queues have fixed capacity (`1..=1_000_000`), lines cap at `raw_line_limit_bytes`, correlation state prunes expired window entries on every evaluation, and GUI/TUI tables render only visible viewport slices.
+
+## Interface rendering: one shader backend, one CPU fallback
+
+The windowed build draws the interface with a single GPU pass; the CPU canvas
+in `src/ui` draws the same widgets for the gallery, the screenshots and the
+tests.
+
+- **One backend for materials.** `src/ui/src/material.rs` decides whether a
+  surface is Solid or Glass and returns the recipe: tint, blur radius,
+  downsample factor, edge highlight, inner shadow, specular strength and
+  shadow size. The windowed renderer uploads a screenshot of the frame behind
+  the surface, blurs the downsampled copy in the fragment shader, and reads
+  the same recipe fields. `docs/DESIGN.md` lists the numbers.
+- **Glass never stacks.** `material_for` refuses Glass on a Glass parent, and
+  a backdrop is always Solid. The window is one glass layer over the desktop
+  at most, which keeps the blur sampling bounded.
+- **Fallbacks are decided in Rust, not in the shader.** Reduced
+  transparency, high contrast and an over-budget blur all return Solid from
+  `choose_look`, so the renderer has one path per surface and no branch on a
+  platform capability.
+- **The CPU canvas stays Solid.** It has no shader and does not fake a blur.
+  `Canvas::fill_squircle` uses the closed-form scanline in
+  `src/ui/src/squircle.rs`, one loop per row, so the geometry matches the GPU
+  path exactly while the material does not.
+- **Text is real type, not a pixel table.** `src/ui/src/text.rs` embeds Inter
+  for interface text and JetBrains Mono for log text, both under the Open
+  Font License, and rasterises glyph outlines with `ab_glyph` into a per
+  glyph coverage cache. A glyph is positioned at a quarter pixel offset, so
+  the coverage values carry the partial pixels that make an edge smooth. The
+  four interface weights are separate static faces cut from the variable
+  font, because the rasteriser reads one static face at a time; the same
+  letter measured at the four weights differs by ink, which a test checks.
+  Every widget measures its string before it lays it out, so a label that
+  cannot fit is shortened with an ellipsis instead of overflowing.
+- **Icons are paths, not letters.** `src/ui/src/icons.rs` holds each icon as
+  segments on a twenty four unit grid with one stroke weight, drawn through
+  the canvas coverage primitives, so an icon is crisp at any size and takes
+  the colour it is given. A test walks every icon and fails if one is
+  missing, leaves the grid, or draws nothing.
+- **Anti aliasing is coverage, not a hard pixel.** `stroke_line_aa`,
+  `fill_circle_aa` and `fill_polygon_aa` blend a colour by the fraction of
+  a pixel it covers, and `blend_pixel` is the single place that mixes with
+  what is already there.
+- **Motion runs before the draw.** `src/ui/src/spring.rs` steps springs in
+  fixed real-time deltas and settles to the target; the renderer reads the
+  current presentation value. Nothing in the frame loop allocates.

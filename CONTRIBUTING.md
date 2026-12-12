@@ -219,31 +219,134 @@ fails when the table and the file disagree.
 ## Diagrams and images
 
 `docs/diagrams/generate.py` owns every coordinate of the seven diagram pages.
-It checks the geometry, writes `docs/diagrams/logforge-siem.drawio`, and
-renders the SVG files into `docs/images/`. Never edit the workbook or an SVG
-by hand.
+Each page is one column of glass cards 720 units wide, so the text stays at
+least 20 units tall and reads on a phone. It checks the geometry and the
+measured text width, writes `docs/diagrams/logforge-siem.drawio`, and renders
+the SVG files into `docs/images/`. Never edit the workbook or an SVG by hand.
 
 ```bash
 python3 docs/diagrams/generate.py
 ./scripts/check-diagrams.sh
 ```
 
-The images that come from the application itself are rendered by the
-`ui-gallery` binary. `./scripts/render-images.sh` rebuilds all of them, and
-the `lint` job fails when a committed image is behind its source.
+| Page | Diagram | File | Used in |
+|---|---|---|---|
+| 1 | LogForge-SIEM layers | `docs/images/architecture.svg` | `README.md` |
+| 2 | One line through the pipeline | `docs/images/flow.svg` | `README.md` |
+| 3 | Tables and how they relate | `docs/images/data-model.svg` | `docs/DATA_MODEL.md` |
+| 4 | Alert states | `docs/images/alert-states.svg` | `docs/USAGE.md` |
+| 5 | Six rule types | `docs/images/detection-rules.svg` | `docs/DETECTION_RULES.md` |
+| 6 | Front ends and shared layers | `docs/images/front-ends.svg` | `docs/ARCHITECTURE.md` |
+| 7 | Ingestion and backpressure | `docs/images/ingestion.svg` | `docs/ARCHITECTURE.md` |
+
+The interface decisions behind the screenshots and the widgets live in
+`docs/DESIGN.md`; every number there has a matching constant or test in
+`src/ui`.
+
+`scripts/check-diagram-render.py` verifies that each rendered file keeps its
+text as text, uses no external resource and no `foreignObject`, stays under
+760 units wide, and uses no font below 20 units.
+
+The screenshots and the social preview come from the application itself and
+are rendered by the `ui-gallery` binary. `./scripts/render-images.sh` rebuilds
+them, and the `lint` job fails when a committed image is behind its source.
 
 ## Releasing
 
-A release is cut from `dev` after every required check and CodeQL pass.
+A release is cut from `dev` after every required check and CodeQL pass. The
+version lives in one place, `version` under `[workspace.package]` in
+`Cargo.toml`; every crate inherits it with `version.workspace = true`, so
+there is nothing to change per crate.
 
-1. Move the entries under `## [Unreleased]` in `CHANGELOG.md` into a new
-   version heading, and set the same version in `Cargo.toml`.
-2. Open a pull request to `dev` and squash-merge it once green.
-3. Tag the merge commit: `git tag -a vX.Y.Z -m "Release X.Y.Z"`, then
-   `git push origin vX.Y.Z`.
-4. `release.yml` builds the Linux, macOS and Windows archives, attaches build
-   provenance to each one, and opens a draft release from `.github/release.yml`.
-5. Read the draft notes, then publish.
+The steps below are the whole procedure. Replace `X.Y.Z` with the version
+being released and run them from a clean checkout of `dev`.
+
+1. Confirm the tree is clean and up to date:
+
+   ```bash
+   git switch dev
+   git pull --ff-only
+   git status --short
+   ```
+
+2. Set the version in the package field and in all twelve internal dependency
+   lines, which must match it exactly:
+
+   ```bash
+   V=X.Y.Z
+   sed -i -e "s/^version = \".*\"/version = \"$V\"/" \
+          -e "s/\(logforge-[a-z]* = { path = \"[^\"]*\", version = \"\)[^\"]*\"/\1$V\"/" \
+          Cargo.toml
+   grep -c "version = \"$V\"" Cargo.toml
+   ```
+
+   The last line must print `13`: the package version plus the twelve
+   `logforge-*` entries. If it prints `1`, only the package version changed
+   and `cargo metadata` will reject the workspace. Running the same command
+   again at the same version changes nothing, so it is safe to repeat.
+
+3. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`
+   and add a fresh empty `## [Unreleased]` above it. The four headings are
+   `Added`, `Changed`, `Fixed` and `Security`; keep the order.
+
+4. Run the checks the release workflow will rely on, locally:
+
+   ```bash
+   cargo fmt --all --check
+   cargo clippy --workspace --all-targets --all-features -- -D warnings
+   cargo test --workspace --all-targets
+   bash scripts/check-no-comments.sh
+   python3 scripts/check-text.py
+   python3 scripts/check-docs.py
+   python3 scripts/cli-surface.py --check
+   bash scripts/check-diagrams.sh
+   ```
+
+5. Commit and open the pull request:
+
+   ```bash
+   git add -A
+   git commit -m "chore(release): prepare X.Y.Z"
+   git push origin HEAD:refs/heads/release/X.Y.Z
+   gh pr create --base dev --title "Release X.Y.Z" --body "Prepares X.Y.Z."
+   ```
+
+6. Squash-merge once `CI`, `CodeQL` and `Dependency Review` are green, then
+   update local `dev` and tag the merge commit:
+
+   ```bash
+   git switch dev
+   git pull --ff-only
+   git tag -a vX.Y.Z -m "Release X.Y.Z"
+   git push origin vX.Y.Z
+   ```
+
+7. The tag starts `release.yml`. It builds three artifacts:
+   `logforge-siem-linux-x64.tar.gz`, `logforge-siem-macos-arm64.tar.gz` and
+   `logforge-siem-windows-x64.exe`. Each is built for its target triple, gets a
+   `.sha256` sibling written by `shasum` or `certutil`, and is attested by
+   `actions/attest-build-provenance` in the same job. The workflow then opens a
+   **draft** release with all six files and the notes from `.github/release.yml`.
+
+8. Open the draft and check three things before publishing: the six files are
+   attached, each archive is non-empty, and each `.sha256` names its own
+   artifact. Then publish:
+
+   ```bash
+   gh release view vX.Y.Z --json assets --jq '.assets[].name'
+   gh release edit vX.Y.Z --draft=false --latest
+   ```
+
+To verify a published artifact the way a user would:
+
+```bash
+gh release download vX.Y.Z --pattern 'logforge-siem-linux-x64.tar.gz*'
+sha256sum --check logforge-siem-linux-x64.tar.gz.sha256
+gh attestation verify logforge-siem-linux-x64.tar.gz --repo Sonix-Devs/logforge-siem
+```
+
+If a step fails, delete the tag and the draft, fix the problem on `dev`, and
+start again from step 1. Never move a published tag; publish a new version.
 
 ## Code of conduct and security
 

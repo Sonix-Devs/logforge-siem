@@ -4,6 +4,22 @@ use crate::motion::{
 };
 use crate::theme::ThemeTokens;
 
+fn paint_rail_surface(canvas: &mut Canvas, width: i32, height: i32, theme: &ThemeTokens) {
+    if !theme.is_dark {
+        canvas.fill_rect(Rect::new(0, 0, width, height), theme.rail_sunken);
+        return;
+    }
+    let recipe = crate::material::GlassRecipe::for_layer_on(crate::material::Layer::Panel, true);
+    let mut params = crate::glass::GlassParams::from_recipe(&recipe, true);
+    params.tint_alpha = 0.90;
+    params.blur_radius = 0.0;
+    params.specular = 0.10;
+    params.grain = 0.55;
+    crate::glass::tint_surface(canvas, Rect::new(0, 0, width, height), 0, &params, None);
+}
+
+pub use crate::nav_items::NAV_ITEMS;
+
 pub const RAIL_EXPANDED_WIDTH: f32 = 248.0;
 pub const RAIL_COLLAPSED_WIDTH: f32 = 64.0;
 pub const NARROW_WINDOW_THRESHOLD: u32 = 960;
@@ -36,106 +52,11 @@ pub struct NavItem {
     pub section: NavSection,
 }
 
-pub const NAV_ITEMS: [NavItem; 14] = [
-    NavItem {
-        id: "overview",
-        label: "Overview",
-        short_code: "OV",
-        shortcut: "Alt+1",
-        section: NavSection::Workspace,
-    },
-    NavItem {
-        id: "search",
-        label: "Search",
-        short_code: "SR",
-        shortcut: "Alt+2",
-        section: NavSection::Workspace,
-    },
-    NavItem {
-        id: "saved_queries",
-        label: "Saved Queries",
-        short_code: "SQ",
-        shortcut: "Alt+3",
-        section: NavSection::Workspace,
-    },
-    NavItem {
-        id: "sources",
-        label: "Sources",
-        short_code: "SC",
-        shortcut: "Alt+4",
-        section: NavSection::Workspace,
-    },
-    NavItem {
-        id: "schema",
-        label: "Schema",
-        short_code: "SM",
-        shortcut: "Alt+5",
-        section: NavSection::Workspace,
-    },
-    NavItem {
-        id: "detections",
-        label: "Detections",
-        short_code: "DT",
-        shortcut: "Alt+6",
-        section: NavSection::Detection,
-    },
-    NavItem {
-        id: "alerts",
-        label: "Alerts",
-        short_code: "AL",
-        shortcut: "Alt+7",
-        section: NavSection::Detection,
-    },
-    NavItem {
-        id: "cases",
-        label: "Cases",
-        short_code: "CS",
-        shortcut: "Alt+8",
-        section: NavSection::Detection,
-    },
-    NavItem {
-        id: "dashboards",
-        label: "Dashboards",
-        short_code: "DB",
-        shortcut: "Alt+9",
-        section: NavSection::Operations,
-    },
-    NavItem {
-        id: "retention",
-        label: "Retention",
-        short_code: "RT",
-        shortcut: "Alt+0",
-        section: NavSection::Operations,
-    },
-    NavItem {
-        id: "notifications",
-        label: "Notifications",
-        short_code: "NF",
-        shortcut: "Alt+N",
-        section: NavSection::Operations,
-    },
-    NavItem {
-        id: "audit",
-        label: "Audit",
-        short_code: "AU",
-        shortcut: "Alt+A",
-        section: NavSection::Operations,
-    },
-    NavItem {
-        id: "settings",
-        label: "Settings",
-        short_code: "ST",
-        shortcut: "Ctrl+,",
-        section: NavSection::System,
-    },
-    NavItem {
-        id: "about",
-        label: "About",
-        short_code: "AB",
-        shortcut: "F1",
-        section: NavSection::System,
-    },
-];
+impl NavItem {
+    pub fn accessible_label(&self) -> String {
+        format!("{}, {}", self.label, self.shortcut)
+    }
+}
 
 #[derive(Debug, Clone)]
 pub struct NavRailState {
@@ -145,6 +66,7 @@ pub struct NavRailState {
     pub hovered_index: Option<usize>,
     pub open_alerts_badge: u64,
     pub unread_notifications_badge: u64,
+    pub icons: logforge_core::IconColors,
     width_tween: Tween,
     tile_y_tween: Tween,
     page_transition_ms: f32,
@@ -175,6 +97,7 @@ impl NavRailState {
             hovered_index: None,
             open_alerts_badge: 0,
             unread_notifications_badge: 0,
+            icons: logforge_core::IconColors::default(),
             width_tween: Tween::new(target_w, target_w, MOTION_STANDARD_MS, true),
             tile_y_tween: Tween::new(initial_y, initial_y, MOTION_STANDARD_MS, true),
             page_transition_ms: MOTION_STANDARD_MS,
@@ -197,6 +120,30 @@ impl NavRailState {
             .retarget(next_w, reduced_motion, self.expanded);
         let next_y = Self::item_slot_y(self.selected_index, self.expanded);
         self.tile_y_tween.retarget(next_y, reduced_motion, true);
+        self.stagger_elapsed_ms = if reduced_motion { 1000.0 } else { 0.0 };
+    }
+
+    pub fn expand_over_content(&mut self, reduced_motion: bool) {
+        if self.expanded {
+            return;
+        }
+        self.expanded = true;
+        self.width_tween
+            .retarget(RAIL_EXPANDED_WIDTH, reduced_motion, true);
+        let y = Self::item_slot_y(self.selected_index, true);
+        self.tile_y_tween.retarget(y, reduced_motion, true);
+        self.stagger_elapsed_ms = if reduced_motion { 1000.0 } else { 0.0 };
+    }
+
+    pub fn collapse_to_icons(&mut self, reduced_motion: bool) {
+        if !self.expanded {
+            return;
+        }
+        self.expanded = false;
+        self.width_tween
+            .retarget(RAIL_COLLAPSED_WIDTH, reduced_motion, false);
+        let y = Self::item_slot_y(self.selected_index, false);
+        self.tile_y_tween.retarget(y, reduced_motion, false);
         self.stagger_elapsed_ms = if reduced_motion { 1000.0 } else { 0.0 };
     }
 
@@ -299,13 +246,26 @@ impl NavRailState {
         theme: &ThemeTokens,
         reduced_motion: bool,
     ) {
+        let lens_y = self.current_tile_y(reduced_motion);
+        self.render_with_lens(canvas, height, theme, reduced_motion, lens_y, 1.0);
+    }
+
+    pub fn render_with_lens(
+        &self,
+        canvas: &mut Canvas,
+        height: i32,
+        theme: &ThemeTokens,
+        reduced_motion: bool,
+        lens_y: f32,
+        lens_scale: f32,
+    ) {
         let rail_w = self.current_width_px(reduced_motion);
-        canvas.fill_rect(Rect::new(0, 0, rail_w, height), theme.rail_sunken);
+        paint_rail_surface(canvas, rail_w, height, theme);
         canvas.fill_rect(Rect::new(rail_w - 1, 0, 1, height), theme.border);
 
         let mark_rect = Rect::new(12, 12, 36, 36);
-        canvas.fill_rounded_rect(mark_rect, 8, theme.brand);
-        canvas.draw_text(20, 26, "LF", theme.text_on_brand, 1);
+        canvas.fill_rounded_rect(mark_rect, 8, theme.primary);
+        canvas.draw_text(20, 26, "LF", theme.text_on_primary, 1);
         if rail_w > 120 {
             canvas.draw_text(58, 24, "LogForge-SIEM", theme.text_on_base, 1);
         }
@@ -318,8 +278,10 @@ impl NavRailState {
             canvas.draw_text(58, 63, toggle_txt, theme.text_on_base, 1);
         }
 
-        let tile_y = self.current_tile_y(reduced_motion).round() as i32;
-        let tile_rect = Rect::new(8, tile_y, rail_w - 16, 32);
+        let scale = lens_scale.clamp(1.0, 1.3);
+        let tile_h = (32.0 * scale).round() as i32;
+        let tile_y = (lens_y - (tile_h - 32) as f32 / 2.0).round() as i32;
+        let tile_rect = Rect::new(8, tile_y, rail_w - 16, tile_h);
         if !theme.is_dark {
             canvas.fill_rounded_rect(
                 Rect::new(tile_rect.x, tile_rect.y + 2, tile_rect.w, tile_rect.h),
@@ -330,78 +292,51 @@ impl NavRailState {
         canvas.fill_rounded_rect(tile_rect, 8, theme.raised);
         canvas.stroke_rounded_rect(tile_rect, 8, theme.component_border);
 
-        let mut prev_section: Option<NavSection> = None;
-        for (idx, item) in NAV_ITEMS.iter().enumerate() {
-            let item_y = Self::item_slot_y(idx, self.expanded).round() as i32;
-            if prev_section != Some(item.section) {
-                if self.expanded && rail_w > 140 {
-                    canvas.draw_text(16, item_y - 12, item.section.label(), theme.text_on_base, 1);
-                } else {
-                    canvas.fill_rect(Rect::new(14, item_y - 5, rail_w - 28, 1), theme.border);
-                }
-                prev_section = Some(item.section);
-            }
-
-            if self.focused_index == Some(idx) {
-                canvas.stroke_rounded_rect(
-                    Rect::new(6, item_y - 2, rail_w - 12, 36),
-                    8,
-                    theme.brand,
-                );
-            }
-
-            let text_col = if idx == self.selected_index {
-                theme.text_on_surface
-            } else {
-                theme.text_on_base
-            };
-
-            canvas.draw_text(18, item_y + 12, item.short_code, text_col, 1);
-
-            let (alpha, slide_x) = self.label_stagger_state(idx, reduced_motion);
-            if alpha > 0.15 && rail_w > 110 {
-                canvas.draw_text_clipped(
-                    52 + slide_x,
-                    item_y + 12,
-                    item.label,
-                    text_col,
-                    1,
-                    Rect::new(48, item_y, rail_w - 84, 32),
-                );
-            }
-
-            let badge = self.badge_for(item.id);
-            if badge > 0 {
-                let badge_str = if badge > 99 {
-                    "99+".to_string()
-                } else {
-                    badge.to_string()
-                };
-                let bw = (badge_str.len() as i32 * 8 + 8).max(20);
-                let bx = rail_w - bw - 10;
-                let badge_rect = Rect::new(bx, item_y + 7, bw, 18);
-                canvas.fill_rounded_rect(badge_rect, 9, theme.highlight);
-                canvas.draw_text(bx + 4, item_y + 12, &badge_str, theme.text_on_highlight, 1);
-            }
-        }
-
-        if !self.expanded {
-            if let Some(tip_idx) = self.hovered_index.or(self.focused_index) {
-                let item = NAV_ITEMS[tip_idx.min(NAV_ITEMS.len() - 1)];
-                let tip_y = Self::item_slot_y(tip_idx, false).round() as i32;
-                let tip_text = format!("{} ({})", item.label, item.shortcut);
-                let tip_w = tip_text.len() as i32 * 8 + 16;
-                let tip_rect = Rect::new(rail_w + 8, tip_y + 2, tip_w, 28);
-                canvas.fill_rounded_rect(tip_rect, 6, theme.raised);
-                canvas.stroke_rounded_rect(tip_rect, 6, theme.component_border);
-                canvas.draw_text(rail_w + 16, tip_y + 12, &tip_text, theme.text_on_surface, 1);
-            }
-        }
+        crate::rail_paint::paint_items(self, canvas, rail_w, theme, reduced_motion);
+        crate::rail_paint::paint_tooltip(self, canvas, rail_w, theme);
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use crate::canvas::Canvas;
+    use crate::theme::Rgba;
+
+    #[test]
+    fn the_dark_rail_is_glass_and_the_light_one_is_solid() {
+        let dark = ThemeTokens::dark();
+        let mut canvas = Canvas::new(160, 200, Rgba::rgb(0, 0, 0));
+        for y in 0..200 {
+            for x in 0..160 {
+                let shade = if (x / 4 + y / 4) % 2 == 0 { 200 } else { 40 };
+                canvas.blend_pixel(x, y, Rgba::rgb(shade, shade, shade), 1.0);
+            }
+        }
+        let before = canvas.pixels().to_vec();
+        paint_rail_surface(&mut canvas, 160, 200, &dark);
+        let changed = before
+            .iter()
+            .zip(canvas.pixels().iter())
+            .filter(|(a, b)| a != b)
+            .count();
+        assert!(
+            changed > 25_000,
+            "the rail was not painted at all: {changed} pixels changed"
+        );
+        let smoothed = canvas
+            .pixels()
+            .iter()
+            .filter(|p| {
+                let v = (*p >> 16) & 0xff;
+                (30..=190).contains(&v)
+            })
+            .count();
+        assert!(
+            smoothed > 15_000,
+            "the rail painted no softened pixels behind it: {smoothed}"
+        );
+    }
+
     use super::*;
 
     #[test]

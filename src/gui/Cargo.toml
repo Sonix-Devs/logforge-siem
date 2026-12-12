@@ -8,10 +8,12 @@ repository.workspace = true
 
 [features]
 default = ["desktop-window"]
-desktop-window = ["dep:winit", "dep:softbuffer"]
+desktop-window = ["dep:winit", "dep:softbuffer", "dep:arboard"]
 
 [dependencies]
+chrono.workspace = true
 logforge-core.workspace = true
+logforge-notify.workspace = true
 logforge-query.workspace = true
 logforge-report.workspace = true
 logforge-service.workspace = true
@@ -19,3 +21,4 @@ logforge-ui.workspace = true
 png.workspace = true
 softbuffer = { workspace = true, optional = true }
 winit = { workspace = true, optional = true }
+arboard = { workspace = true, optional = true }

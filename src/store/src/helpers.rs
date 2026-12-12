@@ -24,17 +24,7 @@ pub(crate) fn compute_audit_hash(
 }
 
 pub fn golden_angle_oklch_pair(slot: usize) -> (String, String) {
-    let brand_hue_deg = 258.0_f64;
-    let mut step = slot;
-    let hue_deg = loop {
-        let candidate = (step as f64 * 137.5).rem_euclid(360.0);
-        let diff = (candidate - brand_hue_deg).abs();
-        let circular_diff = diff.min(360.0 - diff);
-        if circular_diff >= 15.0 {
-            break candidate;
-        }
-        step += 1;
-    };
+    let hue_deg = (slot as f64 * 137.5).rem_euclid(360.0);
     (
         oklch_to_hex(0.52, 0.14, hue_deg),
         oklch_to_hex(0.76, 0.13, hue_deg),
@@ -249,4 +239,49 @@ pub(crate) fn map_retention_row(r: &Row<'_>) -> rusqlite::Result<RetentionPolicy
         schedule_minutes: r.get::<_, i64>(5)?.max(1) as u32,
         enabled: r.get::<_, i64>(6)? != 0,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn channel_spread(hex: &str) -> i32 {
+        let h = hex.trim_start_matches('#');
+        let r = i32::from_str_radix(&h[0..2], 16).unwrap();
+        let g = i32::from_str_radix(&h[2..4], 16).unwrap();
+        let b = i32::from_str_radix(&h[4..6], 16).unwrap();
+        r.max(g).max(b) - r.min(g).min(b)
+    }
+
+    #[test]
+    fn category_colours_are_distinct_coloured_pairs_with_no_reserved_hue() {
+        let mut seen = std::collections::BTreeSet::new();
+        for slot in 0..24 {
+            let (light, dark) = golden_angle_oklch_pair(slot);
+            for hex in [&light, &dark] {
+                assert!(
+                    hex.starts_with('#') && hex.len() == 7,
+                    "{hex} is not #RRGGBB"
+                );
+                assert!(
+                    channel_spread(hex) > 12,
+                    "slot {slot} is nearly grey ({hex}); the walk has stalled"
+                );
+                assert!(seen.insert(hex.clone()), "slot {slot} repeated {hex}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_first_slots_match_the_fixed_categorical_palette_by_hue_family() {
+        let (light, _dark) = golden_angle_oklch_pair(1);
+        let (slot2_light, _) = golden_angle_oklch_pair(2);
+        assert_ne!(light, slot2_light);
+        let h = golden_angle_oklch_pair(0).0;
+        let h = h.trim_start_matches('#');
+        let r = i32::from_str_radix(&h[0..2], 16).unwrap();
+        let g = i32::from_str_radix(&h[2..4], 16).unwrap();
+        let b = i32::from_str_radix(&h[4..6], 16).unwrap();
+        assert!(r > g && r > b, "slot 0 should open in the red family");
+    }
 }

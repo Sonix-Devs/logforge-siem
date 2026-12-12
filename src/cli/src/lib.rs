@@ -10,6 +10,7 @@ mod admin;
 mod args;
 mod intake;
 mod output;
+pub mod timing;
 mod triage;
 
 pub use args::*;
@@ -37,7 +38,8 @@ pub const CLI_CAPABILITIES: &[&str] = &[
 ];
 
 pub fn execute_cli(cli: Cli, out: &mut impl Write) -> Result<()> {
-    match cli.command {
+    let command = cli.command.unwrap_or(Commands::Gui);
+    match &command {
         Commands::Version => {
             let info = serde_json::json!({
                 "name": "LogForge-SIEM",
@@ -79,7 +81,7 @@ pub fn execute_cli(cli: Cli, out: &mut impl Write) -> Result<()> {
         }
         Commands::Completions { shell } => {
             let mut cmd = Cli::command();
-            clap_complete::generate(shell, &mut cmd, "logforge", out);
+            clap_complete::generate(*shell, &mut cmd, "logforge", out);
             return Ok(());
         }
         Commands::Manpage => {
@@ -96,7 +98,7 @@ pub fn execute_cli(cli: Cli, out: &mut impl Write) -> Result<()> {
     let service = LogforgeService::open(&db_path)?;
     let fmt = cli.format;
 
-    match cli.command {
+    match command {
         Commands::Gui => {
             #[cfg(feature = "gui")]
             {
@@ -111,9 +113,10 @@ pub fn execute_cli(cli: Cli, out: &mut impl Write) -> Result<()> {
                 ));
             }
         }
-        Commands::Tui { monochrome } => {
-            logforge_tui::run_tui(service, monochrome)?;
-        }
+        Commands::Tui { monochrome, frames } => match frames {
+            Some(count) => logforge_tui::render_frames_headless(service, monochrome, count)?,
+            None => logforge_tui::run_tui(service, monochrome)?,
+        },
         Commands::Source { action } => handle_source_cmd(&service, action, fmt, out)?,
         Commands::Ingest { action } => handle_ingest_cmd(&service, action, fmt, out)?,
         Commands::Search {

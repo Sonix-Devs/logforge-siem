@@ -13,8 +13,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify-version:
+    name: Tag matches the workspace version
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Compare the tag with Cargo.toml
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)"
+          if [ "$RELEASE_TAG" != "v$VERSION" ]; then
+            echo "::error title=version mismatch::The tag $RELEASE_TAG does not match the workspace version $VERSION"
+            exit 1
+          fi
+          echo "Tag $RELEASE_TAG matches workspace version $VERSION"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
   build:
-    name: Build (${{ matrix.artifact }})
+    name: Build (${{ matrix.suffix }})
+    needs: [verify-version]
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
@@ -26,13 +46,13 @@ jobs:
         include:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
-            artifact: logforge-siem-linux-x64.tar.gz
+            suffix: linux-x86_64
           - os: macos-14
             target: aarch64-apple-darwin
-            artifact: logforge-siem-macos-arm64.tar.gz
+            suffix: macos-aarch64
           - os: windows-latest
             target: x86_64-pc-windows-msvc
-            artifact: logforge-siem-windows-x64.exe
+            suffix: windows-x86_64
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -54,26 +74,77 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          VERSION="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)"
+          NAME="logforge-siem-$VERSION-${{ matrix.suffix }}"
+          echo "ARTIFACT=$NAME" >> "$GITHUB_ENV"
           mkdir -p dist
           if [ "${{ runner.os }}" = "Windows" ]; then
-            cp "target/${{ matrix.target }}/release/logforge.exe" "dist/${{ matrix.artifact }}"
+            cp "target/${{ matrix.target }}/release/logforge.exe" "dist/$NAME.exe"
+          elif [ "${{ runner.os }}" = "macOS" ]; then
+            BUNDLE="dist/LogForge-SIEM.app"
+            mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources"
+            cp "target/${{ matrix.target }}/release/logforge" "$BUNDLE/Contents/MacOS/logforge"
+            cp assets/icon/logforge-siem.icns "$BUNDLE/Contents/Resources/"
+            cat > "$BUNDLE/Contents/Info.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>LogForge-SIEM</string>
+            <key>CFBundleDisplayName</key><string>LogForge-SIEM</string>
+            <key>CFBundleIdentifier</key><string>dev.sonix.logforge</string>
+            <key>CFBundleExecutable</key><string>logforge</string>
+            <key>CFBundleIconFile</key><string>logforge-siem</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleShortVersionString</key><string>$VERSION</string>
+            <key>CFBundleVersion</key><string>$VERSION</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict>
+          </plist>
+          PLIST
+            cp LICENSE README.md THIRD_PARTY_NOTICES.md "$BUNDLE/Contents/Resources/"
+            tar -C dist -czf "dist/$NAME.tar.gz" "LogForge-SIEM.app"
+            rm -rf "$BUNDLE"
           else
             STAGE="dist/stage"
             mkdir -p "$STAGE"
             cp "target/${{ matrix.target }}/release/logforge" "$STAGE/logforge"
             cp LICENSE README.md THIRD_PARTY_NOTICES.md "$STAGE/"
-            tar -C "$STAGE" -czf "dist/${{ matrix.artifact }}" .
+            mkdir -p "$STAGE/share/applications"
+            cp packaging/logforge-siem.desktop "$STAGE/share/applications/"
+            for size in 16 32 48 64 128 256 512 1024; do
+              dir="$STAGE/share/icons/hicolor/${size}x${size}/apps"
+              mkdir -p "$dir"
+              cp "assets/icon/icon-$size.png" "$dir/logforge-siem.png"
+            done
+            mkdir -p "$STAGE/share/icons/hicolor/scalable/apps"
+            cp assets/icon/logforge-siem.svg "$STAGE/share/icons/hicolor/scalable/apps/logforge-siem.svg"
+            tar -C "$STAGE" -czf "dist/$NAME.tar.gz" .
             rm -rf "$STAGE"
           fi
+      - name: Write checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          FILE="$(ls | grep -v '\.sha256$' | head -1)"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            certutil -hashfile "$FILE" SHA256 \
+              | sed -n '2p' | tr -d ' \r' | tr '[:upper:]' '[:lower:]' > digest
+            printf '%s  %s\n' "$(cat digest)" "$FILE" > "$FILE.sha256"
+          else
+            shasum -a 256 "$FILE" > "$FILE.sha256"
+          fi
+          cat "$FILE.sha256"
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: dist/${{ matrix.artifact }}
+          subject-path: dist/*
       - name: Upload release artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ matrix.artifact }}
-          path: dist/${{ matrix.artifact }}
+          name: ${{ matrix.suffix }}
+          path: dist/*
           if-no-files-found: error
 
   draft-release:
@@ -90,16 +161,15 @@ jobs:
         with:
           path: release-assets
           merge-multiple: true
-      - name: Create draft release with categorized notes
+      - name: Create draft pre-release with categorized notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           gh release create "$RELEASE_TAG" \
-            release-assets/logforge-siem-linux-x64.tar.gz \
-            release-assets/logforge-siem-macos-arm64.tar.gz \
-            release-assets/logforge-siem-windows-x64.exe \
+            release-assets/* \
             --draft \
+            --prerelease \
             --generate-notes \
-            --title "$RELEASE_TAG"
+            --title "LogForge-SIEM $RELEASE_TAG"

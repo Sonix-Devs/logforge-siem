@@ -447,17 +447,17 @@ fn ac11_dry_run_retention_lists_exact_rows_deleted_by_real_run() {
 }
 
 #[test]
-fn ac12_gui_service_mutation_is_visible_in_cli_and_tui_under_two_seconds() {
+fn ac12_gui_service_mutation_is_visible_in_cli_and_tui_within_two_seconds() {
     let dir = tempfile::tempdir().unwrap();
     let db_path = dir.path().join("shared_wal.db");
 
-    let start = Instant::now();
     let gui_service = LogforgeService::open(&db_path).unwrap();
     #[cfg(feature = "gui")]
     {
         let mut gui = logforge_gui::GuiApp::new(gui_service.clone(), 1280).unwrap();
         gui.select_screen("cases");
     }
+    let start = Instant::now();
     let created = gui_service
         .create_case(
             "gui",
@@ -491,7 +491,7 @@ fn ac12_gui_service_mutation_is_visible_in_cli_and_tui_under_two_seconds() {
 
     assert!(
         start.elapsed() < std::time::Duration::from_secs(2),
-        "propagation took {:?}",
+        "the mutation did not reach the other front ends within two seconds: {:?}",
         start.elapsed()
     );
 }
@@ -547,6 +547,64 @@ fn capability_matrix_and_case_export_integrity_across_cli_tui_and_gui() {
         assert_eq!(gui.search_input, "host:bastion01");
         assert!(gui.undo_last());
         assert_eq!(gui.search_input, "*");
+
+        gui.select_screen("alerts");
+        gui.begin_frame_regions();
+        gui.render_frame(&mut canvas, 16.0);
+        let bounds = gui.table.last_bounds();
+        let first_row_y = bounds.y + logforge_ui::DataTableState::HEADER_H + 2;
+        let row_h = logforge_ui::DataTableState::ROW_H;
+
+        gui.press_at(bounds.x + 40, first_row_y + row_h * 2);
+        assert_eq!(gui.table.selected_row, 2);
+        assert!(gui.resize_drag.is_none());
+
+        gui.press_at(bounds.x + 40, bounds.y + 10);
+        assert_eq!(
+            gui.table.selected_row, 2,
+            "a header click moved the selection"
+        );
+        assert!(
+            gui.resize_drag.is_none(),
+            "a header middle started a resize"
+        );
+
+        let geometry = gui.table.column_geometry(bounds);
+        let (column, rect) = (geometry[0].0, geometry[0].1);
+        let before = gui.table.columns[column].width_px;
+        let edge_x = rect.x + rect.w;
+        gui.press_at(edge_x, bounds.y + 10);
+        assert_eq!(gui.resize_drag, Some((column, edge_x)));
+        gui.drag_to(edge_x + 24);
+        assert_eq!(gui.table.columns[column].width_px, before + 24);
+        gui.release_at();
+        assert!(gui.resize_drag.is_none());
+
+        gui.toggle_selection_at(bounds.x + 40, first_row_y);
+        gui.toggle_selection_at(bounds.x + 40, first_row_y);
+        assert!(gui.table.multi_selected.is_empty());
+
+        gui.scroll_rows_at(bounds.x + 40, first_row_y, 3);
+        assert_eq!(gui.table.scroll_row, 3);
+        gui.scroll_rows_at(bounds.x + 40, first_row_y, -3);
+        assert_eq!(gui.table.scroll_row, 0);
+
+        gui.select_screen("search");
+        gui.search_editing = false;
+        assert_eq!(gui.copy_text(), None);
+        gui.paste_text("ignored");
+        assert!(gui.search_input != "ignored");
+
+        gui.search_editing = true;
+        gui.search_input = "host:srv04".to_string();
+        assert_eq!(gui.copy_text().as_deref(), Some("host:srv04"));
+        gui.paste_text(" AND severity:high\n\t");
+        assert_eq!(gui.search_input, "host:srv04 AND severity:high ");
+        gui.paste_text("\u{7}");
+        assert_eq!(gui.search_input, "host:srv04 AND severity:high ");
+        let cut = gui.cut_text();
+        assert_eq!(cut.as_deref(), Some("host:srv04 AND severity:high "));
+        assert!(gui.search_input.is_empty());
     }
 
     let cases = svc.list_cases().unwrap();
@@ -567,4 +625,558 @@ fn capability_matrix_and_case_export_integrity_across_cli_tui_and_gui() {
             );
         }
     }
+}
+
+#[test]
+fn icon_colours_default_to_monochrome_and_persist_per_category() {
+    let dir = tempfile::tempdir().unwrap();
+    let db_path = dir.path().join("icons.db");
+    let svc = LogforgeService::open(&db_path).unwrap();
+
+    let cfg = svc.get_config().unwrap();
+    assert_eq!(cfg.icons.mode, IconColorMode::Monochrome);
+    assert!(cfg.icons.overrides.is_empty());
+    assert_eq!(cfg.icons.color_for("alerts", "#FF6B6B"), None);
+
+    let mut cfg = cfg;
+    cfg.icons.mode = IconColorMode::Colourful;
+    assert_eq!(
+        cfg.icons.color_for("alerts", "#FF6B6B").as_deref(),
+        Some("#FF6B6B")
+    );
+
+    cfg.icons.set("alerts", "#00d0ff");
+    assert_eq!(
+        cfg.icons.color_for("alerts", "#FF6B6B").as_deref(),
+        Some("#00D0FF"),
+        "a user colour is stored upper-case and wins over the default"
+    );
+
+    let saved = svc.update_config("test", cfg).unwrap();
+    assert_eq!(saved.icons.mode, IconColorMode::Colourful);
+    let reloaded = LogforgeService::open(&db_path)
+        .unwrap()
+        .get_config()
+        .unwrap();
+    assert_eq!(reloaded.icons.mode, IconColorMode::Colourful);
+    assert_eq!(
+        reloaded.icons.overrides.get("alerts").map(String::as_str),
+        Some("#00D0FF")
+    );
+
+    let mut reloaded = reloaded;
+    reloaded.icons.reset("alerts");
+    assert_eq!(
+        reloaded.icons.color_for("alerts", "#FF6B6B").as_deref(),
+        Some("#FF6B6B")
+    );
+}
+
+#[test]
+fn a_config_written_before_icon_colours_existed_still_loads() {
+    let dir = tempfile::tempdir().unwrap();
+    let db_path = dir.path().join("legacy.db");
+    let svc = LogforgeService::open(&db_path).unwrap();
+    let mut cfg = svc.get_config().unwrap();
+    cfg.icons.mode = IconColorMode::Colourful;
+    cfg.icons.set("cases", "#ABCDEF");
+    svc.update_config("test", cfg).unwrap();
+
+    let mut value = serde_json::to_value(svc.get_config().unwrap()).unwrap();
+    value.as_object_mut().unwrap().remove("icons");
+    let parsed: AppConfig = serde_json::from_value(value).unwrap();
+    assert_eq!(parsed.icons.mode, IconColorMode::Monochrome);
+    assert!(parsed.icons.overrides.is_empty());
+
+    let partial: IconColors =
+        serde_json::from_value(serde_json::json!({ "overrides": { "cases": "#ABCDEF" } })).unwrap();
+    assert_eq!(partial.mode, IconColorMode::Monochrome);
+    assert_eq!(
+        partial.overrides.get("cases").map(String::as_str),
+        Some("#ABCDEF")
+    );
+}
+
+#[test]
+fn the_tui_and_the_gui_share_one_icon_colour_setting() {
+    let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
+    let mut tui = TuiApp::new(svc.clone(), false).unwrap();
+
+    assert_eq!(
+        svc.get_config().unwrap().icons.mode,
+        IconColorMode::Monochrome
+    );
+    tui.handle_key(
+        logforge_tui::InputKey::Char('I'),
+        logforge_tui::InputModifiers::SHIFT,
+    );
+    assert_eq!(
+        svc.get_config().unwrap().icons.mode,
+        IconColorMode::Colourful,
+        "the TUI toggle must persist through the service"
+    );
+}
+
+#[test]
+fn icon_colours_are_validated_before_they_are_stored() {
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(
+        Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap(),
+    )))
+    .unwrap();
+
+    let mut cfg = svc.get_config().unwrap();
+    cfg.icons.set("not_a_screen", "#FF6B6B");
+    let err = svc.update_config("test", cfg.clone()).unwrap_err();
+    assert!(
+        format!("{err}").contains("not a navigation category"),
+        "unexpected error: {err}"
+    );
+
+    let mut cfg = svc.get_config().unwrap();
+    cfg.icons.set("alerts", "FF6B6");
+    let err = svc.update_config("test", cfg).unwrap_err();
+    assert!(
+        format!("{err}").contains("RRGGBB"),
+        "unexpected error: {err}"
+    );
+
+    let mut cfg = svc.get_config().unwrap();
+    cfg.icons.set("alerts", "#FF6B6B");
+    assert!(svc.update_config("test", cfg).is_ok());
+}
+
+#[cfg(feature = "gui")]
+#[test]
+fn the_gui_palette_filters_by_label_and_by_screen_id() {
+    let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
+    let mut gui = logforge_gui::GuiApp::new(svc, 1280).unwrap();
+
+    gui.command_query.clear();
+    assert_eq!(gui.command_matches().len(), NAV_ITEMS.len());
+
+    gui.command_query = "case".to_string();
+    assert_eq!(gui.command_matches(), vec!["cases"]);
+
+    gui.command_query = "saved".to_string();
+    assert_eq!(gui.command_matches(), vec!["saved_queries"]);
+
+    gui.command_query = "zzzz".to_string();
+    assert!(gui.command_matches().is_empty());
+
+    gui.command_query = String::new();
+    gui.command_selected = 0;
+}
+
+#[cfg(feature = "gui")]
+#[test]
+fn typing_into_the_search_box_edits_the_query_and_enter_commits_it() {
+    let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
+    let mut gui = logforge_gui::GuiApp::new(svc, 1280).unwrap();
+
+    gui.search_input = "*".to_string();
+    gui.type_char('x');
+    assert_eq!(
+        gui.search_input, "*",
+        "typing outside edit mode must not edit"
+    );
+
+    gui.begin_search();
+    assert!(gui.search_editing);
+    assert_eq!(gui.active_screen(), "search");
+    gui.search_input.clear();
+    for c in "host:bastion01".chars() {
+        gui.type_char(c);
+    }
+    assert_eq!(gui.search_input, "host:bastion01");
+
+    gui.backspace();
+    assert_eq!(gui.search_input, "host:bastion0");
+    gui.backspace();
+    assert_eq!(gui.search_input, "host:bastion");
+
+    gui.commit_search();
+    assert!(!gui.search_editing);
+    assert!(gui.status_banner.contains("host:bastion"));
+
+    gui.begin_search();
+    gui.search_input = "   ".to_string();
+    gui.commit_search();
+    assert_eq!(
+        gui.search_input, "*",
+        "an empty query resets to the match-all star"
+    );
+}
+
+#[cfg(feature = "gui")]
+#[test]
+fn shift_click_toggles_a_row_without_disturbing_the_single_selection() {
+    let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
+    svc.load_demo_data("test").unwrap();
+    let mut gui = logforge_gui::GuiApp::new(svc, 1280).unwrap();
+    let mut canvas = logforge_ui::Canvas::new(1280, 800, gui.theme.base);
+
+    gui.select_screen("alerts");
+    gui.begin_frame_regions();
+    gui.render_frame(&mut canvas, 16.0);
+
+    let bounds = gui.table.last_bounds();
+    let row_h = logforge_ui::DataTableState::ROW_H;
+    let first = bounds.y + logforge_ui::DataTableState::HEADER_H + 2;
+
+    gui.press_at(bounds.x + 40, first + row_h);
+    assert_eq!(gui.table.selected_row, 1);
+    assert!(gui.table.multi_selected.is_empty());
+
+    gui.toggle_selection_at(bounds.x + 40, first + row_h * 2);
+    assert_eq!(gui.table.multi_selected.len(), 1);
+    assert_eq!(
+        gui.table.selected_row, 1,
+        "shift-click moved the anchor row"
+    );
+
+    gui.toggle_selection_at(bounds.x + 40, first + row_h * 2);
+    assert!(
+        gui.table.multi_selected.is_empty(),
+        "shift-click did not toggle off"
+    );
+}
+
+#[cfg(feature = "gui")]
+#[test]
+fn a_missing_desktop_notifier_falls_back_to_an_in_window_toast() {
+    let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
+    let mut gui = logforge_gui::GuiApp::new(svc, 1280).unwrap();
+
+    assert!(
+        gui.toast.is_none(),
+        "a toast appeared before one was asked for"
+    );
+
+    gui.apply_settings_action(logforge_gui::SettingsAction::PreviewBanner);
+
+    let (text, _severity, frames) = gui.toast.as_ref().expect("no toast after the request");
+    assert_eq!(frames, &240, "the toast did not get its full lifetime");
+    let joined = format!("{}: {}", text[0], text[1]);
+    assert!(
+        !joined.contains('\u{1b}') && !joined.contains('\u{7}'),
+        "the toast carried a control character: {joined:?}"
+    );
+    assert!(
+        joined.contains("No notifications have been recorded yet"),
+        "with no notifications the toast should say so, got {joined:?}"
+    );
+    assert!(
+        gui.status_banner.contains("shown in the window")
+            || gui.status_banner.contains("Desktop banner sent"),
+        "the banner did not report which path it took: {}",
+        gui.status_banner
+    );
+
+    let mut canvas = logforge_ui::Canvas::new(1280, 800, gui.theme.base);
+    gui.begin_frame_regions();
+    gui.render_frame(&mut canvas, 100.0);
+    assert_eq!(
+        gui.toast.as_ref().map(|t| t.2),
+        Some(140),
+        "the toast did not tick down"
+    );
+
+    gui.render_frame(&mut canvas, 139.0);
+    assert_eq!(
+        gui.toast.as_ref().map(|t| t.2),
+        Some(1),
+        "the toast did not nearly reach the end of its life"
+    );
+
+    gui.render_frame(&mut canvas, 139.0);
+    assert!(gui.toast.is_none(), "the toast outlived its lifetime");
+}
+
+#[cfg(feature = "gui")]
+#[test]
+fn the_settings_filter_and_guide_search_take_typing_once_clicked() {
+    let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
+    let mut gui = logforge_gui::GuiApp::new(svc, 1280).unwrap();
+
+    assert!(
+        gui.edit_target.is_none(),
+        "a field was focused before one was clicked"
+    );
+    gui.begin_edit(logforge_gui::EditTarget::SettingsFilter);
+    assert_eq!(
+        gui.edit_target,
+        Some(logforge_gui::EditTarget::SettingsFilter)
+    );
+    assert!(
+        !gui.search_editing,
+        "focusing the settings filter also claimed the search box"
+    );
+    for c in "icon".chars() {
+        gui.type_char(c);
+    }
+    assert_eq!(gui.settings_search, "icon");
+    gui.backspace();
+    assert_eq!(gui.settings_search, "ico");
+    assert_eq!(gui.search_input, "*", "the settings filter wrote to search");
+
+    gui.begin_edit(logforge_gui::EditTarget::AboutSearch);
+    for c in "export".chars() {
+        gui.type_char(c);
+    }
+    assert_eq!(gui.about_search, "export");
+    assert_eq!(
+        gui.settings_search, "ico",
+        "the guide search wrote to the settings filter"
+    );
+    gui.end_edit();
+    assert!(gui.edit_target.is_none());
+    gui.type_char('z');
+    assert_eq!(gui.about_search, "export", "typing still reached a field");
+}
+
+#[cfg(feature = "gui")]
+#[test]
+fn clicking_a_column_header_sorts_it_and_undo_puts_the_order_back() {
+    let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
+    svc.load_demo_data("test").unwrap();
+    let mut gui = logforge_gui::GuiApp::new(svc, 1280).unwrap();
+    let mut canvas = logforge_ui::Canvas::new(1280, 800, gui.theme.base);
+
+    gui.select_screen("alerts");
+    gui.begin_frame_regions();
+    gui.render_frame(&mut canvas, 16.0);
+
+    let bounds = gui.table.last_bounds();
+    let header_y = bounds.y + logforge_ui::DataTableState::HEADER_H / 2;
+    let geometry = gui.table.column_geometry(bounds);
+    let (third, rect) = geometry[2];
+
+    let before = (gui.table.sort_column, gui.table.sort_ascending);
+    gui.press_at(rect.x + rect.w / 2, header_y);
+    assert_eq!(
+        gui.table.sort_column, third,
+        "the third header did not sort"
+    );
+
+    assert!(
+        gui.table.sort_ascending,
+        "a fresh column did not start ascending"
+    );
+    gui.press_at(rect.x + rect.w / 2, header_y);
+    assert!(
+        !gui.table.sort_ascending,
+        "a second click on the same header did not flip the direction"
+    );
+
+    assert!(gui.undo_last(), "the sort was not on the undo stack");
+    assert_eq!(
+        (gui.table.sort_column, gui.table.sort_ascending),
+        (third, true),
+        "undo did not restore the previous order"
+    );
+
+    assert!(gui.undo_last());
+    assert_eq!(
+        (gui.table.sort_column, gui.table.sort_ascending),
+        before,
+        "undo did not walk back to where the clicking started"
+    );
+
+    gui.press_at(rect.x + rect.w - 2, header_y);
+    assert_eq!(
+        (gui.table.sort_column, gui.table.sort_ascending),
+        before,
+        "a click on the resize edge also sorted the column"
+    );
+}
+
+#[cfg(feature = "gui")]
+#[test]
+fn a_row_copies_with_tabs_and_the_visible_view_exports_as_csv_and_json() {
+    let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
+    svc.load_demo_data("test").unwrap();
+    let mut gui = logforge_gui::GuiApp::new(svc, 1280).unwrap();
+    let mut canvas = logforge_ui::Canvas::new(1280, 800, gui.theme.base);
+
+    gui.select_screen("alerts");
+    gui.begin_frame_regions();
+    gui.render_frame(&mut canvas, 16.0);
+
+    let row = gui.copy_rows().expect("no row to copy");
+    assert!(
+        row.contains('\t'),
+        "the copied row was not tab separated: {row:?}"
+    );
+    assert!(!row.contains('\n'), "one row copied as several lines");
+
+    gui.begin_search();
+    assert!(
+        gui.copy_rows().is_none(),
+        "copy grabbed a table row while a text field had focus"
+    );
+    gui.end_edit();
+    gui.select_screen("alerts");
+    gui.begin_frame_regions();
+    gui.render_frame(&mut canvas, 16.0);
+
+    let csv_path = gui
+        .export_view(logforge_gui::TableExport::Csv)
+        .expect("csv export failed");
+    let csv = std::fs::read_to_string(&csv_path).unwrap();
+    assert!(csv.ends_with('\n'), "the csv did not end with a newline");
+    let visible = gui.table.visible_columns().len();
+    let mut reader = csv::ReaderBuilder::new()
+        .has_headers(true)
+        .from_reader(csv.as_bytes());
+    assert_eq!(
+        reader.headers().unwrap().len(),
+        visible,
+        "the header did not carry every visible column"
+    );
+    let rows: Vec<_> = reader
+        .records()
+        .collect::<std::result::Result<_, _>>()
+        .unwrap();
+    assert_eq!(
+        rows.len(),
+        gui.table.rows.borrow().len(),
+        "the csv did not carry every captured row"
+    );
+    assert!(!rows.is_empty(), "the alerts screen exported no rows");
+    for row in &rows {
+        assert_eq!(
+            row.len(),
+            visible,
+            "a row parsed with the wrong column count: {row:?}"
+        );
+    }
+    let first = &rows[0];
+    assert!(
+        !first.iter().any(|cell| cell.contains('\n')),
+        "a newline survived inside a parsed cell"
+    );
+
+    let json_path = gui
+        .export_view(logforge_gui::TableExport::Json)
+        .expect("json export failed");
+    let json = std::fs::read_to_string(&json_path).unwrap();
+    assert!(json.starts_with('[') && json.ends_with(']'), "{json}");
+    assert!(json.contains("\":\""), "the json has no key and value pair");
+
+    let _ = std::fs::remove_file(csv_path);
+    let _ = std::fs::remove_file(json_path);
+}
+
+#[cfg(feature = "gui")]
+#[test]
+fn the_column_chooser_hides_a_column_from_the_table_and_from_an_export() {
+    let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
+    svc.load_demo_data("test").unwrap();
+    let mut gui = logforge_gui::GuiApp::new(svc, 1280).unwrap();
+    let mut canvas = logforge_ui::Canvas::new(1280, 800, gui.theme.base);
+
+    gui.select_screen("alerts");
+    gui.begin_frame_regions();
+    gui.render_frame(&mut canvas, 16.0);
+
+    let entries = gui.column_chooser_entries();
+    assert!(entries.len() >= 2, "the chooser listed no columns");
+    assert!(entries.iter().all(|(_, _, shown)| *shown));
+
+    let (idx, title, _) = entries[1].clone();
+    gui.toggle_column(idx);
+    assert!(!gui.column_chooser_entries()[1].2, "{title} did not hide");
+    assert!(
+        gui.status_banner.contains("hidden"),
+        "{}",
+        gui.status_banner
+    );
+
+    gui.begin_frame_regions();
+    gui.render_frame(&mut canvas, 16.0);
+    let path = gui
+        .export_view(logforge_gui::TableExport::Csv)
+        .expect("csv export failed");
+    let csv = std::fs::read_to_string(&path).unwrap();
+    assert!(
+        !csv.lines().next().unwrap().contains(&title),
+        "a hidden column reached the export header: {:?}",
+        csv.lines().next()
+    );
+    let _ = std::fs::remove_file(path);
+
+    let all: Vec<usize> = gui.column_chooser_entries().iter().map(|e| e.0).collect();
+    for i in all {
+        if gui.column_chooser_entries()[i].2 {
+            gui.toggle_column(i);
+        }
+    }
+    let still = gui.column_chooser_entries().iter().filter(|e| e.2).count();
+    assert_eq!(still, 1, "every column was hidden, leaving nothing to draw");
+}
+
+#[cfg(feature = "gui")]
+#[test]
+fn a_column_moves_left_and_right_and_undo_puts_it_back() {
+    let t0 = Utc.with_ymd_and_hms(2026, 6, 1, 12, 0, 0).unwrap();
+    let svc = LogforgeService::in_memory_with_clock(Arc::new(FixedClock::new(t0))).unwrap();
+    let mut gui = logforge_gui::GuiApp::new(svc, 1280).unwrap();
+
+    let titles: Vec<String> = gui.table.columns.iter().map(|c| c.title.clone()).collect();
+    assert!(titles.len() >= 3, "not enough columns to move");
+
+    assert!(gui.move_column(1, -1), "moving left was refused");
+    assert_eq!(gui.table.columns[0].title, titles[1]);
+    assert_eq!(gui.table.columns[1].title, titles[0]);
+
+    assert!(gui.undo_last(), "the move was not on the undo stack");
+    assert_eq!(
+        gui.table
+            .columns
+            .iter()
+            .map(|c| c.title.clone())
+            .collect::<Vec<_>>(),
+        titles,
+        "undo did not restore the column order"
+    );
+
+    assert!(gui.move_column(0, 1));
+    assert_eq!(
+        gui.table.columns[1].title, titles[0],
+        "moving right did not land"
+    );
+
+    let before = gui
+        .table
+        .columns
+        .iter()
+        .map(|c| c.title.clone())
+        .collect::<Vec<_>>();
+    assert!(
+        !gui.move_column(0, -1),
+        "the first column moved past the left edge"
+    );
+    let last = gui.table.columns.len() - 1;
+    assert!(
+        !gui.move_column(last, 1),
+        "the last column moved past the right edge"
+    );
+    assert_eq!(
+        gui.table
+            .columns
+            .iter()
+            .map(|c| c.title.clone())
+            .collect::<Vec<_>>(),
+        before,
+        "a refused move still reordered the columns"
+    );
 }

@@ -1,163 +1,108 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1080" viewBox="0 0 1480 1080">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="2296" viewBox="0 0 720 2296" role="img" aria-label="Six rule types">
 <defs>
-<filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
-<feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0B0F14" flood-opacity="0.10"/>
+<pattern id="minor" width="8" height="8" patternUnits="userSpaceOnUse">
+<path d="M8 0H0V8" fill="none" stroke="#262626" stroke-width="0.5"/>
+</pattern>
+<pattern id="major" width="40" height="40" patternUnits="userSpaceOnUse">
+<rect width="40" height="40" fill="url(#minor)"/>
+<path d="M40 0H0V40" fill="none" stroke="#313131" stroke-width="0.8"/>
+</pattern>
+<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#333333"/>
+<stop offset="1" stop-color="#232323"/>
+</linearGradient>
+<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0.5"/>
+<stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.05"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="0.2"/>
+</linearGradient>
+<filter id="soft" x="-10%" y="-10%" width="120%" height="125%">
+<feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.5"/>
 </filter>
 </defs>
-<rect x="0" y="0" width="1480" height="1080" fill="#FFFFFF"/>
-<text x="40" y="42" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#0B0F14">Stateful Correlation Rule Engine (logforge-detect)</text>
-<text x="40" y="62" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#0B0F14">Six correlation evaluators over NormalizedEvent streams with SQLite window persistence across restarts</text>
-<rect x="808" y="20" width="150" height="28" rx="6" fill="#E0A526" stroke="#D0D7E6"/>
-<text x="883" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">Focus: Engine Core</text>
-<rect x="966" y="20" width="150" height="28" rx="6" fill="#115E67" stroke="#D0D7E6"/>
-<text x="1041" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">Six Rule Evaluators</text>
-<rect x="1124" y="20" width="150" height="28" rx="6" fill="#1B5E3A" stroke="#D0D7E6"/>
-<text x="1199" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">SQLite Persistence</text>
-<rect x="1282" y="20" width="150" height="28" rx="6" fill="#B3261E" stroke="#D0D7E6"/>
-<text x="1357" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">Alert Output</text>
-<rect x="40" y="100" width="1400" height="240" rx="8" fill="#F2F6F9" stroke="#D0D7E6" stroke-width="1.2"/>
-<rect x="40" y="100" width="179" height="36" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2"/>
-<text x="54" y="122" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Rule Packs &amp; Evaluation</text>
-<rect x="40" y="380" width="1400" height="380" rx="8" fill="#F1F8F8" stroke="#D0D7E6" stroke-width="1.2"/>
-<rect x="40" y="380" width="176" height="36" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2"/>
-<text x="54" y="402" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Six RuleKind Evaluators</text>
-<rect x="40" y="800" width="1400" height="200" rx="8" fill="#F2F8F5" stroke="#D0D7E6" stroke-width="1.2"/>
-<rect x="40" y="800" width="189" height="36" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2"/>
-<text x="54" y="822" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Checkpointing &amp; Dispatch</text>
-<rect x="80" y="180" width="340" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="80" y="180" width="340" height="24" rx="6" fill="#284B63"/>
-<rect x="80" y="192" width="340" height="12" fill="#284B63"/>
-<circle cx="99" cy="192" r="9" fill="#FFFFFF" stroke="#284B63"/>
-<text x="99" y="196" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">1</text>
-<text x="94" y="224" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Starter &amp; Custom RulePacks</text>
-<text x="94" y="240" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">8 bundled ATT&amp;CK rules plus JSON pack validate, diff, import,</text>
-<text x="94" y="254" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">and version history.</text>
-<text x="94" y="272" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">starter rule pack · rule import</text>
-<rect x="500" y="180" width="340" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="500" y="180" width="340" height="24" rx="6" fill="#E0A526"/>
-<rect x="500" y="192" width="340" height="12" fill="#E0A526"/>
-<circle cx="519" cy="192" r="9" fill="#FFFFFF" stroke="#E0A526"/>
-<text x="519" y="196" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">2</text>
-<text x="514" y="224" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">CorrelationEngine</text>
-<text x="514" y="240" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Compiles rule queries via logforge-query and evaluates</text>
-<text x="514" y="254" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">events in timestamp order.</text>
-<text x="514" y="272" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">evaluate_event · check_absences</text>
-<rect x="960" y="180" width="340" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="960" y="180" width="340" height="24" rx="6" fill="#284B63"/>
-<rect x="960" y="192" width="340" height="12" fill="#284B63"/>
-<circle cx="979" cy="192" r="9" fill="#FFFFFF" stroke="#284B63"/>
-<text x="979" y="196" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">3</text>
-<text x="974" y="224" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">Historical Dry-Run Tester</text>
-<text x="974" y="240" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Replays stored events against a candidate rule without</text>
-<text x="974" y="254" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">mutating alerts or state.</text>
-<text x="974" y="272" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">dry_run_rule · rule test &lt;id&gt;</text>
-<rect x="80" y="440" width="340" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="80" y="440" width="340" height="24" rx="6" fill="#115E67"/>
-<rect x="80" y="452" width="340" height="12" fill="#115E67"/>
-<circle cx="99" cy="452" r="9" fill="#FFFFFF" stroke="#115E67"/>
-<text x="99" y="456" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">4</text>
-<text x="94" y="484" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">1. Threshold</text>
-<text x="94" y="500" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Fires at &gt;= threshold matches per group_key in</text>
-<text x="94" y="514" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">window_seconds with cooldown.</text>
-<text x="94" y="532" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">threshold · window_seconds</text>
-<rect x="500" y="440" width="340" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="500" y="440" width="340" height="24" rx="6" fill="#115E67"/>
-<rect x="500" y="452" width="340" height="12" fill="#115E67"/>
-<circle cx="519" cy="452" r="9" fill="#FFFFFF" stroke="#115E67"/>
-<text x="519" y="456" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">5</text>
-<text x="514" y="484" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">2. Ordered Sequence</text>
-<text x="514" y="500" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Advances per-key progress across 2+ ordered step queries</text>
-<text x="514" y="514" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">within window_seconds.</text>
-<text x="514" y="532" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">steps: Vec&lt;String&gt; · group_key</text>
-<rect x="960" y="440" width="340" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="960" y="440" width="340" height="24" rx="6" fill="#115E67"/>
-<rect x="960" y="452" width="340" height="12" fill="#115E67"/>
-<circle cx="979" cy="452" r="9" fill="#FFFFFF" stroke="#115E67"/>
-<text x="979" y="456" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">6</text>
-<text x="974" y="484" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">3. Rate Change</text>
-<text x="974" y="500" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Fires when short_window_rate &gt;= factor *</text>
-<text x="974" y="514" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">baseline_window_rate and &gt;= min_events.</text>
-<text x="974" y="532" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">factor · short_window_seconds</text>
-<rect x="80" y="620" width="340" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="80" y="620" width="340" height="24" rx="6" fill="#115E67"/>
-<rect x="80" y="632" width="340" height="12" fill="#115E67"/>
-<circle cx="99" cy="632" r="9" fill="#FFFFFF" stroke="#115E67"/>
-<text x="99" y="636" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">7</text>
-<text x="94" y="664" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">4. First Seen</text>
-<text x="94" y="680" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Records observed value_field per scope_field and fires on</text>
-<text x="94" y="694" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">unseen post-baseline value.</text>
-<text x="94" y="712" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">value_field · scope_field</text>
-<rect x="500" y="620" width="340" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="500" y="620" width="340" height="24" rx="6" fill="#115E67"/>
-<rect x="500" y="632" width="340" height="12" fill="#115E67"/>
-<circle cx="519" cy="632" r="9" fill="#FFFFFF" stroke="#115E67"/>
-<text x="519" y="636" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">8</text>
-<text x="514" y="664" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">5. Absence (Heartbeat)</text>
-<text x="514" y="680" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Tracks last timestamp per group_key and fires when silence</text>
-<text x="514" y="694" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">&gt; max_silence_seconds.</text>
-<text x="514" y="712" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">max_silence_seconds</text>
-<rect x="960" y="620" width="340" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="960" y="620" width="340" height="24" rx="6" fill="#115E67"/>
-<rect x="960" y="632" width="340" height="12" fill="#115E67"/>
-<circle cx="979" cy="632" r="9" fill="#FFFFFF" stroke="#115E67"/>
-<text x="979" y="636" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">9</text>
-<text x="974" y="664" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">6. Distinct Count</text>
-<text x="974" y="680" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Fires when one group_key touches &gt;= threshold distinct</text>
-<text x="974" y="694" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">values in window_seconds.</text>
-<text x="974" y="712" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">distinct_field · threshold</text>
-<rect x="80" y="860" width="340" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="80" y="860" width="340" height="24" rx="6" fill="#1B5E3A"/>
-<rect x="80" y="872" width="340" height="12" fill="#1B5E3A"/>
-<circle cx="99" cy="872" r="9" fill="#FFFFFF" stroke="#1B5E3A"/>
-<text x="99" y="876" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">10</text>
-<text x="94" y="904" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">SQLite Window Persistence</text>
-<text x="94" y="920" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Saves open buckets, sequence progress, and seen sets to</text>
-<text x="94" y="934" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">rule_state.json.</text>
-<text x="94" y="952" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">PersistedRuleState · rule_state</text>
-<rect x="960" y="860" width="340" height="120" rx="8" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="1.2" filter="url(#cardShadow)"/>
-<rect x="960" y="860" width="340" height="24" rx="6" fill="#B3261E"/>
-<rect x="960" y="872" width="340" height="12" fill="#B3261E"/>
-<circle cx="979" cy="872" r="9" fill="#FFFFFF" stroke="#B3261E"/>
-<text x="979" y="876" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#0B0F14">11</text>
-<text x="974" y="904" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B0F14">FiredAlert Dispatch</text>
-<text x="974" y="920" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">Sends rule_id, severity, group_key, and matched event_ids to</text>
-<text x="974" y="934" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">raise_or_merge_alert.</text>
-<text x="974" y="952" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#0B0F14">FiredAlert · alerts</text>
-<path d="M 250.0 180.0 L 250.0 160.0 Q 250.0 150.0 260.0 150.0 L 592.0 150.0 Q 602.0 150.0 602.0 160.0 L 602.0 180.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
-<polygon points="602.0,180.0 597.8,172.0 606.2,172.0" fill="#1E3A8A"/>
-<path d="M 806.0 180.0 L 806.0 168.0 Q 806.0 160.0 814.0 160.0 L 1054.0 160.0 Q 1062.0 160.0 1062.0 168.0 L 1062.0 180.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
-<polygon points="1062.0,180.0 1057.8,172.0 1066.2,172.0" fill="#1E3A8A"/>
-<path d="M 534.0 300.0 L 534.0 330.0 Q 534.0 340.0 524.0 340.0 L 30.0 340.0 Q 20.0 340.0 20.0 350.0 L 20.0 490.0 Q 20.0 500.0 30.0 500.0 L 80.0 500.0 L 80.0 500.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
-<polygon points="80.0,500.0 80.0,500.0 80.0,500.0" fill="#1E3A8A"/>
-<path d="M 653.0 300.0 L 653.0 333.2 Q 653.0 340.0 659.8 340.0 L 663.2 340.0 Q 670.0 340.0 670.0 346.8 L 670.0 440.0 L 670.0 440.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
-<polygon points="670.0,440.0 670.0,440.0 670.0,440.0" fill="#1E3A8A"/>
-<path d="M 772.0 300.0 L 772.0 320.0 Q 772.0 330.0 782.0 330.0 L 1120.0 330.0 Q 1130.0 330.0 1130.0 340.0 L 1130.0 440.0 L 1130.0 440.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
-<polygon points="1130.0,440.0 1130.0,440.0 1130.0,440.0" fill="#1E3A8A"/>
-<path d="M 568.0 300.0 L 568.0 350.0 Q 568.0 360.0 558.0 360.0 L 470.0 360.0 Q 460.0 360.0 460.0 370.0 L 460.0 670.0 Q 460.0 680.0 450.0 680.0 L 420.0 680.0 L 420.0 680.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
-<polygon points="420.0,680.0 420.0,680.0 420.0,680.0" fill="#1E3A8A"/>
-<path d="M 250.0 740.0 L 250.0 832.0 Q 250.0 840.0 250.0 848.0 L 250.0 860.0 L 250.0 860.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
-<polygon points="250.0,860.0 250.0,860.0 250.0,860.0" fill="#1E3A8A"/>
-<path d="M 670.0 740.0 L 670.0 790.0 Q 670.0 800.0 680.0 800.0 L 1120.0 800.0 Q 1130.0 800.0 1130.0 810.0 L 1130.0 860.0 L 1130.0 860.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
-<polygon points="1130.0,860.0 1130.0,860.0 1130.0,860.0" fill="#1E3A8A"/>
-<path d="M 1300.0 680.0 L 1430.0 680.0 Q 1440.0 680.0 1440.0 690.0 L 1440.0 892.0 Q 1440.0 902.0 1430.0 902.0 L 1300.0 902.0 L 1300.0 902.0" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
-<polygon points="1300.0,902.0 1300.0,902.0 1300.0,902.0" fill="#1E3A8A"/>
-<rect x="382.5" y="141.0" width="87.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
-<text x="426.0" y="153.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">validated rules</text>
-<rect x="890.5" y="151.0" width="87.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
-<text x="934.0" y="163.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">isolated replay</text>
-<rect x="147.0" y="331.0" width="84.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
-<text x="189.0" y="343.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">threshold eval</text>
-<rect x="627.5" y="355.0" width="85.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
-<text x="670.0" y="367.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">sequence eval</text>
-<rect x="941.5" y="321.0" width="99.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
-<text x="991.0" y="333.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">rate_change eval</text>
-<rect x="417.5" y="415.0" width="85.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
-<text x="460.0" y="427.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">first_seen eval</text>
-<rect x="196.0" y="782.0" width="108.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
-<text x="250.0" y="794.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">export_states JSON</text>
-<rect x="850.0" y="791.0" width="108.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
-<text x="904.0" y="803.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">FiredAlert matches</text>
-<rect x="1327.5" y="893.0" width="95.0" height="18.0" rx="4" fill="#FFFFFF" stroke="#D0D7E6" stroke-width="0.8"/>
-<text x="1375.0" y="905.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">distinct matches</text>
-<text x="40" y="1058" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#0B0F14">LogForge-SIEM  |  Sonix Devs  |  5 Detection rules  |  Local-first Rust SIEM over SQLite WAL</text>
+<rect width="720" height="2296" fill="#1E1E1E"/>
+<rect width="720" height="2296" fill="url(#major)"/>
+<text x="40" y="58" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="34" font-weight="700" fill="#FFFFFF">Six rule types</text>
+<text x="40" y="96" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">Each rule type keeps its own window state and survives a</text>
+<text x="40" y="126" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">restart.</text>
+<path d="M 60.0 190.0L 660.0 190.0C 671.0 190.0 680.0 199.0 680.0 210.0L 680.0 1622.0C 680.0 1633.0 671.0 1642.0 660.0 1642.0L 60.0 1642.0C 49.0 1642.0 40.0 1633.0 40.0 1622.0L 40.0 210.0C 40.0 199.0 49.0 190.0 60.0 190.0Z" fill="url(#glass)" stroke="#5A5A5A" stroke-width="1.2" filter="url(#soft)"/>
+<path d="M 60.0 190.0L 660.0 190.0C 671.0 190.0 680.0 199.0 680.0 210.0L 680.0 234.0C 680.0 245.0 671.0 254.0 660.0 254.0L 60.0 254.0C 49.0 254.0 40.0 245.0 40.0 234.0L 40.0 210.0C 40.0 199.0 49.0 190.0 60.0 190.0Z" fill="#4CC796" fill-opacity="0.22"/>
+<path d="M 60.0 190.0L 660.0 190.0C 671.0 190.0 680.0 199.0 680.0 210.0L 680.0 234.0C 680.0 245.0 671.0 254.0 660.0 254.0L 60.0 254.0C 49.0 254.0 40.0 245.0 40.0 234.0L 40.0 210.0C 40.0 199.0 49.0 190.0 60.0 190.0Z" fill="none" stroke="#4CC796" stroke-width="1.2" stroke-opacity="0.7"/>
+<text x="60" y="231" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF">Evaluators</text>
+<path d="M 60.0 1682.0L 660.0 1682.0C 671.0 1682.0 680.0 1691.0 680.0 1702.0L 680.0 2186.0C 680.0 2197.0 671.0 2206.0 660.0 2206.0L 60.0 2206.0C 49.0 2206.0 40.0 2197.0 40.0 2186.0L 40.0 1702.0C 40.0 1691.0 49.0 1682.0 60.0 1682.0Z" fill="url(#glass)" stroke="#5A5A5A" stroke-width="1.2" filter="url(#soft)"/>
+<path d="M 60.0 1682.0L 660.0 1682.0C 671.0 1682.0 680.0 1691.0 680.0 1702.0L 680.0 1726.0C 680.0 1737.0 671.0 1746.0 660.0 1746.0L 60.0 1746.0C 49.0 1746.0 40.0 1737.0 40.0 1726.0L 40.0 1702.0C 40.0 1691.0 49.0 1682.0 60.0 1682.0Z" fill="#F07AA3" fill-opacity="0.22"/>
+<path d="M 60.0 1682.0L 660.0 1682.0C 671.0 1682.0 680.0 1691.0 680.0 1702.0L 680.0 1726.0C 680.0 1737.0 671.0 1746.0 660.0 1746.0L 60.0 1746.0C 49.0 1746.0 40.0 1737.0 40.0 1726.0L 40.0 1702.0C 40.0 1691.0 49.0 1682.0 60.0 1682.0Z" fill="none" stroke="#F07AA3" stroke-width="1.2" stroke-opacity="0.7"/>
+<text x="60" y="1723" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF">State and dispatch</text>
+<path d="M 74.0 262.0L 646.0 262.0C 653.7 262.0 660.0 268.3 660.0 276.0L 660.0 448.0C 660.0 455.7 653.7 462.0 646.0 462.0L 74.0 462.0C 66.3 462.0 60.0 455.7 60.0 448.0L 60.0 276.0C 60.0 268.3 66.3 262.0 74.0 262.0Z" fill="url(#glass)" stroke="#5A5A5A" stroke-width="1"/>
+<path d="M 74.0 262.0L 646.0 262.0C 653.7 262.0 660.0 268.3 660.0 276.0L 660.0 448.0C 660.0 455.7 653.7 462.0 646.0 462.0L 74.0 462.0C 66.3 462.0 60.0 455.7 60.0 448.0L 60.0 276.0C 60.0 268.3 66.3 262.0 74.0 262.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
+<rect x="61" y="263" width="598" height="4" rx="2" fill="#4CC796" fill-opacity="0.9"/>
+<circle cx="94" cy="306" r="16" fill="#4CC796" fill-opacity="0.25" stroke="#4CC796"/>
+<text x="94" y="313" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">1</text>
+<text x="120" y="314" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#FFFFFF">threshold</text>
+<text x="88" y="354" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">Count of matching events reaches the threshold</text>
+<text x="88" y="384" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">inside the window.</text>
+<text x="88" y="420" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#9E9E9E">threshold · window_seconds</text>
+<path d="M 74.0 494.0L 646.0 494.0C 653.7 494.0 660.0 500.3 660.0 508.0L 660.0 680.0C 660.0 687.7 653.7 694.0 646.0 694.0L 74.0 694.0C 66.3 694.0 60.0 687.7 60.0 680.0L 60.0 508.0C 60.0 500.3 66.3 494.0 74.0 494.0Z" fill="url(#glass)" stroke="#5A5A5A" stroke-width="1"/>
+<path d="M 74.0 494.0L 646.0 494.0C 653.7 494.0 660.0 500.3 660.0 508.0L 660.0 680.0C 660.0 687.7 653.7 694.0 646.0 694.0L 74.0 694.0C 66.3 694.0 60.0 687.7 60.0 680.0L 60.0 508.0C 60.0 500.3 66.3 494.0 74.0 494.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
+<rect x="61" y="495" width="598" height="4" rx="2" fill="#4CC796" fill-opacity="0.9"/>
+<circle cx="94" cy="538" r="16" fill="#4CC796" fill-opacity="0.25" stroke="#4CC796"/>
+<text x="94" y="545" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">2</text>
+<text x="120" y="546" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#FFFFFF">sequence</text>
+<text x="88" y="586" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">Ordered steps match the same group key in</text>
+<text x="88" y="616" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">order.</text>
+<text x="88" y="652" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#9E9E9E">sequence · steps[]</text>
+<path d="M 74.0 726.0L 646.0 726.0C 653.7 726.0 660.0 732.3 660.0 740.0L 660.0 912.0C 660.0 919.7 653.7 926.0 646.0 926.0L 74.0 926.0C 66.3 926.0 60.0 919.7 60.0 912.0L 60.0 740.0C 60.0 732.3 66.3 726.0 74.0 726.0Z" fill="url(#glass)" stroke="#5A5A5A" stroke-width="1"/>
+<path d="M 74.0 726.0L 646.0 726.0C 653.7 726.0 660.0 732.3 660.0 740.0L 660.0 912.0C 660.0 919.7 653.7 926.0 646.0 926.0L 74.0 926.0C 66.3 926.0 60.0 919.7 60.0 912.0L 60.0 740.0C 60.0 732.3 66.3 726.0 74.0 726.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
+<rect x="61" y="727" width="598" height="4" rx="2" fill="#4CC796" fill-opacity="0.9"/>
+<circle cx="94" cy="770" r="16" fill="#4CC796" fill-opacity="0.25" stroke="#4CC796"/>
+<text x="94" y="777" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">3</text>
+<text x="120" y="778" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#FFFFFF">rate_change</text>
+<text x="88" y="818" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">The short window runs faster than the baseline</text>
+<text x="88" y="848" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">by a factor.</text>
+<text x="88" y="884" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#9E9E9E">rate_change · factor</text>
+<path d="M 74.0 958.0L 646.0 958.0C 653.7 958.0 660.0 964.3 660.0 972.0L 660.0 1144.0C 660.0 1151.7 653.7 1158.0 646.0 1158.0L 74.0 1158.0C 66.3 1158.0 60.0 1151.7 60.0 1144.0L 60.0 972.0C 60.0 964.3 66.3 958.0 74.0 958.0Z" fill="url(#glass)" stroke="#5A5A5A" stroke-width="1"/>
+<path d="M 74.0 958.0L 646.0 958.0C 653.7 958.0 660.0 964.3 660.0 972.0L 660.0 1144.0C 660.0 1151.7 653.7 1158.0 646.0 1158.0L 74.0 1158.0C 66.3 1158.0 60.0 1151.7 60.0 1144.0L 60.0 972.0C 60.0 964.3 66.3 958.0 74.0 958.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
+<rect x="61" y="959" width="598" height="4" rx="2" fill="#4CC796" fill-opacity="0.9"/>
+<circle cx="94" cy="1002" r="16" fill="#4CC796" fill-opacity="0.25" stroke="#4CC796"/>
+<text x="94" y="1009" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">4</text>
+<text x="120" y="1010" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#FFFFFF">first_seen</text>
+<text x="88" y="1050" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">A value appears that was never seen for this</text>
+<text x="88" y="1080" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">scope.</text>
+<text x="88" y="1116" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#9E9E9E">first_seen · value_field</text>
+<path d="M 74.0 1190.0L 646.0 1190.0C 653.7 1190.0 660.0 1196.3 660.0 1204.0L 660.0 1376.0C 660.0 1383.7 653.7 1390.0 646.0 1390.0L 74.0 1390.0C 66.3 1390.0 60.0 1383.7 60.0 1376.0L 60.0 1204.0C 60.0 1196.3 66.3 1190.0 74.0 1190.0Z" fill="url(#glass)" stroke="#5A5A5A" stroke-width="1"/>
+<path d="M 74.0 1190.0L 646.0 1190.0C 653.7 1190.0 660.0 1196.3 660.0 1204.0L 660.0 1376.0C 660.0 1383.7 653.7 1390.0 646.0 1390.0L 74.0 1390.0C 66.3 1390.0 60.0 1383.7 60.0 1376.0L 60.0 1204.0C 60.0 1196.3 66.3 1190.0 74.0 1190.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
+<rect x="61" y="1191" width="598" height="4" rx="2" fill="#4CC796" fill-opacity="0.9"/>
+<circle cx="94" cy="1234" r="16" fill="#4CC796" fill-opacity="0.25" stroke="#4CC796"/>
+<text x="94" y="1241" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">5</text>
+<text x="120" y="1242" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#FFFFFF">absence</text>
+<text x="88" y="1282" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">A group key goes quiet for longer than the</text>
+<text x="88" y="1312" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">allowed silence.</text>
+<text x="88" y="1348" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#9E9E9E">absence · max_silence_seconds</text>
+<path d="M 74.0 1422.0L 646.0 1422.0C 653.7 1422.0 660.0 1428.3 660.0 1436.0L 660.0 1608.0C 660.0 1615.7 653.7 1622.0 646.0 1622.0L 74.0 1622.0C 66.3 1622.0 60.0 1615.7 60.0 1608.0L 60.0 1436.0C 60.0 1428.3 66.3 1422.0 74.0 1422.0Z" fill="url(#glass)" stroke="#5A5A5A" stroke-width="1"/>
+<path d="M 74.0 1422.0L 646.0 1422.0C 653.7 1422.0 660.0 1428.3 660.0 1436.0L 660.0 1608.0C 660.0 1615.7 653.7 1622.0 646.0 1622.0L 74.0 1622.0C 66.3 1622.0 60.0 1615.7 60.0 1608.0L 60.0 1436.0C 60.0 1428.3 66.3 1422.0 74.0 1422.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
+<rect x="61" y="1423" width="598" height="4" rx="2" fill="#4CC796" fill-opacity="0.9"/>
+<circle cx="94" cy="1466" r="16" fill="#4CC796" fill-opacity="0.25" stroke="#4CC796"/>
+<text x="94" y="1473" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">6</text>
+<text x="120" y="1474" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#FFFFFF">distinct_count</text>
+<text x="88" y="1514" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">One key reaches the threshold across distinct</text>
+<text x="88" y="1544" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">values.</text>
+<text x="88" y="1580" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#9E9E9E">distinct_count · distinct_field</text>
+<path d="M 74.0 1754.0L 646.0 1754.0C 653.7 1754.0 660.0 1760.3 660.0 1768.0L 660.0 1940.0C 660.0 1947.7 653.7 1954.0 646.0 1954.0L 74.0 1954.0C 66.3 1954.0 60.0 1947.7 60.0 1940.0L 60.0 1768.0C 60.0 1760.3 66.3 1754.0 74.0 1754.0Z" fill="url(#glass)" stroke="#5A5A5A" stroke-width="1"/>
+<path d="M 74.0 1754.0L 646.0 1754.0C 653.7 1754.0 660.0 1760.3 660.0 1768.0L 660.0 1940.0C 660.0 1947.7 653.7 1954.0 646.0 1954.0L 74.0 1954.0C 66.3 1954.0 60.0 1947.7 60.0 1940.0L 60.0 1768.0C 60.0 1760.3 66.3 1754.0 74.0 1754.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
+<rect x="61" y="1755" width="598" height="4" rx="2" fill="#F07AA3" fill-opacity="0.9"/>
+<circle cx="94" cy="1798" r="16" fill="#F07AA3" fill-opacity="0.25" stroke="#F07AA3"/>
+<text x="94" y="1805" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">7</text>
+<text x="120" y="1806" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#FFFFFF">rule_state</text>
+<text x="88" y="1846" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">Open buckets, partial sequences and seen sets</text>
+<text x="88" y="1876" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">are written after each batch.</text>
+<text x="88" y="1912" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#9E9E9E">state_json</text>
+<path d="M 74.0 1986.0L 646.0 1986.0C 653.7 1986.0 660.0 1992.3 660.0 2000.0L 660.0 2172.0C 660.0 2179.7 653.7 2186.0 646.0 2186.0L 74.0 2186.0C 66.3 2186.0 60.0 2179.7 60.0 2172.0L 60.0 2000.0C 60.0 1992.3 66.3 1986.0 74.0 1986.0Z" fill="url(#glass)" stroke="#5A5A5A" stroke-width="1"/>
+<path d="M 74.0 1986.0L 646.0 1986.0C 653.7 1986.0 660.0 1992.3 660.0 2000.0L 660.0 2172.0C 660.0 2179.7 653.7 2186.0 646.0 2186.0L 74.0 2186.0C 66.3 2186.0 60.0 2179.7 60.0 2172.0L 60.0 2000.0C 60.0 1992.3 66.3 1986.0 74.0 1986.0Z" fill="none" stroke="url(#rim)" stroke-width="1"/>
+<rect x="61" y="1987" width="598" height="4" rx="2" fill="#F2A04D" fill-opacity="0.9"/>
+<circle cx="94" cy="2030" r="16" fill="#F2A04D" fill-opacity="0.25" stroke="#F2A04D"/>
+<text x="94" y="2037" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">8</text>
+<text x="120" y="2038" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#FFFFFF">FiredAlert</text>
+<text x="88" y="2078" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">Every match becomes an alert, then continues</text>
+<text x="88" y="2108" font-family="system-ui, -apple-system, Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" fill="#D0D0D0">through suppression.</text>
+<text x="88" y="2144" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="20" fill="#9E9E9E">→ alerts</text>
 </svg>

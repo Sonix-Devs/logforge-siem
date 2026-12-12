@@ -57,6 +57,7 @@ impl LogforgeService {
             limit: limit.clamp(1, 50_000),
             offset: 0,
             now,
+            summary: false,
         })?;
         dry_run_rule(&rule, &resp.events)
     }

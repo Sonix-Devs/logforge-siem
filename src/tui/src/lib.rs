@@ -14,13 +14,15 @@ use logforge_core::*;
 use logforge_report::ExportFormat;
 use logforge_service::LogforgeService;
 use logforge_ui::{ThemeTokens, NAV_ITEMS};
+use std::cell::RefCell;
 use std::io::{stdout, Write};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 mod runner;
 mod screens;
 
-pub use runner::run_tui;
+pub use crossterm::event::{KeyCode as InputKey, KeyModifiers as InputModifiers};
+pub use runner::{render_frames_headless, run_tui};
 
 pub const TUI_CAPABILITIES: &[&str] = &[
     "overview",
@@ -92,9 +94,28 @@ pub struct TuiApp {
     pub color_mode: TerminalColorMode,
     pub status_line: String,
     pub should_quit: bool,
+    overview_cache: RefCell<Option<(Instant, logforge_service::ServiceOverview)>>,
 }
 
+const OVERVIEW_TTL: Duration = Duration::from_secs(1);
+
 impl TuiApp {
+    pub fn cached_overview(&self) -> Option<logforge_service::ServiceOverview> {
+        let mut slot = self.overview_cache.borrow_mut();
+        if let Some((at, snapshot)) = slot.as_ref() {
+            if at.elapsed() < OVERVIEW_TTL {
+                return Some(snapshot.clone());
+            }
+        }
+        match self.service.overview() {
+            Ok(snapshot) => {
+                *slot = Some((Instant::now(), snapshot.clone()));
+                Some(snapshot)
+            }
+            Err(_) => None,
+        }
+    }
+
     pub fn new(service: LogforgeService, force_mono: bool) -> Result<Self> {
         let cfg = service.get_config()?;
         let selected_nav = NAV_ITEMS
@@ -114,6 +135,7 @@ impl TuiApp {
             status_line: "Ctrl+K Palette | [ Toggle Rail | / Search | a Ack Alert | q Quit"
                 .to_string(),
             should_quit: false,
+            overview_cache: RefCell::new(None),
         })
     }
 
@@ -166,6 +188,19 @@ impl TuiApp {
         match code {
             KeyCode::Char('q') => self.should_quit = true,
             KeyCode::Char('[') => self.rail_expanded = !self.rail_expanded,
+            KeyCode::Char('I') => {
+                if let Ok(mut cfg) = self.service.get_config() {
+                    cfg.icons.mode = match cfg.icons.mode {
+                        IconColorMode::Monochrome => IconColorMode::Colourful,
+                        IconColorMode::Colourful => IconColorMode::Monochrome,
+                    };
+                    let label = cfg.icons.mode.as_str();
+                    match self.service.update_config("tui", cfg) {
+                        Ok(_) => self.status_line = format!("Icon colours: {label}"),
+                        Err(e) => self.status_line = format!("Could not save icon mode: {e}"),
+                    }
+                }
+            }
             KeyCode::Char('/') => {
                 self.selected_nav = 1;
                 self.editing_query = true;
