@@ -75,8 +75,11 @@ fn main() {
         return;
     }
     let compiled = out_dir.join("app.res");
-    let compiler = resource_compiler();
-    println!("cargo:warning=using resource compiler {compiler}");
+    let Some(compiler) = resource_compiler() else {
+        println!("cargo:warning=no resource compiler was found");
+        return;
+    };
+    println!("cargo:warning=using resource compiler {}", compiler.display());
     let result = Command::new(&compiler)
         .arg("/nologo")
         .arg("/fo")
@@ -84,54 +87,61 @@ fn main() {
         .arg(&script)
         .output();
     match result {
-        Ok(done) if done.status.success() => {
+        Ok(done) if done.status.success() && compiled.exists() => {
+            println!("cargo:warning=the resource object is {}", compiled.display());
             println!("cargo:rustc-link-arg-bins={}", compiled.display());
         }
         Ok(done) => {
             let detail = String::from_utf8_lossy(&done.stderr);
-            println!("cargo:warning=the icon resource was not compiled: {detail}");
+            let out = String::from_utf8_lossy(&done.stdout);
+            println!("cargo:warning=the icon resource was not compiled: {detail} {out}");
         }
         Err(error) => {
-            println!("cargo:warning=the icon resource compiler {compiler} is unavailable: {error}");
+            println!(
+                "cargo:warning=the icon resource compiler {} is unavailable: {error}",
+                compiler.display()
+            );
         }
     }
 }
 
-fn resource_compiler() -> String {
-    if Command::new("rc.exe")
-        .arg("/?")
-        .output()
-        .map(|done| done.status.success() || !done.stdout.is_empty() || !done.stderr.is_empty())
-        .unwrap_or(false)
-    {
-        return "rc.exe".to_string();
+fn resource_compiler() -> Option<PathBuf> {
+    for name in ["rc.exe", "rc"] {
+        if Command::new(name).arg("/?").output().is_ok() {
+            return Some(PathBuf::from(name));
+        }
     }
-    let listed = Command::new("vswhere")
-        .args([
-            "-latest",
-            "-products",
-            "*",
-            "-requires",
-            "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
-            "-property",
-            "installationPath",
-        ])
-        .output();
-    if let Ok(done) = listed {
-        if done.status.success() {
-            let root = String::from_utf8_lossy(&done.stdout).trim().to_string();
-            if !root.is_empty() {
-                let bin = PathBuf::from(root).join("VC/Tools/MSVC");
-                if let Ok(entries) = std::fs::read_dir(&bin) {
-                    for entry in entries.flatten() {
-                        let candidate = entry.path().join("bin/Hostx64/x64/rc.exe");
-                        if candidate.exists() {
-                            return candidate.display().to_string();
-                        }
-                    }
+    let mut roots: Vec<PathBuf> = Vec::new();
+    if let Ok(dir) = std::env::var("VCINSTALLDIR") {
+        roots.push(PathBuf::from(dir).join("Tools/MSVC"));
+    }
+    if let Ok(sdk) = std::env::var("WindowsSdkDir") {
+        roots.push(PathBuf::from(sdk).join("bin"));
+    }
+    for base in [
+        "C:/Program Files/Microsoft Visual Studio/2022/Enterprise",
+        "C:/Program Files/Microsoft Visual Studio/2022/Professional",
+        "C:/Program Files/Microsoft Visual Studio/2022/Community",
+        "C:/Program Files/Microsoft Visual Studio/2022/BuildTools",
+        "C:/Program Files (x86)/Microsoft Visual Studio/2019/BuildTools",
+    ] {
+        roots.push(PathBuf::from(base).join("VC/Tools/MSVC"));
+    }
+    for root in roots {
+        let Ok(entries) = std::fs::read_dir(&root) else {
+            continue;
+        };
+        let mut versions: Vec<PathBuf> = entries.flatten().map(|entry| entry.path()).collect();
+        versions.sort();
+        versions.reverse();
+        for version in versions {
+            for host in ["Hostx64/x64", "Hostx86/x86"] {
+                let candidate = version.join(host).join("rc.exe");
+                if candidate.exists() {
+                    return Some(candidate);
                 }
             }
         }
     }
-    "rc.exe".to_string()
+    None
 }
