@@ -337,7 +337,9 @@ jobs:
         run: |
           set -o pipefail
           touch src/cli/build.rs
-          cargo build --release --package logforge-cli --bin logforge --target x86_64-pc-windows-msvc 2>&1 | tee build.log
+          CARGO_LOG= cargo build --release --package logforge-cli --bin logforge --target x86_64-pc-windows-msvc 2>&1 | tee build.log
+          echo "=== script output ==="
+          sed -n '/logforge-cli/,$p' build.log | head -30 || true
           code=${PIPESTATUS[0]:-$?}
           if [ "$code" -ne 0 ]; then
             tail -40 build.log | while IFS= read -r line; do
