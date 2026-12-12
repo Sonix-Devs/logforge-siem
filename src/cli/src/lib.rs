@@ -38,7 +38,8 @@ pub const CLI_CAPABILITIES: &[&str] = &[
 ];
 
 pub fn execute_cli(cli: Cli, out: &mut impl Write) -> Result<()> {
-    match cli.command.unwrap_or(Commands::Gui) {
+    let command = cli.command.unwrap_or(Commands::Gui);
+    match &command {
         Commands::Version => {
             let info = serde_json::json!({
                 "name": "LogForge-SIEM",
@@ -80,7 +81,7 @@ pub fn execute_cli(cli: Cli, out: &mut impl Write) -> Result<()> {
         }
         Commands::Completions { shell } => {
             let mut cmd = Cli::command();
-            clap_complete::generate(shell, &mut cmd, "logforge", out);
+            clap_complete::generate(*shell, &mut cmd, "logforge", out);
             return Ok(());
         }
         Commands::Manpage => {
@@ -97,7 +98,7 @@ pub fn execute_cli(cli: Cli, out: &mut impl Write) -> Result<()> {
     let service = LogforgeService::open(&db_path)?;
     let fmt = cli.format;
 
-    match cli.command {
+    match command {
         Commands::Gui => {
             #[cfg(feature = "gui")]
             {
