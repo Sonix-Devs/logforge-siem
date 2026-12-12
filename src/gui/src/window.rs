@@ -1,17 +1,23 @@
 use super::*;
 
-pub fn try_load_png_rgba(path: &Path) -> Option<(u32, u32, Vec<u8>)> {
-    let file = std::fs::File::open(path).ok()?;
-    let decoder = png::Decoder::new(std::io::BufReader::new(file));
+#[cfg(feature = "desktop-window")]
+use std::rc::Rc;
+#[cfg(feature = "desktop-window")]
+use winit::window::Window;
+
+const WINDOW_ICON_PNG: &[u8] = include_bytes!("../../../assets/icon/icon-256.png");
+
+pub fn decode_png_rgba(bytes: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
+    let decoder = png::Decoder::new(std::io::Cursor::new(bytes));
     let mut reader = decoder.read_info().ok()?;
     let mut buf = vec![0; reader.output_buffer_size()?];
     let info = reader.next_frame(&mut buf).ok()?;
-    let bytes = &buf[..info.buffer_size()];
+    let pixels = &buf[..info.buffer_size()];
     let rgba = match info.color_type {
-        png::ColorType::Rgba => bytes.to_vec(),
+        png::ColorType::Rgba => pixels.to_vec(),
         png::ColorType::Rgb => {
             let mut out = Vec::with_capacity((info.width * info.height * 4) as usize);
-            for &[r, g, b] in bytes.as_chunks::<3>().0 {
+            for &[r, g, b] in pixels.as_chunks::<3>().0 {
                 out.extend_from_slice(&[r, g, b, 255]);
             }
             out
@@ -23,22 +29,66 @@ pub fn try_load_png_rgba(path: &Path) -> Option<(u32, u32, Vec<u8>)> {
 
 #[cfg(feature = "desktop-window")]
 fn window_icon() -> Option<winit::window::Icon> {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/icon/icon-256.png");
-    let (width, height, rgba) = try_load_png_rgba(&path)?;
+    let (width, height, rgba) = decode_png_rgba(WINDOW_ICON_PNG)?;
     winit::window::Icon::from_rgba(rgba, width, height).ok()
+}
+
+#[cfg(any(feature = "desktop-window", test))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct FrameSize {
+    width: u32,
+    height: u32,
+}
+
+#[cfg(any(feature = "desktop-window", test))]
+impl FrameSize {
+    fn from_physical(width: u32, height: u32) -> Option<Self> {
+        if width == 0 || height == 0 {
+            return None;
+        }
+        Some(Self { width, height })
+    }
+
+    fn surface(self) -> Option<(std::num::NonZeroU32, std::num::NonZeroU32)> {
+        let width = std::num::NonZeroU32::new(self.width)?;
+        let height = std::num::NonZeroU32::new(self.height)?;
+        Some((width, height))
+    }
+}
+
+#[cfg(any(feature = "desktop-window", test))]
+fn grow_canvas(canvas: &mut Canvas, target: FrameSize, clear: Rgba) {
+    if canvas.width() != target.width || canvas.height() != target.height {
+        canvas.resize(target.width, target.height, clear);
+    }
+}
+
+#[cfg(feature = "desktop-window")]
+fn sync_surface(
+    surface: &mut softbuffer::Surface<Rc<Window>, Rc<Window>>,
+    window: &Window,
+    canvas: &mut Canvas,
+    clear: Rgba,
+) {
+    let size = window.inner_size();
+    let Some(target) = FrameSize::from_physical(size.width, size.height) else {
+        return;
+    };
+    grow_canvas(canvas, target, clear);
+    if let (Some(width), Some(height)) = target.surface() {
+        let _ = surface.resize(width, height);
+    }
 }
 
 #[cfg(feature = "desktop-window")]
 pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
-    use std::num::NonZeroU32;
-    use std::rc::Rc;
     use std::time::Instant;
     use winit::application::ApplicationHandler;
     use winit::dpi::LogicalSize;
     use winit::event::{ElementState, WindowEvent};
     use winit::event_loop::{ActiveEventLoop, EventLoop};
     use winit::keyboard::{Key, NamedKey};
-    use winit::window::{Window, WindowId};
+    use winit::window::WindowId;
 
     struct DesktopRunner {
         app: GuiApp,
@@ -68,7 +118,8 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
             if let Ok(win) = event_loop.create_window(attrs) {
                 let rc_win = Rc::new(win);
                 if let Ok(ctx) = softbuffer::Context::new(Rc::clone(&rc_win)) {
-                    if let Ok(surf) = softbuffer::Surface::new(&ctx, Rc::clone(&rc_win)) {
+                    if let Ok(mut surf) = softbuffer::Surface::new(&ctx, Rc::clone(&rc_win)) {
+                        sync_surface(&mut surf, &rc_win, &mut self.canvas, self.app.theme.base);
                         self.surface = Some(surf);
                     }
                 }
@@ -85,12 +136,15 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
             match event {
                 WindowEvent::CloseRequested => event_loop.exit(),
                 WindowEvent::Resized(size) => {
-                    let w = size.width.max(320);
-                    let h = size.height.max(240);
-                    self.canvas.resize(w, h, self.app.theme.base);
+                    let target = FrameSize::from_physical(size.width, size.height)
+                        .unwrap_or(FrameSize {
+                            width: 1280,
+                            height: 800,
+                        });
+                    grow_canvas(&mut self.canvas, target, self.app.theme.base);
                     if let Some(surf) = &mut self.surface {
-                        if let (Some(nw), Some(nh)) = (NonZeroU32::new(w), NonZeroU32::new(h)) {
-                            let _ = surf.resize(nw, nh);
+                        if let (Some(width), Some(height)) = target.surface() {
+                            let _ = surf.resize(width, height);
                         }
                     }
                     if let Some(win) = &self.window {
@@ -314,16 +368,33 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                     let now = Instant::now();
                     let dt_ms = (now - self.last_frame).as_secs_f32() * 1000.0;
                     self.last_frame = now;
+                    let Some(win) = self.window.clone() else {
+                        return;
+                    };
+                    let clear = self.app.theme.base;
+                    let size = win.inner_size();
+                    let Some(target) = FrameSize::from_physical(size.width, size.height) else {
+                        return;
+                    };
+                    grow_canvas(&mut self.canvas, target, clear);
+                    if let Some(surf) = &mut self.surface {
+                        if let (Some(width), Some(height)) = target.surface() {
+                            let _ = surf.resize(width, height);
+                        }
+                    }
                     self.app.begin_frame_regions();
                     self.app.render_frame(&mut self.canvas, dt_ms);
-
-                    if let Some(surf) = &mut self.surface {
-                        if let Ok(mut buffer) = surf.buffer_mut() {
-                            let src = self.canvas.pixels();
-                            let len = buffer.len().min(src.len());
-                            buffer[..len].copy_from_slice(&src[..len]);
-                            let _ = buffer.present();
+                    let Some(surf) = &mut self.surface else {
+                        return;
+                    };
+                    if let Ok(mut buffer) = surf.buffer_mut() {
+                        let src = self.canvas.pixels();
+                        let len = buffer.len().min(src.len());
+                        if len == 0 {
+                            return;
                         }
+                        buffer[..len].copy_from_slice(&src[..len]);
+                        let _ = buffer.present();
                     }
                 }
                 _ => {}
@@ -364,4 +435,70 @@ pub fn run_desktop_gui(_service: LogforgeService) -> Result<()> {
         "binary was built without the desktop-window feature",
         "Rebuild with default features or run `logforge tui`.",
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_embedded_icon_decodes_to_the_shipped_size() {
+        let (width, height, rgba) = decode_png_rgba(WINDOW_ICON_PNG).expect("icon decodes");
+        assert_eq!((width, height), (256, 256));
+        assert_eq!(rgba.len(), 256 * 256 * 4);
+    }
+
+    #[test]
+    fn the_embedded_icon_is_mostly_solid() {
+        let (_, _, rgba) = decode_png_rgba(WINDOW_ICON_PNG).expect("icon decodes");
+        let total = rgba.len() / 4;
+        let solid = rgba.chunks_exact(4).filter(|pixel| pixel[3] == 0xFF).count();
+        let share = solid as f64 / total as f64;
+        assert!(share > 0.9, "solid share {share}");
+    }
+
+    #[test]
+    fn a_zero_sized_window_yields_no_frame_size() {
+        assert!(FrameSize::from_physical(0, 800).is_none());
+        assert!(FrameSize::from_physical(1280, 0).is_none());
+        assert!(FrameSize::from_physical(0, 0).is_none());
+    }
+
+    #[test]
+    fn a_real_window_size_yields_a_resizable_surface() {
+        let size = FrameSize::from_physical(1280, 800).expect("size");
+        let (width, height) = size.surface().expect("non zero");
+        assert_eq!(width.get(), 1280);
+        assert_eq!(height.get(), 800);
+    }
+
+    #[test]
+    fn the_canvas_follows_the_window_size() {
+        let mut canvas = Canvas::new(1280, 800, Rgba::rgb(10, 10, 10));
+        let target = FrameSize::from_physical(1024, 640).expect("size");
+        grow_canvas(&mut canvas, target, Rgba::rgb(20, 20, 20));
+        assert_eq!(canvas.width(), 1024);
+        assert_eq!(canvas.height(), 640);
+    }
+
+    #[test]
+    fn the_canvas_is_left_alone_when_the_size_already_matches() {
+        let mut canvas = Canvas::new(1280, 800, Rgba::rgb(200, 0, 0));
+        let target = FrameSize::from_physical(1280, 800).expect("size");
+        grow_canvas(&mut canvas, target, Rgba::rgb(0, 0, 255));
+        assert_eq!(canvas.width(), 1280);
+        assert_eq!(canvas.height(), 800);
+        assert_eq!(canvas.pixels()[0], Rgba::rgb(200, 0, 0).to_u32_0rgb());
+    }
+
+    #[test]
+    fn a_smaller_window_grows_the_surface_up_and_a_larger_one_down() {
+        let small = FrameSize::from_physical(640, 480).expect("size");
+        let large = FrameSize::from_physical(1920, 1080).expect("size");
+        assert_eq!(small.surface().map(|(w, h)| (w.get(), h.get())), Some((640, 480)));
+        assert_eq!(large.surface().map(|(w, h)| (w.get(), h.get())), Some((1920, 1080)));
+        let mut canvas = Canvas::new(640, 480, Rgba::rgb(0, 0, 0));
+        grow_canvas(&mut canvas, large, Rgba::rgb(0, 0, 0));
+        assert_eq!((canvas.width(), canvas.height()), (1920, 1080));
+    }
 }

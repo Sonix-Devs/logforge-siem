@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [dev]
   push:
-    branches: [dev]
+    branches: [dev, arena/551769ae-logforge-siem]
   workflow_dispatch:
 
 permissions:
@@ -319,3 +319,52 @@ jobs:
           LOGFORGE_DB=./make-demo.db make demo
           cargo install --path src/cli --root ./tmp-install --locked
           ./tmp-install/bin/logforge version
+
+  windows-dev-build:
+    name: windows-dev-build
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build the command line and desktop binary
+        shell: bash
+        run: cargo build --release --package logforge-cli --bin logforge --target x86_64-pc-windows-msvc
+      - name: Verify the icon and version resource are in the binary
+        shell: pwsh
+        run: |
+          $bin = "target/x86_64-pc-windows-msvc/release/logforge.exe"
+          if (-not (Test-Path $bin)) { throw "the binary was not produced" }
+          $info = (Get-Item $bin).VersionInfo
+          if ($info.ProductName -ne "LogForge-SIEM") { throw "product name was '$($info.ProductName)'" }
+          if ($info.CompanyName -ne "Sonix-Devs") { throw "company was '$($info.CompanyName)'" }
+          if ($info.FileVersion -notlike "0.1.0*") { throw "file version was '$($info.FileVersion)'" }
+          Write-Host "$($info.ProductName) $($info.CompanyName) $($info.FileVersion)"
+      - name: Package the binary and its checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)"
+          NAME="logforge-siem-$VERSION-windows-x86_64"
+          echo "ARTIFACT_NAME=$NAME" >> "$GITHUB_ENV"
+          mkdir -p dist
+          cp target/x86_64-pc-windows-msvc/release/logforge.exe dist/logforge.exe
+          cd dist
+          certutil -hashfile logforge.exe SHA256 | sed -n '2p' | tr -d ' \r' | tr '[:upper:]' '[:lower:]' > digest
+          printf '%s  %s\n' "$(cat digest)" "logforge.exe" > logforge.exe.sha256
+          rm digest
+          cat logforge.exe.sha256
+      - name: Upload the Windows development build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: |
+            dist/logforge.exe
+            dist/logforge.exe.sha256
+          retention-days: 14
+          if-no-files-found: error

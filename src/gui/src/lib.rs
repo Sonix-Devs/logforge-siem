@@ -5,6 +5,7 @@ use logforge_ui::*;
 use std::path::Path;
 
 const OFFLINE_USAGE_DOC: &str = include_str!("../../../docs/USAGE.md");
+const BRAND_LOGO_PNG: &[u8] = include_bytes!("../../../assets/brand/sonix-devs.png");
 
 pub const SETTINGS_SECTIONS: &[&str] = &[
     "Appearance",
@@ -24,7 +25,7 @@ mod screens_intake;
 mod screens_ops;
 mod window;
 
-pub use window::{run_desktop_gui, try_load_png_rgba};
+pub use window::{decode_png_rgba, run_desktop_gui};
 
 pub const GUI_CAPABILITIES: &[&str] = &[
     "overview",
@@ -113,7 +114,7 @@ impl GuiApp {
         let mut rail = NavRailState::new(config.rail_expanded, &config.last_screen, width);
         rail.icons = config.icons.clone();
         let table = DataTableState::new(default_columns());
-        let brand_logo = try_load_png_rgba(Path::new("assets/brand/sonix-devs.png"));
+        let brand_logo = decode_png_rgba(BRAND_LOGO_PNG);
 
         Ok(Self {
             service,
