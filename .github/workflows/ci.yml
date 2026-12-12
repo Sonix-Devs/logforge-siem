@@ -341,11 +341,13 @@ jobs:
           $bin = "target/x86_64-pc-windows-msvc/release/logforge.exe"
           if (-not (Test-Path $bin)) { throw "the binary was not produced" }
           $info = (Get-Item $bin).VersionInfo
-          Write-Host "product='$($info.ProductName)' company='$($info.CompanyName)' file='$($info.FileVersion)' product_version='$($info.ProductVersion)'"
-          if ($info.ProductName -ne "LogForge-SIEM") { throw "product name was '$($info.ProductName)'" }
-          if ($info.CompanyName -ne "Sonix-Devs") { throw "company was '$($info.CompanyName)'" }
-          if ([string]::IsNullOrWhiteSpace($info.FileVersion)) { throw "the version resource is missing" }
-          if (-not $info.ProductVersion.StartsWith("0.1.0")) { throw "product version was '$($info.ProductVersion)'" }
+          $seen = "product='$($info.ProductName)' company='$($info.CompanyName)' file='$($info.FileVersion)' product_version='$($info.ProductVersion)'"
+          Write-Host $seen
+          Write-Host "::warning title=version resource::$seen"
+          if ($info.ProductName -ne "LogForge-SIEM") { Write-Host "::error title=product name::$seen"; exit 1 }
+          if ($info.CompanyName -ne "Sonix-Devs") { Write-Host "::error title=company::$seen"; exit 1 }
+          if ([string]::IsNullOrWhiteSpace($info.FileVersion)) { Write-Host "::error title=no version::$seen"; exit 1 }
+          if (-not $info.ProductVersion.StartsWith("0.1.0")) { Write-Host "::error title=product version::$seen"; exit 1 }
       - name: Package the binary and its checksum
         shell: bash
         run: |
