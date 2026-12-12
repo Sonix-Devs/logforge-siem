@@ -75,7 +75,7 @@ fn sync_surface(
         return;
     };
     grow_canvas(canvas, target, clear);
-    if let (Some(width), Some(height)) = target.surface() {
+    if let Some((width, height)) = target.surface() {
         let _ = surface.resize(width, height);
     }
 }
@@ -136,14 +136,14 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
             match event {
                 WindowEvent::CloseRequested => event_loop.exit(),
                 WindowEvent::Resized(size) => {
-                    let target = FrameSize::from_physical(size.width, size.height)
-                        .unwrap_or(FrameSize {
+                    let target =
+                        FrameSize::from_physical(size.width, size.height).unwrap_or(FrameSize {
                             width: 1280,
                             height: 800,
                         });
                     grow_canvas(&mut self.canvas, target, self.app.theme.base);
                     if let Some(surf) = &mut self.surface {
-                        if let (Some(width), Some(height)) = target.surface() {
+                        if let Some((width, height)) = target.surface() {
                             let _ = surf.resize(width, height);
                         }
                     }
@@ -378,7 +378,7 @@ pub fn run_desktop_gui(service: LogforgeService) -> Result<()> {
                     };
                     grow_canvas(&mut self.canvas, target, clear);
                     if let Some(surf) = &mut self.surface {
-                        if let (Some(width), Some(height)) = target.surface() {
+                        if let Some((width, height)) = target.surface() {
                             let _ = surf.resize(width, height);
                         }
                     }
@@ -452,7 +452,10 @@ mod tests {
     fn the_embedded_icon_is_mostly_solid() {
         let (_, _, rgba) = decode_png_rgba(WINDOW_ICON_PNG).expect("icon decodes");
         let total = rgba.len() / 4;
-        let solid = rgba.chunks_exact(4).filter(|pixel| pixel[3] == 0xFF).count();
+        let solid = rgba
+            .chunks_exact(4)
+            .filter(|pixel| pixel[3] == 0xFF)
+            .count();
         let share = solid as f64 / total as f64;
         assert!(share > 0.9, "solid share {share}");
     }
@@ -495,8 +498,14 @@ mod tests {
     fn a_smaller_window_grows_the_surface_up_and_a_larger_one_down() {
         let small = FrameSize::from_physical(640, 480).expect("size");
         let large = FrameSize::from_physical(1920, 1080).expect("size");
-        assert_eq!(small.surface().map(|(w, h)| (w.get(), h.get())), Some((640, 480)));
-        assert_eq!(large.surface().map(|(w, h)| (w.get(), h.get())), Some((1920, 1080)));
+        assert_eq!(
+            small.surface().map(|(w, h)| (w.get(), h.get())),
+            Some((640, 480))
+        );
+        assert_eq!(
+            large.surface().map(|(w, h)| (w.get(), h.get())),
+            Some((1920, 1080))
+        );
         let mut canvas = Canvas::new(640, 480, Rgba::rgb(0, 0, 0));
         grow_canvas(&mut canvas, large, Rgba::rgb(0, 0, 0));
         assert_eq!((canvas.width(), canvas.height()), (1920, 1080));
