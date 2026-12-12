@@ -69,10 +69,13 @@ fn main() {
         version,
         version,
     );
+    println!("cargo:warning=icon at {}", icon_path.display());
     let script = out_dir.join("app.rc");
-    if std::fs::write(&script, source).is_err() {
-        println!("cargo:warning=the icon resource script could not be written");
-        return;
+    match std::fs::write(&script, source) {
+        Ok(()) => println!("cargo:warning=script at {}", script.display()),
+        Err(error) => {
+            panic!("the icon resource script could not be written: {error}");
+        }
     }
     let compiled = out_dir.join("app.res");
     let Some(compiler) = resource_compiler() else {
@@ -106,7 +109,7 @@ fn main() {
 
 fn resource_compiler() -> Option<PathBuf> {
     for name in ["rc.exe", "rc"] {
-        if Command::new(name).arg("/?").output().is_ok() {
+        if Command::new(name).arg("/nologo").arg("/?").output().is_ok() {
             return Some(PathBuf::from(name));
         }
     }
