@@ -1,0 +1,3 @@
+CEF:0|Acme|WAF|3.2|401|Path Traversal Blocked|8|src=198.51.100.77 dst=10.0.2.15 suser=anon act=block outcome=denied
+LEEF:2.0|Acme|IDS|1.0|PortScan|	src=203.0.113.200	dst=10.20.0.10	sev=7	usrName=unknown
+ts=2026-06-01T12:15:00Z host=fw01 src_ip=203.0.113.200 dst_ip=10.20.0.10 dst_port=445 action=deny outcome=denied severity=medium

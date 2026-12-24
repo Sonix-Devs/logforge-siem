@@ -1,0 +1,27 @@
+{
+  "pack_name": "sample-custom-pack",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": 0,
+      "name": "Repeated Admin Sudo Failure",
+      "description": "Detects 3 failed sudo invocations by one user within 5 minutes.",
+      "severity": "high",
+      "logic": {
+        "kind": "threshold",
+        "query": "process:sudo AND outcome:failure",
+        "group_key": "user",
+        "threshold": 3,
+        "window_seconds": 300
+      },
+      "suppression_seconds": 600,
+      "enabled": true,
+      "tags": ["sudo", "privilege"],
+      "attack_techniques": ["T1548.003"],
+      "author": "Sonix Devs",
+      "version": 1,
+      "is_demo": false,
+      "updated_at": "2026-06-01T12:00:00Z"
+    }
+  ]
+}

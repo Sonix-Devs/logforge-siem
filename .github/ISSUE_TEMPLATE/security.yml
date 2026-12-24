@@ -1,0 +1,9 @@
+name: "Security vulnerability (read first)"
+description: "Points to private security advisories and takes no details on this form"
+title: "[Security]: use the private advisory form"
+labels:
+  - "security"
+body:
+  - type: "markdown"
+    attributes:
+      value: "**Do not report vulnerabilities on a public issue.** This form collects no details.\n\n[Open a private security advisory](https://github.com/Sonix-Devs/logforge-siem/security/advisories/new)\n\nIn that private advisory include your logforge version output, the affected component, and steps or synthetic input that reproduce the problem. Read SECURITY.md on the dev branch first."

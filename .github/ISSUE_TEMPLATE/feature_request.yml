@@ -1,0 +1,40 @@
+name: "Feature request"
+description: "A capability, parser, or detection rule LogForge-SIEM does not have yet"
+title: "[Feature]: "
+labels:
+  - "enhancement"
+  - "needs-triage"
+body:
+  - type: "markdown"
+    attributes:
+      value: "This form also covers new log formats and new detection rules. Describe real lines or cases below rather than asking for a broad platform."
+  - type: "textarea"
+    id: "problem"
+    attributes:
+      label: "The gap today"
+      description: "What investigation or task is harder because this does not exist?"
+      placeholder: "Syslog lines from our firewall with quoted key=value fields fail to map dst_ip"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "proposal"
+    attributes:
+      label: "What you would like"
+      description: "Describe the command, screen, parser, or rule you want to use and what it should do."
+      placeholder: "Parse quoted key=value values so dst_ip and src_port are filled in"
+    validations:
+      required: true
+  - type: "input"
+    id: "area"
+    attributes:
+      label: "Part of the product"
+      description: "For example core, store, ingest, parse, detect, query, report, gui, tui, or cli."
+      placeholder: "parse"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "workaround"
+    attributes:
+      label: "What you do today"
+      description: "How you work around this now, or write none if you have no workaround."
+      placeholder: "Rewrite the file with a small script before ingesting it"

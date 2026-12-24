@@ -1,0 +1,175 @@
+bug:
+  color: "D73A4A"
+  description: something does not work as documented
+
+enhancement:
+  color: "A2EEEF"
+  description: new feature or change to how something works
+
+documentation:
+  color: "0075CA"
+  description: wrong or unclear help text and guides
+
+question:
+  color: "D876E3"
+  description: question about using or building the project
+
+security:
+  color: "B60205"
+  description: security hardening or defence in depth
+
+performance:
+  color: "FBCA04"
+  description: search, ingest, memory, or startup speed
+
+refactor:
+  color: "C5DEF5"
+  description: code cleanup that keeps behaviour unchanged
+
+chore:
+  color: "EDEDED"
+  description: maintenance tasks that change no behaviour
+
+test:
+  color: "BFDADC"
+  description: unit tests, parser fuzz tests, or test fixtures
+
+ci:
+  color: "0366D6"
+  description: workflows, runners, and release automation
+
+text:
+  color: "D4C5F9"
+  description: wording, labels, messages, or templates
+
+p0-critical:
+  color: "B60205"
+  description: must fix first, blocks use or threatens data
+
+p1-high:
+  color: "D93F0B"
+  description: fix next, affects core analyst workflows
+
+p2-medium:
+  color: "FBCA04"
+  description: normal queue after higher priority work
+
+p3-low:
+  color: "C2E0C6"
+  description: small polish or nice to have
+
+core:
+  color: "1D76DB"
+  description: domain types, config, and errors in src/core
+
+store:
+  color: "1D76DB"
+  description: SQLite storage, migrations, and audit chain
+
+ingest:
+  color: "0E8A16"
+  description: sources, intake queue, files, and loopback readers
+
+parse:
+  color: "5319E7"
+  description: parsers, timestamps, and redaction in src/parse
+
+detect:
+  color: "6F42C1"
+  description: detection rules and correlation windows
+
+service:
+  color: "0052CC"
+  description: service layer shared by the three front ends
+
+query:
+  color: "0075CA"
+  description: search syntax, CIDR, and SQL compiler
+
+report:
+  color: "0B7285"
+  description: Markdown, HTML, JSON, and CSV reports
+
+notify:
+  color: "1B6AC9"
+  description: notifications, quiet hours, and OS autostart
+
+ui:
+  color: "5B5BD6"
+  description: design tokens, CPU canvas, and widgets
+
+gui:
+  color: "2B59C3"
+  description: desktop window and screens in src/gui
+
+tui:
+  color: "1E6B52"
+  description: full-screen terminal interface in src/tui
+
+cli:
+  color: "364152"
+  description: commands, flags, and output formats in src/cli
+
+packaging:
+  color: "7D5A3C"
+  description: installers, bundles, icons, and desktop entry
+
+docs:
+  color: "0B7285"
+  description: documentation files and docs/README.md index
+
+android:
+  color: "3DDC84"
+  description: Android port and Android platform
+
+needs-triage:
+  color: "FEF2C0"
+  description: not yet reviewed by a maintainer
+
+needs-info:
+  color: "D876E3"
+  description: waiting for details from the reporter
+
+blocked:
+  color: "9E1B32"
+  description: on hold until another issue or decision lands
+
+in-progress:
+  color: "0366D6"
+  description: someone is working on it now
+
+ready:
+  color: "0E8A16"
+  description: clear and ready to be picked up
+
+good first issue:
+  color: "7057FF"
+  description: small and well scoped for a first contribution
+
+help wanted:
+  color: "008672"
+  description: extra hands welcome on this
+
+duplicate:
+  color: "CFD3D7"
+  description: already tracked in another issue
+
+invalid:
+  color: "E4E669"
+  description: does not describe a problem in the project
+
+wontfix:
+  color: "FFFFFF"
+  description: will not be worked on
+
+windows:
+  color: "0078D4"
+  description: reproduces on or concerns Windows
+
+macos:
+  color: "24292F"
+  description: reproduces on or concerns macOS
+
+linux:
+  color: "FBCA04"
+  description: reproduces on or concerns Linux

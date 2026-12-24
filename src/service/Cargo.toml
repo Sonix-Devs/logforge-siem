@@ -1,0 +1,27 @@
+[package]
+name = "logforge-service"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+chrono.workspace = true
+chrono-tz.workspace = true
+csv.workspace = true
+logforge-core.workspace = true
+logforge-detect.workspace = true
+logforge-ingest.workspace = true
+logforge-notify.workspace = true
+logforge-parse.workspace = true
+logforge-query.workspace = true
+logforge-report.workspace = true
+logforge-store.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

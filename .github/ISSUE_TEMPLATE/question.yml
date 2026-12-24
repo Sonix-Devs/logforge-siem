@@ -1,0 +1,33 @@
+name: "Question"
+description: "How to do something with LogForge-SIEM"
+title: "[Question]: "
+labels:
+  - "question"
+body:
+  - type: "markdown"
+    attributes:
+      value: "Open-ended discussion can also go on GitHub Discussions linked in the template chooser. Remove secrets from anything you paste."
+  - type: "textarea"
+    id: "question"
+    attributes:
+      label: "Your question"
+      description: "Describe what you are trying to do, not only an error code."
+      placeholder: "How do I resume reading a growing log file from its saved byte offset?"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "tried"
+    attributes:
+      label: "What you tried"
+      description: "Commands you ran or pages you read, and what happened."
+      placeholder: "Read docs/USAGE.md and ran logforge ingest dir /var/log/nginx --glob \"*.log\""
+    validations:
+      required: true
+  - type: "input"
+    id: "context"
+    attributes:
+      label: "Environment"
+      description: "Operating system and interface (gui, tui, or cli)."
+      placeholder: "Debian 12, cli"
+    validations:
+      required: true

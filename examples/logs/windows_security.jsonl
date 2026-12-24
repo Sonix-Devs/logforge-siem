@@ -1,0 +1,2 @@
+{"ts":"2026-06-01T12:10:00Z","host":"dc01","user":"svc_sql","src_ip":"10.20.9.99","action":"logon","outcome":"failure","process":"lsass","severity":"medium","message":"Logon failure: bad password"}
+{"ts":"2026-06-01T12:10:15Z","host":"dc01","user":"alice","src_ip":"10.20.2.15","action":"logon","outcome":"success","process":"lsass","severity":"informational","message":"Account logged on"}

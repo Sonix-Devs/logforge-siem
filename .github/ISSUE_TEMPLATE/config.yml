@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "Discussions"
+    url: "https://github.com/Sonix-Devs/logforge-siem/discussions"
+    about: "Ask for help in Q&A, share ideas, or show what you built with LogForge-SIEM."
+  - name: "Report a security vulnerability privately"
+    url: "https://github.com/Sonix-Devs/logforge-siem/security/advisories/new"
+    about: "Open a private advisory to the maintainers. Do not post security details in public."

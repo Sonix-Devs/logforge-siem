@@ -1,0 +1,31 @@
+name: "Documentation or text problem"
+description: "A doc page, message, label, or description is wrong or unclear"
+title: "[Docs]: "
+labels:
+  - "documentation"
+body:
+  - type: "markdown"
+    attributes:
+      value: "Point to the exact file or string on screen so it can be checked against the code."
+  - type: "input"
+    id: "where"
+    attributes:
+      label: "File, page, or string"
+      description: "Give a path such as docs/USAGE.md or the label text shown on screen."
+      placeholder: "docs/CONFIGURATION.md"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "wrong"
+    attributes:
+      label: "What is wrong"
+      description: "Quote the line or screen text, and say what the code actually does."
+      placeholder: "Table says logforge config set density_compact works, but config set rejects density_compact"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "fix_text"
+    attributes:
+      label: "Suggested wording"
+      description: "Write the replacement text if you have one, or leave a short note on what to explain."
+      placeholder: "Remove that row from the config set examples"

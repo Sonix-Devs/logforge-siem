@@ -1,0 +1,58 @@
+name: "Bug report"
+description: "Something in LogForge-SIEM does not work as documented"
+title: "[Bug]: "
+labels:
+  - "bug"
+  - "needs-triage"
+body:
+  - type: "markdown"
+    attributes:
+      value: "Never paste unredacted log lines, tokens, passwords, or a database file here. If a log sample helps, write a short synthetic line yourself."
+  - type: "input"
+    id: "version"
+    attributes:
+      label: "Version"
+      description: "Paste the output of logforge version."
+      placeholder: "LogForge-SIEM 0.1.0-dev (linux, x86_64)"
+    validations:
+      required: true
+  - type: "input"
+    id: "os"
+    attributes:
+      label: "Operating system"
+      description: "Give the OS version and CPU architecture."
+      placeholder: "Ubuntu 24.04, x86_64"
+    validations:
+      required: true
+  - type: "input"
+    id: "interface"
+    attributes:
+      label: "Interface"
+      description: "Where it happened: gui, tui, or cli."
+      placeholder: "gui"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "expected"
+    attributes:
+      label: "Expected behaviour"
+      description: "What you thought would happen, and the doc page that says so if there is one."
+      placeholder: "search with --limit 10 returns 10 rows, matching docs/COMMANDS.md"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "actual"
+    attributes:
+      label: "What happened"
+      description: "What it did instead, with the full error message or what appeared on screen."
+      placeholder: "Error: validation failed on drop_policy (fix: choose block_reader or drop_newest)"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "steps"
+    attributes:
+      label: "Steps to reproduce"
+      description: "Numbered steps starting from how you opened or started LogForge-SIEM."
+      placeholder: "1. Run logforge demo load\n2. Run logforge search \"host:srv04\" --limit 10\n3. Open GUI search for the same term"
+    validations:
+      required: true

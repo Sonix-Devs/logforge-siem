@@ -1,0 +1,50 @@
+name: "Performance problem"
+description: "A slow search, slow ingest, slow frame, or high memory use"
+title: "[Performance]: "
+labels:
+  - "performance"
+  - "needs-triage"
+body:
+  - type: "markdown"
+    attributes:
+      value: "Budgets live in benchmarks/budget.json and the budget table in docs/PERFORMANCE.md. One timed run on a named dataset helps more than a guess at cause."
+  - type: "input"
+    id: "version"
+    attributes:
+      label: "Version and build"
+      description: "Paste the output of logforge version, and say if it was built with --release."
+      placeholder: "0.1.0-dev, cargo build --release --package logforge-cli"
+    validations:
+      required: true
+  - type: "input"
+    id: "os"
+    attributes:
+      label: "Hardware and operating system"
+      description: "CPU cores, RAM, disk type, and OS."
+      placeholder: "4 cores, 8 GB RAM, SSD, Linux 6.8"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "operation"
+    attributes:
+      label: "What was slow"
+      description: "The exact command or action, roughly how long it took, and how long is too long for you."
+      placeholder: "Running a search for src_ip:10.0.0.0/8 on 1,000,000 events takes 6.2 s instead of under 50 ms median"
+    validations:
+      required: true
+  - type: "input"
+    id: "size"
+    attributes:
+      label: "Dataset size"
+      description: "Number of stored events and SQLite file size in MB."
+      placeholder: "1,000,000 events, 640 MB file"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "measurements"
+    attributes:
+      label: "Measurements"
+      description: "Numbers from your runs and the settings that affect ingest, such as queue_capacity or drop_policy."
+      placeholder: "20 runs of search with limit 50: median 6200 ms, queue_capacity 8192, drop_policy block_reader"
+    validations:
+      required: true

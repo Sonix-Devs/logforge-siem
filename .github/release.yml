@@ -1,0 +1,32 @@
+changelog:
+  categories:
+    - title: Features
+      labels:
+        - enhancement
+    - title: Fixes
+      labels:
+        - bug
+    - title: Security
+      labels:
+        - security
+    - title: Performance
+      labels:
+        - performance
+    - title: Documentation and text
+      labels:
+        - documentation
+        - text
+    - title: Questions
+      labels:
+        - question
+    - title: Refactoring and maintenance
+      labels:
+        - refactor
+        - chore
+    - title: Tests and CI
+      labels:
+        - test
+        - ci
+    - title: Other changes
+      labels:
+        - "*"

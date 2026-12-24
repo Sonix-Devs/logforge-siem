@@ -1,0 +1,4 @@
+msrv = "1.89"
+cognitive-complexity-threshold = 35
+too-many-arguments-threshold = 10
+type-complexity-threshold = 350
